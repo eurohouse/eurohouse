@@ -37,7 +37,9 @@ function subscriptions() {
             $('#profileMyVisitorsData').val(pager(data,2));
 	    $('#profileUserAIData').val((authstate())?pager(data,3):[]);
 	    if (profileUserAIData.value!=profilePostUserAIData.value) {
-                playAudio(notifyPlayer,profileNotifySound.value);
+                if ((authstate())&&(requestMode.value=='artidicial_intelligence')) {
+		    playAudio(notifyPlayer,profileNotifySound.value);
+		}
             } profilePostUserAIData.value=profileUserAIData.value;
 	    $('#profileUserAIMaxNum').val((authstate())?Math.max(...Object.keys(jsonarr(profileUserAIData.value)).map(Number)):0);
 	}
@@ -58,7 +60,7 @@ function messenger() {
             $('#profileMessengerJSONs').val(pager(data,0));
             profileMyMessengerData.value=openJournal(profileSessionID.value,profileMessengerJSONs);
             if (profileMyMessengerData.value!=profilePostMyMessengerData.value) {
-                playAudio(notifyPlayer,profileNotifySound.value);
+                if (authstate()) { playAudio(notifyPlayer,profileNotifySound.value); }
             } profilePostMyMessengerData.value=profileMyMessengerData.value;
         }
     });

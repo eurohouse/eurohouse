@@ -2,6 +2,8 @@
 <!-- BE: Intelligence artificielle; CH: Intellegentia Artificialis; CN: 人工智能; CY: Τεχνητή Νοημοσύνη; FR: Intelligence artificielle; GR: Τεχνητή Νοημοσύνη; IN: कृत्रिम होशियारी; IT: Intelligenza artificiale; JP: 人工知能; KP: 인공지능; KR: 인공지능; LK: कृत्रिम बुद्धि; MC: Intelligence artificielle; NP: མིས་བཟོས་རིག་སྟོབས།; RS: Вештачка интелигенција; RU: Искусственный интеллект; SM: Intelligenza artificiale; SP: Intellegentia Artificialis; UA: Штучний інтелект; VA: Intellegentia Artificialis -->
 <?php if (!file_exists($sessionID.'_files/artificial_intelligence.json')) {
     file_put_contents($sessionID.'_files/artificial_intelligence.json','[]');
+} if (!file_exists($sessionID.'_files/embeddings.json')) {
+    file_put_contents($sessionID.'_files/embeddings.json','[]');
 } ?>
 <div class='customPanel' style="width:100%;height:1.7em;left:0px;top:0px;">
     <p align='center' class='block'>

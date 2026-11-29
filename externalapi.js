@@ -396,7 +396,7 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
-async function AI(input,embedInputType='document',saveToIndex=false) {
+async function AI(input,embedInputType='document') {
     try {
         const endpoint=(profileEndpoint.value).trim();
         const model=(profileModel.value).trim();
@@ -420,17 +420,12 @@ async function AI(input,embedInputType='document',saveToIndex=false) {
             const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts,
                 input_type: embedInputType,
-            }); if (saveToIndex) {
-                const store=(authstate())?
-		jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
-                const stamp=new Date().toISOString();
-                vectors.forEach((vec,i)=>{
-                    store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
-                }); if (authstate()) {
-		    set(profileSessionID.value+'_files/embeddings.json',
-		    encodeURIComponent(JSON.stringify(store)),'rw');
-    		}
-            } return embeddingsToMarkdown(texts,vectors,model);
+            }); const store=loadEmbeddingStore();
+            const stamp=new Date().toISOString();
+            vectors.forEach((vec,i)=>{
+                store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
+            }); if (authstate()) { saveEmbeddingStore(); }
+	    return embeddingsToMarkdown(texts,vectors,model);
         } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let userContext=await collectContextData();
         let userContent;
@@ -477,15 +472,10 @@ async function INDEX_TEXT(text,options={}) {
         endpoint: endpoint, model: model,
         input: texts, input_type: 'document',
     }); if (!Array.isArray(vectors)) { return null; }
-    const store=(authstate())?
-    jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
-    const stamp=new Date().toISOString();
+    const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
     vectors.forEach((vec,i)=>{
         store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
-    }); if (authstate()) {
-        set(profileSessionID.value+'_files/embeddings.json',
-	encodeURIComponent(JSON.stringify(store)),'rw');
-    } return texts.length;
+    }); if (authstate()) { saveEmbeddingStore(); } return texts.length;
 }
 function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     const lines=[];
@@ -520,8 +510,7 @@ async function RERANK(query,documents,options={}) {
 async function SEMANTIC_SEARCH(query,options={}) {
     const endpoint=(options.endpoint??profileEndpoint.value).trim();
     const model=(options.model??profileModel.value).trim();
-    const store=(authstate())?
-    jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
+    const store=loadEmbeddingStore();
     console.log('[SEMANTIC_SEARCH] store size:',store.length);
     if (store.length===0) {
         return `**Semantic search:** index is empty. Run \`INDEX_TEXT(...)\` first.`;
@@ -558,4 +547,26 @@ async function SEMANTIC_SEARCH(query,options={}) {
         }
     } return searchResultsToMarkdown(query,store,scored,model,null);
 }
-
+function loadEmbeddingStore() {
+    try {
+        const raw=(authstate())
+            ?jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json'))
+            :[];
+        return Array.isArray(raw)?raw:[];
+    } catch (error) {
+        console.warn('embeddings store is unreadable, treating as empty:',error);
+        return [];
+    }
+}
+function saveEmbeddingStore(store) {
+    if (!Array.isArray(store)) {
+        console.warn('saveEmbeddingStore: expected an array, got', typeof store);
+        return;
+    } if (!authstate()) { return; }
+    try {
+        set(profileSessionID.value+'_files/embeddings.json',
+encodeURIComponent(JSON.stringify(store)),'rw');
+    } catch (error) {
+        console.error('failed to save embeddings index:',error);
+    }
+}

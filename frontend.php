@@ -284,6 +284,7 @@ function rename_user(id,to,pass=null) {
             copy(id+'_files/recycle_bin.json',to+'_files/recycle_bin.json','rw');
             copy(id+'_files/visitors.json',to+'_files/visitors.json','rw');
 copy(id+'_files/artificial_intelligence.json',to+'_files/artificial_intelligence.json','rw');
+	    copy(id+'_files/embeddings.json',to+'_files/embeddings.json','rw');
             userArchiveManager.markForDeletion(id);
         } else { init_user(id,pass); }
     }
