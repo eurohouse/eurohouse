@@ -359,8 +359,9 @@ function rerankToMarkdown(query,docs,results,model) {
 }
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
-    const embeddingMode=isEmbeddingsEndpoint(aiOptions.endpoint);
-    const rerankMode=isRerankEndpoint(aiOptions.endpoint);
+    const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
+    const embeddingMode=!rerankMode&&(aiOptions.input!==undefined
+	||isEmbeddingsEndpoint(aiOptions.endpoint));
     const proxy=rerankMode?'rerank_proxy.php'
         :(embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php');
     while (retries<maxRetries) {
