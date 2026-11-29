@@ -67,11 +67,11 @@ if (!$apiBase) {
     echo json_encode(['error'=>'Server misconfigured: missing AI_API_BASE_URL']);
     error_log('AI_API_BASE_URL not set'); exit;
 } $apiUrl=$apiBase.'/'.ltrim($endpoint,'/');
+$payloadArr=['model'=>$model,'input'=>$rawInput];
 $inputType=trim($input['input_type']??'');
 if ($inputType!==''&&in_array($inputType,['query','document'],true)) {
     $payloadArr['input_type']=$inputType;
-} $payloadArr=['model'=>$model,'input'=>$rawInput];
-if (!empty($input['dimensions'])) { $payloadArr['dimensions']=(int)$input['dimensions']; }
+} if (!empty($input['dimensions'])) { $payloadArr['dimensions']=(int)$input['dimensions']; }
 if (!empty($input['encoding_format'])) { $payloadArr['encoding_format']=$input['encoding_format']; }
 if (!empty($input['user'])) { $payloadArr['user']=$input['user']; }
 $payload=json_encode($payloadArr,JSON_UNESCAPED_UNICODE);
@@ -97,9 +97,7 @@ foreach ($headersResp as $header) {
             $httpCode=(int)$parts[1]; break;
         }
     }
-}
-
-if ($result===false) {
+} if ($result===false) {
     $error=error_get_last(); http_response_code(502); echo json_encode([
         'error'=>'Upstream request failed',
         'details'=>$error?($error['message']??'Unknown error'):'Unknown error',
