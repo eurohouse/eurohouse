@@ -100,9 +100,7 @@ foreach ($headersResp as $header) {
             $httpCode=(int)$parts[1]; break;
         }
     }
-}
-
-if ($result===false) {
+} if ($result===false) {
     $error=error_get_last(); http_response_code(502); echo json_encode([
         'error'=>'Upstream request failed',
         'details'=>$error?($error['message']??'Unknown error'):'Unknown error',

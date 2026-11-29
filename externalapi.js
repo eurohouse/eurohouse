@@ -396,15 +396,6 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
-async function RERANK(query,documents,options={}) {
-    const endpoint=(options.endpoint??'v1/rerank').trim();
-    const model=(options.model??(profileModel.value).trim()).trim();
-    const topN=options.top_n??documents.length;
-    const results=await callAI({
-        endpoint: endpoint, model: model,
-        query: query, documents: documents, top_n: topN,
-    }); return rerankToMarkdown(query,documents,results??[],model);
-}
 async function AI(input,embedInputType='document',saveToIndex=false) {
     try {
         const endpoint=(profileEndpoint.value).trim();
@@ -414,8 +405,7 @@ async function AI(input,embedInputType='document',saveToIndex=false) {
         if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
             if (lines.length<2) { return input; }
-            const query=lines[0];
-            const documents=lines.slice(1);
+            const query=lines[0]; const documents=lines.slice(1);
             return await RERANK(query,documents);
         } if (isEmbeddingsEndpoint(endpoint)) {
             let textToEmbed=input;
@@ -511,38 +501,61 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
         lines.push(`| ${i+1} | ${s.score.toFixed(4)} | ${doc}${doc.length>=120?'…':''} |`);
     }); return lines.join('\n');
 }
+async function RERANK(query,documents,options={}) {
+    const endpoint=(options.endpoint??'v1/rerank').trim();
+    const model=(options.rerankModel??options.model??(profileModel.value).trim()).trim();
+    console.log('[RERANK] -> rerank_proxy.php:',{
+        endpoint: endpoint, model: model,
+        docs: documents.length, query: query.slice(0,80),
+    });
+    const results=await callAI({
+        endpoint: endpoint, model: model,
+        query: query, documents: documents,
+        top_n: options.top_n??documents.length,
+    });
+    if (!Array.isArray(results)||results.length===0) {
+        console.warn('[RERANK] empty results:',results);
+    } return rerankToMarkdown(query,documents,results??[],model);
+}
 async function SEMANTIC_SEARCH(query,options={}) {
     const endpoint=(options.endpoint??profileEndpoint.value).trim();
     const model=(options.model??profileModel.value).trim();
     const store=(authstate())?
     jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
+    console.log('[SEMANTIC_SEARCH] store size:',store.length);
     if (store.length===0) {
         return `**Semantic search:** index is empty. Run \`INDEX_TEXT(...)\` first.`;
     } const queryVector=await callAI({
         endpoint: endpoint, model: model,
         input: query, input_type: 'query',
-    }); if (!Array.isArray(queryVector)) { return null; }
-    let scored=store
-        .map((doc,i)=>({ index: i, score: cosineSimilarity(queryVector,doc.embedding??[]) }))
-        .filter(s=>s.score>0)
-        .sort((a,b)=>b.score-a.score);
+    }); if (!Array.isArray(queryVector)) {
+        console.warn('[SEMANTIC_SEARCH] query embedding failed:',queryVector);
+        return null;
+    } const dims=[...new Set(store.map(d=>(d.embedding??[]).length))];
+    console.log('[SEMANTIC_SEARCH] query dim:',queryVector.length,'| stored dims:',dims.join(', '));
+    const scoredAll=store
+        .map((doc,i)=>({ index: i, score: cosineSimilarity(queryVector,doc.embedding??[]) }));
+    const mismatched=scoredAll.filter(s=>s.score===0).length;
+    if (mismatched>0) {
+        console.warn('[SEMANTIC_SEARCH]',mismatched,'of',store.length,
+            'entries have zero similarity (dimension mismatch or empty vector?)');
+    } let scored=scoredAll.filter(s=>s.score>0).sort((a,b)=>b.score-a.score);
     const topK=Math.max(1,Math.min(options.topK??10,store.length));
     scored=scored.slice(0,topK);
     if (scored.length===0) {
         return `**Semantic search:** no matches in ${store.length} indexed documents.`;
-    } if (options.rerank!==false&&isRerankEndpoint(options.rerankEndpoint??'v1/rerank')) {
+    } if (options.rerank!==false) {
+        const rerankEndpoint=(options.rerankEndpoint??'v1/rerank').trim();
         try {
             const candidates=scored.map(s=>store[s.index]?.text??'');
-            const rerankResults=await callAI({
-                endpoint: options.rerankEndpoint??'v1/rerank',
+            return await RERANK(query,candidates,{
+                endpoint: rerankEndpoint,
                 model: options.rerankModel??model,
-                query: query, documents: candidates,
+                top_n: options.rerankTopN,
             });
-            if (Array.isArray(rerankResults)&&rerankResults.length>0) {
-                return searchResultsToMarkdown(query,store,scored,options.rerankModel??model,rerankResults);
-            }
         } catch (error) {
-            console.warn('Rerank stage failed, falling back to cosine ranking:',error);
+            console.warn('[SEMANTIC_SEARCH] rerank stage failed, falling back to cosine ranking:',error);
         }
     } return searchResultsToMarkdown(query,store,scored,model,null);
 }
+
