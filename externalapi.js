@@ -376,7 +376,7 @@ function embeddingsToMarkdown(texts,vectors,model) {
 }
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
-    const embeddingMode=('/embeddings/i'.test(aiOptions.endpoint||''));
+    const embeddingMode=(/embeddings/i.test(aiOptions.endpoint||''));
     const proxy=embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php';
     while (retries<maxRetries) {
         try {
@@ -412,7 +412,7 @@ async function AI(input) {
         const model=(sysDefModel.value).trim();
         const vocEntry=localizedVocWord();
         const envInfo=environmentInfo();
-        if ('/embeddings/i'.test(endpoint||'')) {
+        if (/embeddings/i.test(endpoint||'')) {
             let textToEmbed=input;
             if (input.includes('https://github.com/')) {
                 const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
