@@ -405,7 +405,7 @@ async function RERANK(query,documents,options={}) {
         query: query, documents: documents, top_n: topN,
     }); return rerankToMarkdown(query,documents,results??[],model);
 }
-async function AI(input,embedInputType='document') {
+async function AI(input,embedInputType='document',saveToIndex=false) {
     try {
         const endpoint=(sysDefEndpoint.value).trim();
         const model=(sysDefModel.value).trim();
