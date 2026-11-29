@@ -357,6 +357,7 @@ function buildEmbeddingsOptions(aiOptions) {
         endpoint: aiOptions.endpoint,
         model: aiOptions.model,
         input: items,
+        input_type: aiOptions.input_type??'document',
     }; if (aiOptions.dimensions) options.dimensions=aiOptions.dimensions;
     if (aiOptions.encoding_format) options.encoding_format=aiOptions.encoding_format;
     return options;
@@ -406,7 +407,7 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
-async function AI(input) {
+async function AI(input,embedInputType='document') {
     try {
         const endpoint=(sysDefEndpoint.value).trim();
         const model=(sysDefModel.value).trim();
@@ -424,9 +425,9 @@ async function AI(input) {
             const texts=chunkText(textToEmbed);
             const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts,
+		input_type: embedInputType,
             }); return embeddingsToMarkdown(texts,vectors,model);
-        }
-        let historyArr=(authstate())?jsonarr(loadFile(sysDefSessionID.value+'_files/artificial_intelligence.json')):[];
+        } let historyArr=(authstate())?jsonarr(loadFile(sysDefSessionID.value+'_files/artificial_intelligence.json')):[];
         let userContext=await collectContextData();
         let userContent;
         if (input.includes('https://github.com/')) {

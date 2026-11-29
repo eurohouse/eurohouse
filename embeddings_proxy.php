@@ -67,7 +67,10 @@ if (!$apiBase) {
     echo json_encode(['error'=>'Server misconfigured: missing AI_API_BASE_URL']);
     error_log('AI_API_BASE_URL not set'); exit;
 } $apiUrl=$apiBase.'/'.ltrim($endpoint,'/');
-$payloadArr=['model'=>$model,'input'=>$rawInput];
+$inputType=trim($input['input_type']??'');
+if ($inputType!==''&&in_array($inputType,['query','document'],true)) {
+    $payloadArr['input_type']=$inputType;
+} $payloadArr=['model'=>$model,'input'=>$rawInput];
 if (!empty($input['dimensions'])) { $payloadArr['dimensions']=(int)$input['dimensions']; }
 if (!empty($input['encoding_format'])) { $payloadArr['encoding_format']=$input['encoding_format']; }
 if (!empty($input['user'])) { $payloadArr['user']=$input['user']; }
