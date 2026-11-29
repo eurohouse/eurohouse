@@ -481,7 +481,7 @@ async function INDEX_TEXT(text) {
         textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
     } const texts=chunkText(textToEmbed);
     const vectors=await callAI({
-        endpoint: 'v1/embeddings', model: model,
+        endpoint: endpoint.trim(), model: model,
         input: texts, input_type: 'document',
     }); if (!Array.isArray(vectors)) { return null; }
     const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
@@ -506,11 +506,12 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
 }
 async function RERANK(query,documents) {
     const model=(profileModel.value).trim();
+    const endpoint=(profileEndpoint.value).trim();
     console.log('[RERANK] -> rerank_proxy.php:',{
-        model: model, docs: documents.length, query: query.slice(0,80),
+        endpoint: endpoint, model: model, docs: documents.length, query: query.slice(0,80),
     });
     const results=await callAI({
-        endpoint: 'v1/rerank', model: model,
+        endpoint: endpoint, model: model,
         query: query, documents: documents, top_n: documents.length,
     });
     if (!Array.isArray(results)||results.length===0) {
@@ -518,6 +519,7 @@ async function RERANK(query,documents) {
     }
     return rerankToMarkdown(query,documents,results,model);
 }
+
 async function SEMANTIC_SEARCH(query) {
     const endpoint=(profileEndpoint.value).trim();
     const model=(profileModel.value).trim();
@@ -526,7 +528,7 @@ async function SEMANTIC_SEARCH(query) {
     if (store.length===0) {
         return `**Semantic search:** index is empty. Run \`index: ...\` first.`;
     } const queryVector=await callAI({
-        endpoint: 'v1/embeddings', model: model,
+        endpoint: endpoint, model: model,
         input: query, input_type: 'query',
     }); if (!Array.isArray(queryVector)) {
         console.warn('[SEMANTIC_SEARCH] query embedding failed:',queryVector);
