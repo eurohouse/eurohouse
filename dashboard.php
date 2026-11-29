@@ -8,8 +8,8 @@
             <?=titlePkgEnt($value,'series',$settings,$session);?>
         </option>
     <?php }} ?></select>
-    <input type="image" onmouseover="soundButton();" id="buttonShuffle" class="power" onclick="soundClick(); setdata('shuffle',flip(sysDefShuffle.value));" src="<?=$prefix[3].(($session['shuffle']!=0)?'shuffle.webp':'update.webp');?>" title="<?=term('Audio Playlist Shuffle/Repeat',$settings,$session);?>">
-    <input type="image" id="buttonObserve" onmouseover="soundButton();" class="power" onclick="soundClick(); setdata('observe',flip(sysDefObserve.value));" src="<?=$prefix[3].'power.webp';?>" title="<?=term('Observe Background View',$settings,$session);?>">
+    <input type="image" onmouseover="soundButton();" id="buttonShuffle" class="power" onclick="soundClick(); setdata('shuffle',flip(profileShuffle.value));" src="<?=$prefix[3].(($session['shuffle']!=0)?'shuffle.webp':'update.webp');?>" title="<?=term('Audio Playlist Shuffle/Repeat',$settings,$session);?>">
+    <input type="image" id="buttonObserve" onmouseover="soundButton();" class="power" onclick="soundClick(); setdata('observe',flip(profileObserve.value));" src="<?=$prefix[3].'power.webp';?>" title="<?=term('Observe Background View',$settings,$session);?>">
     </p>
 </div>
 <div class='topBarItem'>
@@ -45,24 +45,24 @@
 </div>
 <div class='topBarItem'>
     <p align='center' class='block'>
-    <input type="image" onmouseover="soundButton();" id="buttonAutoplay" class="power" onclick="soundClick(); setdata('autoplay',flip(sysDefAutoplay.value));" src="<?=$prefix[3].(($session['autoplay'])?'autopause.webp':'autoplay.webp');?>" title="<?=term('Enable Autoplay',$settings,$session);?>">
-    <input type='button' id="currentTime" style="width:62%;" onclick="soundClick(); setdata('timedisp',flip(sysDefTimedisp.value));" value="<?=date(($session['timedisp']!=0)?$session['date_format']:$session['time_format']);?>">
+    <input type="image" onmouseover="soundButton();" id="buttonAutoplay" class="power" onclick="soundClick(); setdata('autoplay',flip(profileAutoplay.value));" src="<?=$prefix[3].(($session['autoplay'])?'autopause.webp':'autoplay.webp');?>" title="<?=term('Enable Autoplay',$settings,$session);?>">
+    <input type='button' id="currentTime" style="width:62%;" onclick="soundClick(); setdata('timedisp',flip(profileTimedisp.value));" value="<?=date(($session['timedisp']!=0)?$session['date_format']:$session['time_format']);?>">
     <input type="image" id="buttonRewind" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPlaylist(-2);" src="<?=$prefix[3].'rew.webp';?>" title="<?=term('Previous Track',$settings,$session);?>">
     <input type="image" id="buttonFastForward" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPlaylist(-1);" src="<?=$prefix[3].'ff.webp';?>" title="<?=term('Next Track',$settings,$session);?>">
     </p>
 </div>
 <div class='topBarItem'>
     <p align='center' class='block'>
-    <input type="image" onmouseover="soundButton();" id="buttonSlideshow" class="power" onclick="soundClick(); if (sysDefBackground.value!='') { setdata('background',''); } else { setdata('slideshow',nextImage('0;5',sysDefSlideshow.value)); }" src="<?=$prefix[3].(($session['background']!='')?'image.webp':(($session['slideshow'])?'speed.webp':'time.webp'));?>" title="<?=term('Toggle Slideshow/Dynamic Wallpaper',$settings,$session);?>">
+    <input type="image" onmouseover="soundButton();" id="buttonSlideshow" class="power" onclick="soundClick(); if (profileBackground.value!='') { setdata('background',''); } else { setdata('slideshow',nextImage('0;5',profileSlideshow.value)); }" src="<?=$prefix[3].(($session['background']!='')?'image.webp':(($session['slideshow'])?'speed.webp':'time.webp'));?>" title="<?=term('Toggle Slideshow/Dynamic Wallpaper',$settings,$session);?>">
     <input type='button' id="alarmTime" style="width:36%;" onclick="soundClick(); setdata('memo',''); pauseAudio(alarmPlayer);" value="00:00">
-    <input id="showUserAvatarBadgeTop" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[0].$session['avatar'].'.webp';?>" title="<?=term('User Avatar',$settings,$session);?>" onclick="soundClick(); setdata('face',flip(sysDefFace.value));">
+    <input id="showUserAvatarBadgeTop" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[0].$session['avatar'].'.webp';?>" title="<?=term('User Avatar',$settings,$session);?>" onclick="soundClick(); setdata('face',flip(profileFace.value));">
     <select id="setUnits" style="width:16%;" onchange="setdata('units',setUnits.options[setUnits.selectedIndex].id);">
     <?php foreach (explode(',',$session['units_list']) as $selID) { ?>
         <option id="<?=$selID;?>" <?php if ($session['units']==$selID) { ?> selected <?php } ?>><?=$selID;?></option>
     <?php } ?>
     </select>
-    <input type="image" id="buttonPlay" onmouseover="soundButton();" class="power" onclick="soundClick(); if (sysDefPlaying.value!=0) { omniPause(); } else { omniListen(EE2EE.decode(sysDefMelody.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value),false,sysDefCurrent.value); } setdata('playing',flip(sysDefPlaying.value));" src="<?=$prefix[3].(($session['playing']!=0)?'pause.webp':(($session['play_backwards']!=0)?'playback.webp':'play.webp'));?>" title="<?=term('Audio Play/Pause',$settings,$session);?>">
-    <input type="image" onmouseover="soundButton();" id="buttonSpectate" class="power" onclick="soundClick(); setdata('spectate',flip(sysDefSpectate.value));" src="<?=$prefix[3].'unpower.webp';?>" title="<?=term('Spectate Mode',$settings,$session);?>">
+    <input type="image" id="buttonPlay" onmouseover="soundButton();" class="power" onclick="soundClick(); if (profilePlaying.value!=0) { omniPause(); } else { omniListen(EE2EE.decode(profileMelody.value,profileSessionID.value,profileNumeric.value,profileSeparator.value),false,profileCurrent.value); } setdata('playing',flip(profilePlaying.value));" src="<?=$prefix[3].(($session['playing']!=0)?'pause.webp':(($session['play_backwards']!=0)?'playback.webp':'play.webp'));?>" title="<?=term('Audio Play/Pause',$settings,$session);?>">
+    <input type="image" onmouseover="soundButton();" id="buttonSpectate" class="power" onclick="soundClick(); setdata('spectate',flip(profileSpectate.value));" src="<?=$prefix[3].'unpower.webp';?>" title="<?=term('Spectate Mode',$settings,$session);?>">
     </p>
 </div>
 <div class='topBarItem'>
@@ -70,7 +70,7 @@
     <input type="image" onmouseover="soundButton();" id="buttonAuthState" class="power" onclick="soundClick(); if (authstate()) { omniAuthRequest(); } else { omniAuthRequest(omniBoxAuthLogin.value,CryptoJS.SHA256(omniBoxAuthPass.value).toString(),'signout'); }" src="<?=$prefix[3].((isAuthorized())?'user.webp':'anonym.webp');?>" title="<?=term('Sign Out',$settings,$session);?>">
     <input type='button' id="usernameBanner" style="width:43%;" onclick="soundClick(); clip(this.value);" value="<?=$sessionID;?>">
     <input type="image" onmouseover="soundButton();" id="buttonRequestLock" class="power" onclick="soundClick(); invertLockRequest();" src="<?=$prefix[3].(($request['lock']!='false')?'lock.webp':'key.webp');?>" title="<?=term('Expand/Collapse Enhanced View',$settings,$session);?>">
-    <input type="image" onmouseover="soundButton();" id="buttonMenu" class="power" onclick="soundClick(); setdata('menu_view',nextImage('thumb;menu;list',sysDefMenuView.value)); window.location.reload();" src="<?php if (($session['menu_view']=='thumb')||($session['menu_view']=='thumbnail')||($session['menu_view']=='thumbs')||($session['menu_view']=='thumbnails')) {
+    <input type="image" onmouseover="soundButton();" id="buttonMenu" class="power" onclick="soundClick(); setdata('menu_view',nextImage('thumb;menu;list',profileMenuView.value)); window.location.reload();" src="<?php if (($session['menu_view']=='thumb')||($session['menu_view']=='thumbnail')||($session['menu_view']=='thumbs')||($session['menu_view']=='thumbnails')) {
     echo $prefix[3].'thumb.webp';
 } elseif (($session['menu_view']=='icon')||($session['menu_view']=='icons')||($session['menu_view']=='menu')||($session['menu_view']=='grid')) {
     echo $prefix[3].'menu.webp';
@@ -78,6 +78,6 @@
     echo $prefix[3].'list.webp';
 } ?>" title="<?=term('Menu View Mode',$settings,$session);?>">
     <input type="image" onmouseover="soundButton();" id="buttonUpdate" class="power" onclick="soundClick(); getPkgSequence('get -i '+document.getElementById('updateChannel'+CryptoJS.MD5('backward').toString()).value,'get ',0);" src="<?=$prefix[3].'world.webp';?>" title="<?=term('Eurohouse Update',$settings,$session);?>">
-    <input type="image" onmouseover="soundButton();" id="buttonEscape" class="power" onclick="soundClick(); omniBack(sysDefParent.value);" src="<?=$prefix[3].((file_exists('mode.'.$request['mode'].'.php'))?'escape.webp':'forward.webp');?>" title="<?=term('Go Back/Go Forward',$settings,$session);?>">
+    <input type="image" onmouseover="soundButton();" id="buttonEscape" class="power" onclick="soundClick(); omniBack(profileParent.value);" src="<?=$prefix[3].((file_exists('mode.'.$request['mode'].'.php'))?'escape.webp':'forward.webp');?>" title="<?=term('Go Back/Go Forward',$settings,$session);?>">
     </p>
 </div>

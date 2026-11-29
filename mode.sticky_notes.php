@@ -5,7 +5,7 @@
 function newNote() { myNotesDoc.value=''; countNote(); }
 function openNote(id) {
     myNotesEnt.value=id; var obf=obfstr(CryptoJS.SHA256(myNotesEnc.value));
-    var num=sysDefNumeric.value; var sep=sysDefSeparator.value;
+    var num=profileNumeric.value; var sep=profileSeparator.value;
     myNotesDoc.value=caesar.decode(metadata()[caesar.encode(id,'',num,sep)],obf,num,sep); countNote();
 }
 function saveNote(id) {
@@ -14,7 +14,7 @@ function saveNote(id) {
     setmeta(caesar.encode(id,'',num,sep),caesar.encode(myNotesDoc.value,obf,num,sep));
 }
 function deleteNote(id) {
-    var num=sysDefNumeric.value; var sep=sysDefSeparator.value;
+    var num=profileNumeric.value; var sep=profileSeparator.value;
     delmeta(caesar.encode(id,'',num,sep));
 }
 function replaceNote() {

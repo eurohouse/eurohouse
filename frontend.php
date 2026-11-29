@@ -1,9 +1,9 @@
 <script>
 function superuser() {
-    return ((sysDefIsSession.value!=false)&&(sysDefSessionID.value==sysDefSuperUserName.value));
+    return ((profileIsSession.value!=false)&&(profileSessionID.value==profileSuperUserName.value));
 }
 function authstate() {
-    return (sysDefIsSession.value!=false);
+    return (profileIsSession.value!=false);
 }
 async function registerFont(fontFamily,url,unicodeRange) {
     const font=new FontFace(fontFamily,`url(${url})`,{ unicodeRange });
@@ -31,20 +31,20 @@ function unescapeHtml(str) {
 }
 class RecycleBin {
     move(name) {
-        var itd=(superuser())?'rw':sysDefSessionID.value;
-        data(sysDefSessionID.value+'_files/recycle_bin.json','put',name,'',itd,'re');
+        var itd=(superuser())?'rw':profileSessionID.value;
+        data(profileSessionID.value+'_files/recycle_bin.json','put',name,'',itd,'re');
     }
     restore(name) {
-        var itd=(superuser())?'rw':sysDefSessionID.value;
-        data(sysDefSessionID.value+'_files/recycle_bin.json','unput',name,'',itd,'re');
+        var itd=(superuser())?'rw':profileSessionID.value;
+        data(profileSessionID.value+'_files/recycle_bin.json','unput',name,'',itd,'re');
     }
     destroy(name) {
-        var itd=(superuser())?'rw':sysDefSessionID.value;
-        data(sysDefSessionID.value+'_files/recycle_bin.json','drop',name,'',itd,'re');
+        var itd=(superuser())?'rw':profileSessionID.value;
+        data(profileSessionID.value+'_files/recycle_bin.json','drop',name,'',itd,'re');
     }
     clear() {
-        var itd=(superuser())?'rw':sysDefSessionID.value;
-        data(sysDefSessionID.value+'_files/recycle_bin.json','clear','','',itd,'re');
+        var itd=(superuser())?'rw':profileSessionID.value;
+        data(profileSessionID.value+'_files/recycle_bin.json','clear','','',itd,'re');
     }
 } const recycleBin=new RecycleBin();
 function isDarkMode() {
@@ -70,28 +70,28 @@ function postRequestData() {
 function setupSubscrData() {
     var obj={
         <?php $iter=0; foreach ($settings['subscriptions'] as $key=>$value) {
-            echo "'".$key."': sysDefSetupSubscr".snakeToCamel($key).".value".((count($settings['subscriptions'])==($iter-1))?'':','); $iter++;
+            echo "'".$key."': profileSetupSubscr".snakeToCamel($key).".value".((count($settings['subscriptions'])==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
 function setupUserData() {
     var obj={
         <?php $iter=0; foreach ($settings['defaults'] as $key=>$value) {
-            echo "'".$key."': sysDefSetup".snakeToCamel($key).".value".((count($settings['defaults'])==($iter-1))?'':','); $iter++;
+            echo "'".$key."': profileSetup".snakeToCamel($key).".value".((count($settings['defaults'])==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
 function subscrData() {
     var obj={
         <?php $iter=0; foreach ($subscr as $key=>$value) {
-            echo "'".$key."': sysDefSubscription".snakeToCamel($key).".value".((count($subscr)==($iter-1))?'':','); $iter++;
+            echo "'".$key."': profileSubscription".snakeToCamel($key).".value".((count($subscr)==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
 function userdata() {
     var obj={
         <?php $iter=0; foreach ($settings['defaults'] as $key=>$value) {
-            echo "'".$key."': sysDef".snakeToCamel($key).".value".((count($settings['defaults'])==($iter-1))?'':','); $iter++;
+            echo "'".$key."': profile".snakeToCamel($key).".value".((count($settings['defaults'])==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
@@ -100,9 +100,9 @@ function subscribe(ent,val) {
     if (notNull(setup[ent])) { obj[ent]=val; }
     const sortedObj=Object.fromEntries(
         Object.entries(obj).sort(([keyA],[keyB])=>keyA.localeCompare(keyB))
-    ); set(sysDefSessionID.value+'_files/subscription.json',JSON.stringify(sortedObj),'rw');
+    ); set(profileSessionID.value+'_files/subscription.json',JSON.stringify(sortedObj),'rw');
     <?php foreach ($subscr as $key=>$value) {
-        echo "sysDefSubscription".snakeToCamel($key).".value = obj['".$key."'];";
+        echo "profileSubscription".snakeToCamel($key).".value = obj['".$key."'];";
     } ?>
 }
 function setdata(ent,val) {
@@ -113,9 +113,9 @@ function setdata(ent,val) {
 	if ((ent=='separator')&&(obj[ent].length<1)) { obj[ent]=' '; }
     } const sortedObj=Object.fromEntries(
         Object.entries(obj).sort(([keyA],[keyB])=>keyA.localeCompare(keyB))
-    ); set(sysDefSessionID.value+'_files/profile.json',JSON.stringify(sortedObj),'rw');
+    ); set(profileSessionID.value+'_files/profile.json',JSON.stringify(sortedObj),'rw');
     <?php foreach ($settings['defaults'] as $key=>$value) {
-        echo "sysDef".snakeToCamel($key).".value=obj['".$key."'];";
+        echo "profile".snakeToCamel($key).".value=obj['".$key."'];";
     } ?> if (ent=='font_ascii') { registerFont('euro',val,'U+0000-007F'); }
     if (ent=='font_latin') { registerFont('euro',val,'U+0080-00FF'); }
     if (ent=='font_phone') { registerFont('euro',val,'U+0100-036F'); }
@@ -168,23 +168,23 @@ function setdata(ent,val) {
     }
 }
 function subscription(id) {
-    var objData=((jsonarr(sysDefSubscriptions.value)!==undefined)&&(jsonarr(sysDefSubscriptions.value)!==null))?jsonarr(sysDefSubscriptions.value):{}; var dataSel=Object.values(objData[id]||{});
+    var objData=((jsonarr(profileSubscriptions.value)!==undefined)&&(jsonarr(profileSubscriptions.value)!==null))?jsonarr(profileSubscriptions.value):{}; var dataSel=Object.values(objData[id]||{});
     return ((dataSel!==undefined)&&(dataSel!==null))?dataSel:[];
 }
-function metadata() { return jsonarr(sysDefMetaData.value); }
+function metadata() { return jsonarr(profileMetaData.value); }
 function setmeta(ent,val) {
     var obj=metadata(); obj[ent]=val;
-    set(sysDefSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
+    set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function delmeta(ent) {
     var obj=metadata(); if (Object.keys(obj).length>1) {
 	delete obj[ent];
     } else {
 	obj[ent]='';
-    } set(sysDefSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
+    } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function getAIRecordContent(id=0) {
-    var data=jsonarr(sysDefUserAIData.value);
+    var data=jsonarr(profileUserAIData.value);
     return ((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
 }
 function clearJournal(id,obj,name) {
@@ -206,7 +206,7 @@ function clearJournal(id,obj,name) {
         }
     } else {
         if (notNull(resarr[id])) { delete resarr[id]; }
-    } set('./'+sysDefSessionID.value+'_files/'+name+'.json',encodeURIComponent(JSON.stringify(resarr)),'rw');
+    } set('./'+profileSessionID.value+'_files/'+name+'.json',encodeURIComponent(JSON.stringify(resarr)),'rw');
 }
 function openJournal(id,obj) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
@@ -214,14 +214,14 @@ function openJournal(id,obj) {
 }
 class DataAutoLoader {
     forProfile(id) {
-        if (id==sysDefSessionID.value) {
+        if (id==profileSessionID.value) {
             var arr1=jsonarr(loadFile(id+'_files/profile.json'));
             for (idx in arr1) { setdata(idx,arr1[idx]); }
             omniListen((arr1['melody']),false,parseFloat(arr1['current']));
         }
     }
     forSubscripion(id) {
-        if (id==sysDefSessionID.value) {
+        if (id==profileSessionID.value) {
             var arr1=jsonarr(loadFile(id+'_files/subscription.json'));
             for (idx in arr1) { subscribe(idx,arr1[idx]); }
         }
@@ -231,7 +231,7 @@ const dataAutoLoader=new DataAutoLoader();
 class WebsiteBackupManager {
     backup() {
         if (superuser()) {
-            var users=(sysDefUsersList.value).split(',');
+            var users=(profileUsersList.value).split(',');
             for (i=0; i<users.length; i++) {
                 data('backup.json','pack',users[i]+'_files','','rw');
             }
@@ -263,7 +263,7 @@ class UserArchiveManager {
         data(usr+'_archive.json','pack',usr+'_files','','rw');
     }
     markForDeletion(usr) {
-        if (usr==sysDefSessionID.value) {
+        if (usr==profileSessionID.value) {
 	    set(usr+'_files/~markedfordeletion','',usr);
         }
     }
@@ -293,7 +293,7 @@ function init_user(id,pass=null) {
         if (isLine(pass)) {
             mkdir('./'+id+'_files','rw');
             set(id+'_files/password',CryptoJS.SHA256(pass).toString(),'rw');
-        } var msgData=jsonarr(openJournal(id,sysDefMessengerJSONs));
+        } var msgData=jsonarr(openJournal(id,profileMessengerJSONs));
         if (!notNull(msgData)) {
             mkdir('./'+id+'_files','rw');
             set('./'+id+'_files/messenger.json',JSON.stringify({}),'rw');
@@ -317,7 +317,7 @@ class EurohouseEndToEndEncryption {
 }
 const EE2EE=new EurohouseEndToEndEncryption();
 function readPlaylist() {
-    var text=EE2EE.decode(sysDefPlaylist.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value);
+    var text=EE2EE.decode(profilePlaylist.value,profileSessionID.value,profileNumeric.value,profileSeparator.value);
     var arr=art=[]; var trim='';
     if ((text.includes('<'))&&(text.includes('>'))) {
         if (text.includes('|')) {
@@ -343,7 +343,7 @@ function playlistNext(name) {
     } if (arr.indexOf(name)>-1) {
         arr.splice(arr.indexOf(name),1);
     } else { arr.push(name); }
-    return EE2EE.encode((arr.map(item=>`<${item}>`).join('|')),sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value);
+    return EE2EE.encode((arr.map(item=>`<${item}>`).join('|')),profileSessionID.value,profileNumeric.value,profileSeparator.value);
 }
 function populateIpStats(requestIp='',request='') {
     if (requestMode.value=='statistics') {
@@ -353,7 +353,7 @@ function populateIpStats(requestIp='',request='') {
 	tableElem.setAttribute('class','wrapper'); tableBody.innerHTML='';
         const existingTfoot=document.getElementById('ipFoot');
         if (existingTfoot) { existingTfoot.remove(); }
-        const ipTab=jsonarr(sysDefMyVisitorsData.value);
+        const ipTab=jsonarr(profileMyVisitorsData.value);
         let count=Object.keys(ipTab).length;
         if (request!='') {
             for (const ipElem in ipTab) {
@@ -383,7 +383,7 @@ function populateIpStats(requestIp='',request='') {
 function playlistCollectionHTML() {
     if (requestMode.value=='album_tracklist') {
         var playlist=readPlaylist(); var line=fu0=enc='';
-        plCol=((isMobileUserAgent())?1:sysDefPlaylistColumns.value);
+        plCol=((isMobileUserAgent())?1:profilePlaylistColumns.value);
         for (idx in playlist) {
 	    enc=encodeURIComponent(playlist[idx]).replace(/[!'()*.,_~-]/g,(char)=>{
     		return '%'+char.charCodeAt(0).toString(16).toUpperCase();
@@ -396,53 +396,53 @@ function playlistCollectionHTML() {
 function albumCollectionHTML() {
     if (requestMode.value=='album_tracklist') {
         var prefix=title=line=collection='';
-	var avatars=indexAvatars(sysDefAlbum.value);
-        var album=subscription(sysDefAlbum.value);
-        var fu0=fu1=enc='',epr=sysDefPrefix.value; var albCol=((((sysDefAlbum.value=='avatar')||(sysDefAlbum.value=='pictogram'))||(isMobileUserAgent()))?1:sysDefAlbumColumns.value); if (sysDefAlbum.value=='music') {
+	var avatars=indexAvatars(profileAlbum.value);
+        var album=subscription(profileAlbum.value);
+        var fu0=fu1=enc='',epr=profilePrefix.value; var albCol=((((profileAlbum.value=='avatar')||(profileAlbum.value=='pictogram'))||(isMobileUserAgent()))?1:profileAlbumColumns.value); if (profileAlbum.value=='music') {
             for (idx in album) {
 		enc=encodeURIComponent(album[idx]).replace(/[!'()*.,_~-]/g,(char)=>{
     		    return '%'+char.charCodeAt(0).toString(16).toUpperCase();
   		}); fu0="setdata(&#34;playlist&#34;,playlistNext(&#34;"+enc+"&#34;));";
                 line+="<a href='javascript:soundClick(); "+fu0+"'>"+(parseInt(idx)+1)+'. '+album[idx]+"</a><br>";
             }
-        } else if (sysDefAlbum.value=='sound') {
+        } else if (profileAlbum.value=='sound') {
             for (idx in album) {
                 line+="<a href='javascript:omniListen(%22"+encodeURIComponent(album[idx])+"%22,true);'>"+album[idx]+"</a><br>";
             }
-        } else if (sysDefAlbum.value=='font') {
+        } else if (profileAlbum.value=='font') {
             for (idx in album) {
                 line+="<a href='javascript:omniRead(%22font_book%22,%22"+encodeURIComponent(album[idx])+"%22,%22"+requestLock.value+"%22);'>"+album[idx]+"</a><br>";
             }
-        } else if (sysDefAlbum.value=='background') {
+        } else if (profileAlbum.value=='background') {
             for (idx in album) {
                 prefix=album[idx].split('.')[0]; title=localizedPkg(prefix,'title');
                 line+="<a href='javascript:omniPath("+prefix+".collection.json%22,%22%22,%22false%22);'>"+title+"</a><br>";
             }
-        } else if (sysDefAlbum.value=='avatar') {
-            prefix=sysDefAvaPrefix.value; for (idx in avatars) {
+        } else if (profileAlbum.value=='avatar') {
+            prefix=profileAvaPrefix.value; for (idx in avatars) {
                 line+="<input type='image' class='power' src='"+prefix+avatars[idx]+".webp' title='"+avatars[idx]+"' onclick='setdata(&#34;avatar&#34;,&#34;"+avatars[idx]+"&#34;);'>";
             }
-        } else if (sysDefAlbum.value=='pictogram') {
-            prefix=sysDefPrefix.value; for (idx in avatars) {
+        } else if (profileAlbum.value=='pictogram') {
+            prefix=profilePrefix.value; for (idx in avatars) {
                 line+="<input type='image' class='power' src='"+prefix+avatars[idx]+".webp' title='"+(avatars[idx].toUpperCase())+"' onclick='setdata(&#34;mode&#34;,&#34;"+avatars[idx]+"&#34;);'>";
             }
         } currentAlbumList.innerHTML=line;
-        currentAlbumList.setAttribute('style','-webkit-columns:'+albCol+';-moz-columns:'+albCol+';columns:'+albCol+';text-align:'+(((sysDefAlbum.value=='avatar')||(sysDefAlbum.value=='pictogram'))?'center':'left')+';');
+        currentAlbumList.setAttribute('style','-webkit-columns:'+albCol+';-moz-columns:'+albCol+';columns:'+albCol+';text-align:'+(((profileAlbum.value=='avatar')||(profileAlbum.value=='pictogram'))?'center':'left')+';');
     }
 }
 function filterMessages(rawJSONData) {
-    var arr=jsonarr(rawJSONData),uid=sysDefSessionID.value;
+    var arr=jsonarr(rawJSONData),uid=profileSessionID.value;
     var newArr=hbio={},hbin=hkin='';
-    if ((sysDefFind.value=='#')||(sysDefFind.value=='')) {
+    if ((profileFind.value=='#')||(profileFind.value=='')) {
         for (el in arr) {
             hbin=EE2EE.decode(arr[el],uid,'.-',' / ');
             hkin=EE2EE.decode(el,uid,'.-',' / ');
-            newArr[hkin]=(sysDefMorse.value!=0)?arr[el]:hbin;
+            newArr[hkin]=(profileMorse.value!=0)?arr[el]:hbin;
         }
     } else {
         var arrRegex=XRegExp('(\\#(\\@|\\p{L}|\\p{N}|\\:)+)','g');
 	    var repRegex=XRegExp('(\\#+)','g');
-        var wordArr=XRegExp.match(sysDefFind.value,arrRegex);
+        var wordArr=XRegExp.match(profileFind.value,arrRegex);
         for (el in arr) {
             if (wordArr!==null) {
                 for (item in wordArr) {
@@ -450,7 +450,7 @@ function filterMessages(rawJSONData) {
                     hkin=EE2EE.decode(el,uid,'.-',' / ');
                     hbio=XRegExp.replace(wordArr[item],repRegex,'');
                     if (hbin.toLowerCase().includes(hbio.toLowerCase())) {
-                        newArr[hkin]=(sysDefMorse.value!=0)?arr[el]:hbin;
+                        newArr[hkin]=(profileMorse.value!=0)?arr[el]:hbin;
                     }
                 }
             }
@@ -459,18 +459,18 @@ function filterMessages(rawJSONData) {
 }
 function messengerHTML(rawJSONData) {
     var arr=filterMessages(rawJSONData),ard=fu0=fu1=fu2='';
-    var usr=sysDefSessionID.value,epr=sysDefPrefix.value;
+    var usr=profileSessionID.value,epr=profilePrefix.value;
     for (el in arr) {
-        fu0="clearJournal(&#39;"+EE2EE.encode(el,usr,'.-',' / ')+"&#39;,&#39;"+sysDefMyMessengerData.value+"&#39;,&#39;messenger&#39;);";
+        fu0="clearJournal(&#39;"+EE2EE.encode(el,usr,'.-',' / ')+"&#39;,&#39;"+profileMyMessengerData.value+"&#39;,&#39;messenger&#39;);";
         fu1="clip(&#39;"+arr[el]+"&#39;);";
         fu2="(sequentialPlayer.isPlaying!=false)?sequentialPlayer.stop():sequentialPlayer.playFullSequence(&#39;"+arr[el]+"&#39;);";
-        ard="<p><input type='image' class='power' onmouseover='soundButton();' src='"+epr+"trash.webp"+"' onclick='soundClick(true); "+fu0+"'> "+el+((sysDefMorse.value!=0)?" <input type='image' class='power' onmouseover='soundButton();' src='"+epr+"play.webp"+"' onclick='soundClick(true); "+fu2+"'>":" <input type='image' class='power' onmouseover='soundButton();' src='"+epr+"copy.webp"+"' onclick='soundClick(true); "+fu1+"'>")+"<br>"+arr[el]+"</p>"+ard;
+        ard="<p><input type='image' class='power' onmouseover='soundButton();' src='"+epr+"trash.webp"+"' onclick='soundClick(true); "+fu0+"'> "+el+((profileMorse.value!=0)?" <input type='image' class='power' onmouseover='soundButton();' src='"+epr+"play.webp"+"' onclick='soundClick(true); "+fu2+"'>":" <input type='image' class='power' onmouseover='soundButton();' src='"+epr+"copy.webp"+"' onclick='soundClick(true); "+fu1+"'>")+"<br>"+arr[el]+"</p>"+ard;
     } return ard;
 }
 function notebookHTML(str) {
     var arr=str.split(' | '),ard=arl=eld=elt='';
-    var eln=sysDefNumeric.value,els=sysDefSeparator.value;
-    var epr=sysDefPrefix.value; for (el in arr) {
+    var eln=profileNumeric.value,els=profileSeparator.value;
+    var epr=profilePrefix.value; for (el in arr) {
         eld=arr[el],elt=caesar.decode(eld,'',eln,els);
         arl="<input type='button' onmouseover='soundButton();' style='width:80%;' onclick='openNote(&#34;"+elt+"&#34;,&#34;&#34;,&#34;"+eln+"&#34;);' value='"+elt+"'>";
         arl+="<input type='image' class='power' onmouseover='soundButton();' src='"+epr+"trash.webp"+"' onclick='deleteNote(&#34;"+elt+"&#34;,&#34;&#34;,&#34;"+eln+"&#34;);'>";
@@ -498,12 +498,12 @@ function isInMenu(list,item) {
 }
 function localizedPkg(id,ent='title') {
     var mono=loadFile(id+'.package.json',ent);
-    var lang=sysDefUnits.value;
+    var lang=profileUnits.value;
     var trans=loadFile(id+'.package.json','language/'+lang+'/'+ent);
     return (notBlank(trans))?trans:((notBlank(mono))?mono:id);
 }
 function localizedVocWord(ent='Total elements:') {
-    var lang=sysDefUnits.value;
+    var lang=profileUnits.value;
     var trans=loadFile('settings.json','vocabulary/'+lang+'/'+ent);
     return (notBlank(trans))?trans:ent;
 }
@@ -523,7 +523,7 @@ function compose(usr,msg) {
     var id=msgPart='',msgbox={},msgLines=[]; if (addr!=null) {
         for (elem in addr) {
             id=addr[elem].replace('@',''); init_user(id);
-            msgbox=openJournal(id,sysDefMessengerJSONs);
+            msgbox=openJournal(id,profileMessengerJSONs);
             msgarr=jsonarr(msgbox); if (msg.match(/\r?\n/)!=null) {
                 msgLines=msg.split(/\r?\n/);
                 for (var j=0; j<msgLines.length; j++) {
@@ -534,7 +534,7 @@ function compose(usr,msg) {
             } set('./'+id+'_files/messenger.json',(JSON.stringify(msgarr)),'rw');
         }
     } else {
-        msgbox=openJournal(usr,sysDefMessengerJSONs);
+        msgbox=openJournal(usr,profileMessengerJSONs);
         msgarr=jsonarr(msgbox); if (msg.match(/\r?\n/)!=null) {
             msgLines=msg.split(/\r?\n/);
             for (var j=0; j<msgLines.length; j++) {
@@ -547,27 +547,27 @@ function compose(usr,msg) {
 }
 function replayVideo(obj) {
     obj.pause(); obj.load(); obj.play();
-    setdata('preserves_pitch',sysDefPreservesPitch.value);
-    setdata('video_volume',sysDefVideoVolume.value);
-    setdata('video_speed',sysDefVideoSpeed.value);
+    setdata('preserves_pitch',profilePreservesPitch.value);
+    setdata('video_volume',profileVideoVolume.value);
+    setdata('video_speed',profileVideoSpeed.value);
 }
 function omniListen(input,scratch=false,pos=false) {
-    playAudio(audioPlayer,input); var dur=sysDefDuration.value;
+    playAudio(audioPlayer,input); var dur=profileDuration.value;
     if ((isNum(pos))&&(!isNaN(dur))&&(isFinite(dur))) {
         audioPlayer.currentTime=(pos<0)?(parseFloat(dur)-Math.abs(parseFloat(pos))):parseFloat(pos);
     } else {
         if (scratch) { audioPlayer.currentTime=0;
-        } else { audioPlayer.currentTime=parseFloat(sysDefCurrent.value); }
-    } setdata('melody',EE2EE.encode(input,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value));
-    setdata('preserves_pitch',sysDefPreservesPitch.value);
-    setdata('audio_volume',sysDefAudioVolume.value);
-    setdata('audio_speed',sysDefAudioSpeed.value);
+        } else { audioPlayer.currentTime=parseFloat(profileCurrent.value); }
+    } setdata('melody',EE2EE.encode(input,profileSessionID.value,profileNumeric.value,profileSeparator.value));
+    setdata('preserves_pitch',profilePreservesPitch.value);
+    setdata('audio_volume',profileAudioVolume.value);
+    setdata('audio_speed',profileAudioSpeed.value);
 }
 function omniPlaylist(mode=0) {
     var music=subscription('music');
-    var playlist=EE2EE.decode(sysDefPlaylist.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value);
+    var playlist=EE2EE.decode(profilePlaylist.value,profileSessionID.value,profileNumeric.value,profileSeparator.value);
     var next=readPlaylist();
-    var melody=EE2EE.decode(sysDefMelody.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value);
+    var melody=EE2EE.decode(profileMelody.value,profileSessionID.value,profileNumeric.value,profileSeparator.value);
     var index=arraySearch(((melody.startsWith(requestPath.value+'/'))?melody.replace(requestPath.value+'/',''):melody),music);
     if (playlist!='') {
         if (next[0]!='') {
@@ -587,28 +587,28 @@ function omniPause() { pauseAudio(audioPlayer); }
 function savePlayState() { setdata('current',audioPlayer.currentTime); }
 function soundButton(bulk=false) {
     if (bulk!=false) {
-        playAudio(soundPlayer,sysDefFocusSound.value);
+        playAudio(soundPlayer,profileFocusSound.value);
     } else {
-        if (sysDefMute.value==0) {
-            playAudio(soundPlayer,sysDefFocusSound.value);
+        if (profileMute.value==0) {
+            playAudio(soundPlayer,profileFocusSound.value);
         }
     }
 }
 function soundClick(bulk=false) {
     if (bulk!=false) {
-        playAudio(soundPlayer,sysDefClickSound.value);
+        playAudio(soundPlayer,profileClickSound.value);
     } else {
-        if (sysDefMute.value==0) {
-            playAudio(soundPlayer,sysDefClickSound.value);
+        if (profileMute.value==0) {
+            playAudio(soundPlayer,profileClickSound.value);
         }
     }
 }
 function handleInput(val,bulk=false) {
     if (bulk!=false) {
-        playAudio(typePlayer,sysDefTypeSound.value);
+        playAudio(typePlayer,profileTypeSound.value);
     } else {
         if (val.length==0) {
-            playAudio(errorPlayer,sysDefErrorSound.value);
+            playAudio(errorPlayer,profileErrorSound.value);
         }
     }
 }

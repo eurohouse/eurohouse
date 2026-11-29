@@ -91,7 +91,7 @@ function omniGo(mode) {
 }
 function omniRef() {
     var currentMode=requestMode.value; var currentRef=requestRef.value;
-    return (sysDefIsRef.value=='true')?currentRef:currentMode;
+    return (profileIsRef.value=='true')?currentRef:currentMode;
 }
 function levelUp(path) {
     var res='/',arr=[],str='';

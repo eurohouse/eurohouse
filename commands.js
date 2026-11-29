@@ -1,5 +1,5 @@
 function seekImage(command) {
-    var content=jsonarr(sysDefContentData.value);
+    var content=jsonarr(profileContentData.value);
     var result=''; var timecode=''; var arr=[];
     if ((command.includes('::'))&&(command.split('::').length==2)) {
         var commandParts=command.split('::'); for (idx in content) {
@@ -74,8 +74,8 @@ function seekMusic(command) {
     } return result;
 }
 function seekCode(command) {
-    var macroses=(sysDefCodexBox.value).split(';');
-    var speeches=(sysDefSpeechBox.value).split(';');
+    var macroses=(profileCodexBox.value).split(';');
+    var speeches=(profileSpeechBox.value).split(';');
     var ark=''; var arv=''; var res=''; if (command.includes(';')) {
         var system=command.split(';'); for (idx in system) {
 	    ark=(system[idx].includes(':'))?system[idx].split(':')[0]:system[idx];
@@ -114,7 +114,7 @@ function seekCode(command) {
 }
 function omniEnter() {
     var arj=''; var arg=[]; var input=(omniBox.value).trim();
-    var owner=''; var uid=sysDefSessionID.value;
+    var owner=''; var uid=profileSessionID.value;
     if ((input.toLowerCase()=='upload')||(input.toLowerCase()=='up')) {
         document.getElementById('filebrowser').click(); return false;
     } else if (input.toLowerCase()=='this') {
@@ -282,9 +282,9 @@ function omniEnter() {
     } else if (input.startsWith('game ')) {
         getPkgSequence('get -i '+document.getElementById('downloadChannel'+CryptoJS.MD5(input.replace('game ','')).toString()).value,'get ',0);
     } else if (input.startsWith('clear ')) {
-        clearJournal(input.replace('clear ',''),sysDefMyMessengerData,'messenger');
+        clearJournal(input.replace('clear ',''),profileMyMessengerData,'messenger');
     } else if (input.startsWith('erase ')) {
-        clearJournal(input.replace('erase ',''),sysDefMyVisitorsData,'visitors');
+        clearJournal(input.replace('erase ',''),profileMyVisitorsData,'visitors');
     } else if (input.startsWith('get ')) {
         getPkgSequence(input,'get ',0);
     } else if (input.startsWith('git ')) {
@@ -342,7 +342,7 @@ function executeMacros(input) {
         } else if (keyVal[0]=='timezone') {
             setdata(keyVal[0],btoa(keyVal[1]));
         } else if (keyVal[0]=='current') {
-		    omniListen(EE2EE.decode(sysDefMelody.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value),false,parseFloat(keyVal[1]));
+		    omniListen(EE2EE.decode(profileMelody.value,profileSessionID.value,profileNumeric.value,profileSeparator.value),false,parseFloat(keyVal[1]));
         } else if (keyVal[0].startsWith('_')) {
             subscribe(keyVal[0].replace('_',''),keyVal[1]);
         } else if (keyVal[1].includes('?rev=')) {
@@ -353,7 +353,7 @@ function executeMacros(input) {
         if (input=='reload') {
             window.location.reload();
         } else if (input=='melody') {
-            output=input+': '+EE2EE.decode(userdata()[input],sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value);
+            output=input+': '+EE2EE.decode(userdata()[input],profileSessionID.value,profileNumeric.value,profileSeparator.value);
         } else if (input=='timezone') {
             output=input+': '+atob(userdata()[input]);
         } else if (input=='playlist') {
@@ -419,7 +419,7 @@ function executeFile(name,findString='') {
                         }
                     }
                 }
-            } else if (findString=='') { compose(sysDefSessionID.value,result);    
+            } else if (findString=='') { compose(profileSessionID.value,result);    
             } else {
                 for (num in codeExt) {
                     if (codeExt[num].toLowerCase().includes(findString.toLowerCase())) {

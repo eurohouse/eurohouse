@@ -45,16 +45,16 @@
             <input type='hidden' id="<?='postRequest'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
 	foreach ($settings['defaults'] as $key=>$value) { ?>
-            <input type='hidden' id="<?='sysDefSetup'.snakeToCamel($key);?>" value="<?=$value;?>">
+            <input type='hidden' id="<?='profileSetup'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
 	foreach ($settings['subscriptions'] as $key=>$value) { ?>
-            <input type='hidden' id="<?='sysDefSetupSubscr'.snakeToCamel($key);?>" value="<?=$value;?>">
+            <input type='hidden' id="<?='profileSetupSubscr'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
         foreach ($session as $key=>$value) { ?>
-            <input type='hidden' id="<?='sysDef'.snakeToCamel($key);?>" value="<?=$value;?>">
+            <input type='hidden' id="<?='profile'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
         foreach ($subscr as $key=>$value) { ?>
-            <input type='hidden' id="<?='sysDefSubscription'.snakeToCamel($key);?>" value="<?=$value;?>">
+            <input type='hidden' id="<?='profileSubscription'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
         foreach ($updateChannel as $key=>$value) { ?>
             <input type='hidden' id='<?='updateChannel'.md5($key);?>' value="<?=$value;?>">
@@ -62,54 +62,54 @@
         foreach ($downloadChannel as $key=>$value) { ?>
             <input type='hidden' id='<?='downloadChannel'.md5($key);?>' value="<?=$value;?>">
         <?php } ?>
-        <input type='hidden' id='sysDefPangram' value="<?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>">
-        <input type='hidden' id='sysDefLocalizedPageName' value="<?=$curModeLangName;?>">
-	<input type='hidden' id='sysDefCurrentIPSocket' value="<?=getCurrentWebAddr('socket','socket');?>">
-        <input type='hidden' id='sysDefEffects' value="">
-        <input type='hidden' id='sysDefBackload' value="<?=$backloadString;?>">
-        <input type='hidden' id='sysDefPrefData' value="<?=valstr($prefix,';',':');?>">
-        <input type='hidden' id='sysDefAvaPrefix' value="<?=$prefix[1];?>">
-        <input type='hidden' id='sysDefPrefix' value="<?=$prefix[3];?>">
-        <input type='hidden' id='sysDefNullUserName' value="<?=$nulluser;?>">
-        <input type='hidden' id='sysDefSuperUserName' value="<?=$superuser;?>">
-        <input type='hidden' id="sysDefContentData" value="">
-        <input type='hidden' id="sysDefMyVisitorsData" value="<?=json_encode($visitors,JSON_UNESCAPED_UNICODE);?>">
-        <input type='hidden' id="sysDefSubscriptions" value="<?=json_encode($userSubscr,JSON_UNESCAPED_UNICODE);?>">
-        <input type='hidden' id="sysDefIsSession" value="<?=isAuthorized();?>">
-        <input type='hidden' id="sysDefSessionID" value="<?=$sessionID;?>">
-        <input type='hidden' id="sysDefPostBackEff" value="0">
-        <input type='hidden' id="sysDefPostTickEff" value="0">
-        <input type='hidden' id="sysDefUsersList" value="<?=implode(',',$usersList)?>">
-	<input type='hidden' id="sysDefUserAIData" value="<?=(isAuthorized())?json_encode($userAIData,JSON_UNESCAPED_UNICODE):'[]';?>">
-	<input type='hidden' id="sysDefPostUserAIData" value="<?=(isAuthorized())?json_encode($userAIData,JSON_UNESCAPED_UNICODE):'[]';?>">
-	<input type='hidden' id="sysDefUserAICurNum" value="<?=(isAuthorized())?max(array_keys($userAIData)):0;?>">
-	<input type='hidden' id="sysDefUserAIMaxNum" value="<?=(isAuthorized())?max(array_keys($userAIData)):0;?>">
-        <input type='hidden' id="sysDefMetaData" value="<?=json_encode($metadata,JSON_UNESCAPED_UNICODE);?>">
-	<input type='hidden' id="sysDefMetaList" value="<?=implode(' | ',array_keys($metadata));?>">
-        <input type='hidden' id="sysDefMsgCounter" value="0">
-        <input type='hidden' id="sysDefMsgMaxCount" value="0">
-        <input type='hidden' id="sysDefMsgCurrent" value="">
-        <input type='hidden' id="sysDefCodexBox" value="<?=implode(';',(str_replace('./','',(glob('./*.macros.txt')))));?>">
-        <input type='hidden' id="sysDefSpeechBox" value="<?=implode(';',(str_replace('./','',(glob('./*.dialogue.txt')))));?>">
-        <input type='hidden' id="sysDefMessengerJSONs" value="">
-        <input type='hidden' id="sysDefMyMessengerData" value="<?=(isAuthorized())?json_encode($userMsgData,JSON_UNESCAPED_UNICODE):'[]';?>">
-        <input type='hidden' id="sysDefPostMyMessengerData" value="<?=(isAuthorized())?json_encode($userMsgData,JSON_UNESCAPED_UNICODE):'[]';?>">
-        <input type='hidden' id='sysDefAvatarIcons' value="<?=implode(';',(str_replace('./','',(glob('./'.$prefix[0].'*.webp')))));?>">
+        <input type='hidden' id='profilePangram' value="<?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>">
+        <input type='hidden' id='profileLocalizedPageName' value="<?=$curModeLangName;?>">
+	<input type='hidden' id='profileCurrentIPSocket' value="<?=getCurrentWebAddr('socket','socket');?>">
+        <input type='hidden' id='profileEffects' value="">
+        <input type='hidden' id='profileBackload' value="<?=$backloadString;?>">
+        <input type='hidden' id='profilePrefData' value="<?=valstr($prefix,';',':');?>">
+        <input type='hidden' id='profileAvaPrefix' value="<?=$prefix[1];?>">
+        <input type='hidden' id='profilePrefix' value="<?=$prefix[3];?>">
+        <input type='hidden' id='profileNullUserName' value="<?=$nulluser;?>">
+        <input type='hidden' id='profileSuperUserName' value="<?=$superuser;?>">
+        <input type='hidden' id="profileContentData" value="">
+        <input type='hidden' id="profileMyVisitorsData" value="<?=json_encode($visitors,JSON_UNESCAPED_UNICODE);?>">
+        <input type='hidden' id="profileSubscriptions" value="<?=json_encode($userSubscr,JSON_UNESCAPED_UNICODE);?>">
+        <input type='hidden' id="profileIsSession" value="<?=isAuthorized();?>">
+        <input type='hidden' id="profileSessionID" value="<?=$sessionID;?>">
+        <input type='hidden' id="profilePostBackEff" value="0">
+        <input type='hidden' id="profilePostTickEff" value="0">
+        <input type='hidden' id="profileUsersList" value="<?=implode(',',$usersList)?>">
+	<input type='hidden' id="profileUserAIData" value="<?=(isAuthorized())?json_encode($userAIData,JSON_UNESCAPED_UNICODE):'[]';?>">
+	<input type='hidden' id="profilePostUserAIData" value="<?=(isAuthorized())?json_encode($userAIData,JSON_UNESCAPED_UNICODE):'[]';?>">
+	<input type='hidden' id="profileUserAICurNum" value="<?=(isAuthorized())?max(array_keys($userAIData)):0;?>">
+	<input type='hidden' id="profileUserAIMaxNum" value="<?=(isAuthorized())?max(array_keys($userAIData)):0;?>">
+        <input type='hidden' id="profileMetaData" value="<?=json_encode($metadata,JSON_UNESCAPED_UNICODE);?>">
+	<input type='hidden' id="profileMetaList" value="<?=implode(' | ',array_keys($metadata));?>">
+        <input type='hidden' id="profileMsgCounter" value="0">
+        <input type='hidden' id="profileMsgMaxCount" value="0">
+        <input type='hidden' id="profileMsgCurrent" value="">
+        <input type='hidden' id="profileCodexBox" value="<?=implode(';',(str_replace('./','',(glob('./*.macros.txt')))));?>">
+        <input type='hidden' id="profileSpeechBox" value="<?=implode(';',(str_replace('./','',(glob('./*.dialogue.txt')))));?>">
+        <input type='hidden' id="profileMessengerJSONs" value="">
+        <input type='hidden' id="profileMyMessengerData" value="<?=(isAuthorized())?json_encode($userMsgData,JSON_UNESCAPED_UNICODE):'[]';?>">
+        <input type='hidden' id="profilePostMyMessengerData" value="<?=(isAuthorized())?json_encode($userMsgData,JSON_UNESCAPED_UNICODE):'[]';?>">
+        <input type='hidden' id='profileAvatarIcons' value="<?=implode(';',(str_replace('./','',(glob('./'.$prefix[0].'*.webp')))));?>">
         <form id="upload" method="POST" style="display:none;">
             <input type="file" name="file" id="filebrowser" onchange='uploadFile();'>
         </form>
         <p align='center' class='block'>
-            <input type="image" onmouseover="soundButton();" class="power" style="display:none;" id="powerButton" onclick="soundClick(); setdata('observe',flip(sysDefObserve.value));" src="<?=$prefix[3].'power.webp';?>">
+            <input type="image" onmouseover="soundButton();" class="power" style="display:none;" id="powerButton" onclick="soundClick(); setdata('observe',flip(profileObserve.value));" src="<?=$prefix[3].'power.webp';?>">
         </p>
         <div class='topbar'>
-        <input type='hidden' id='sysDefParent' value="<?=$parent;?>">
-        <input type='hidden' id='sysDefIsRef' value="<?=$isRef;?>">
-        <input type='hidden' id='sysDefIsModeNull' value="<?=$isModeNull;?>">
+        <input type='hidden' id='profileParent' value="<?=$parent;?>">
+        <input type='hidden' id='profileIsRef' value="<?=$isRef;?>">
+        <input type='hidden' id='profileIsModeNull' value="<?=$isModeNull;?>">
         <?php include 'dashboard.php'; ?>
         </div>
         <div class='upperGap'>
-            <span id='showUsUrgent' class="urgent" onclick="soundClick(true); (sysDefMorse.value!=0)?((sequentialPlayer.isPlaying!=false)?sequentialPlayer.stop():sequentialPlayer.playFullSequence(this.innerText)):clip(this.innerText);"></span>
-            <audio id="audioPlayer" style="width:80%;position:relative;" preservesPitch="<?=boolval($session['preserves_pitch']);?>" volume="<?=$session['audio_volume'];?>" playbackRate="<?=$session['audio_speed'];?>" onended="if (sysDefAutoplay.value!=0) { omniPlaylist(sysDefShuffle.value); }" ontimeupdate="savePlayState();" onpause="setdata('playing',0); $('#buttonPlay').attr('src',sysDefPrefix.value+((sysDefPlayBackwards.value!=0)?'playback.webp':'play.webp'));" onplay="setdata('playing',1); $('#buttonPlay').attr('src',sysDefPrefix.value+'pause.webp');" onvolumechange="setdata('audio_volume',this.volume);" onratechange="setdata('audio_speed',this.playbackRate);" onloadedmetadata="setdata('duration',this.duration);">
+            <span id='showUsUrgent' class="urgent" onclick="soundClick(true); (profileMorse.value!=0)?((sequentialPlayer.isPlaying!=false)?sequentialPlayer.stop():sequentialPlayer.playFullSequence(this.innerText)):clip(this.innerText);"></span>
+            <audio id="audioPlayer" style="width:80%;position:relative;" preservesPitch="<?=boolval($session['preserves_pitch']);?>" volume="<?=$session['audio_volume'];?>" playbackRate="<?=$session['audio_speed'];?>" onended="if (profileAutoplay.value!=0) { omniPlaylist(profileShuffle.value); }" ontimeupdate="savePlayState();" onpause="setdata('playing',0); $('#buttonPlay').attr('src',profilePrefix.value+((profilePlayBackwards.value!=0)?'playback.webp':'play.webp'));" onplay="setdata('playing',1); $('#buttonPlay').attr('src',profilePrefix.value+'pause.webp');" onvolumechange="setdata('audio_volume',this.volume);" onratechange="setdata('audio_speed',this.playbackRate);" onloadedmetadata="setdata('duration',this.duration);">
         </div>
         <div class='panel'>
             <?php include (file_exists('mode.'.$request['mode'].'.php'))?'mode.'.$request['mode'].'.php':'welcome_screen.php'; ?>

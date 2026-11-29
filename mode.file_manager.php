@@ -87,8 +87,8 @@ if (!empty($index)) {
     });
 } $searchFilesCount=(!empty($index))?count($index):0;
 $searchFilesSize=sizestr($bytes,$settings['locale']['size'],$session['units']); ?>
-<input type='hidden' id='sysDefFilesCount' value="<?=$searchFilesCount;?>">
-<input type='hidden' id='sysDefFilesSize' value="<?=$searchFilesSize;?>">
+<input type='hidden' id='profileFilesCount' value="<?=$searchFilesCount;?>">
+<input type='hidden' id='profileFilesSize' value="<?=$searchFilesSize;?>">
 <div class='customPanel' style="width:100%;height:15%;left:0px;top:0px;">
 <p align='center' class='block'>
     <input type="text" id="searchBox" style="width:62%;" placeholder="<?=term("Search certain files in the directory",$settings,$session);?>" value="<?=$request['output'];?>" onkeydown="if (event.keyCode==13) {

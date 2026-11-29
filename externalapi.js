@@ -64,8 +64,8 @@ async function populateWeatherTable() {
     tableElem.className='wrapper'; tableBody.innerHTML='';
     const existingTfoot=document.getElementById('weatherFoot');
     if (existingTfoot) { existingTfoot.remove(); }
-    const locations=(sysDefLocations.value).split(', ').map(l=>l.trim());
-    const count=locations.length; const isoCode=sysDefUnits.value;
+    const locations=(profileLocations.value).split(', ').map(l=>l.trim());
+    const count=locations.length; const isoCode=profileUnits.value;
     const unitSystem=getUnitSystem(isoCode); for (let i=0; i<count; i++) {
         const location=locations[i]; const row=tableBody.insertRow();
         try {
@@ -111,7 +111,7 @@ async function getWeatherFromProxy(location) {
             },
             body: JSON.stringify({
                 location: location,
-                units: sysDefUnits.value
+                units: profileUnits.value
             })
         }); if (!response.ok) {
             console.error(`HTTP error! status: ${response.status}`); return null;
@@ -205,7 +205,7 @@ async function analyzeMultipleGitHubRepositories(repoUrls) {
 }
 function currentPlaying(playerObj) {
     const audioElement=(isObject(playerObj))?playerObj:document.getElementById(playerObj);
-    return EE2EE.decode(sysDefMelody.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value);
+    return EE2EE.decode(profileMelody.value,profileSessionID.value,profileNumeric.value,profileSeparator.value);
 }
 function audioSourceURL(playerObj) {
     const audioElem=(isObject(playerObj))?playerObj:document.getElementById(playerObj);
@@ -216,7 +216,7 @@ function audioSourceURL(playerObj) {
 function environmentInfo() {
     return `Now Playing: ${currentPlaying(audioPlayer)}
 Audio Source URL: ${audioSourceURL(audioPlayer)}
-User Personal Title: ${localizedTitle(sysDefSessionID.value,'title')}`;
+User Personal Title: ${localizedTitle(profileSessionID.value,'title')}`;
 }
 async function getBackgroundImageAsBase64() {
     try {
@@ -232,7 +232,7 @@ async function getBackgroundImageAsBase64() {
                 throw new Error(`Cannot load image: HTTP ${response.status}`);
             } const blob=await response.blob();
             const base64String=await convertBlobToBase64(blob);
-            result=(sysDefBase64.value!=0)?base64String:imgUrl;
+            result=(profileBase64.value!=0)?base64String:imgUrl;
 	} else { result=null; } return result;
     } catch (error) { return null; }
 }
@@ -245,7 +245,7 @@ async function getAudioFromPlayerAsBase64(playerId='audioPlayer') {
                 throw new Error(`Cannot load audio: HTTP ${response.status}`);
             } const blob=await response.blob();
             const base64String=await convertBlobToBase64(blob);
-	    result=(sysDefBase64.value!=0)?base64String:audioUrl;
+	    result=(profileBase64.value!=0)?base64String:audioUrl;
 	} else {
 	    result=null;
 	} return result;
@@ -267,9 +267,9 @@ async function collectContextData() {
     try {
         const context={ imgUrl: '', audioUrl: '' };
         const imageBase64=await getBackgroundImageAsBase64();
-        if (imageBase64) { context.imgUrl=(sysDefBase64.value!=0)?`data:image/png;base64,${imageBase64}`:imageBase64; }
+        if (imageBase64) { context.imgUrl=(profileBase64.value!=0)?`data:image/png;base64,${imageBase64}`:imageBase64; }
         const audioBase64=await getAudioFromPlayerAsBase64();
-        if (audioBase64) { context.audioUrl=(sysDefBase64.value!=0)?`data:audio/ogg;base64,${audioBase64}`:audioBase64; }
+        if (audioBase64) { context.audioUrl=(profileBase64.value!=0)?`data:audio/ogg;base64,${audioBase64}`:audioBase64; }
         return context;
     } catch (error) {
         console.error('Error in collectContextData:',error);
@@ -398,7 +398,7 @@ async function callAI(aiOptions,maxRetries=3) {
 }
 async function RERANK(query,documents,options={}) {
     const endpoint=(options.endpoint??'v1/rerank').trim();
-    const model=(options.model??(sysDefModel.value).trim()).trim();
+    const model=(options.model??(profileModel.value).trim()).trim();
     const topN=options.top_n??documents.length;
     const results=await callAI({
         endpoint: endpoint, model: model,
@@ -407,8 +407,8 @@ async function RERANK(query,documents,options={}) {
 }
 async function AI(input,embedInputType='document',saveToIndex=false) {
     try {
-        const endpoint=(sysDefEndpoint.value).trim();
-        const model=(sysDefModel.value).trim();
+        const endpoint=(profileEndpoint.value).trim();
+        const model=(profileModel.value).trim();
         const vocEntry=localizedVocWord();
         const envInfo=environmentInfo();
         if (isRerankEndpoint(endpoint)) {
@@ -432,16 +432,16 @@ async function AI(input,embedInputType='document',saveToIndex=false) {
                 input_type: embedInputType,
             }); if (saveToIndex) {
                 const store=(authstate())?
-		jsonarr(loadFile(sysDefSessionID.value+'_files/embeddings.json')):[];
+		jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
                 const stamp=new Date().toISOString();
                 vectors.forEach((vec,i)=>{
                     store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
                 }); if (authstate()) {
-		    set(sysDefSessionID.value+'_files/embeddings.json',
+		    set(profileSessionID.value+'_files/embeddings.json',
 		    encodeURIComponent(JSON.stringify(store)),'rw');
     		}
             } return embeddingsToMarkdown(texts,vectors,model);
-        } let historyArr=(authstate())?jsonarr(loadFile(sysDefSessionID.value+'_files/artificial_intelligence.json')):[];
+        } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let userContext=await collectContextData();
         let userContent;
         if (input.includes('https://github.com/')) {
@@ -460,7 +460,7 @@ async function AI(input,embedInputType='document',saveToIndex=false) {
         }; const reply=await callAI(aiOptions);
         historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
         if (authstate()) {
-            set(sysDefSessionID.value+'_files/artificial_intelligence.json',
+            set(profileSessionID.value+'_files/artificial_intelligence.json',
                 encodeURIComponent(JSON.stringify(historyArr)),'rw');
         } return reply;
     } catch (error) { console.error('AI() failed:',error); return input; }
@@ -473,8 +473,8 @@ function cosineSimilarity(a,b) {
     } return (normA>0&&normB>0)?dot/Math.sqrt(normA*normB):0;
 }
 async function INDEX_TEXT(text,options={}) {
-    const endpoint=(options.endpoint??sysDefEndpoint.value).trim();
-    const model=(options.model??sysDefModel.value).trim();
+    const endpoint=(options.endpoint??profileEndpoint.value).trim();
+    const model=(options.model??profileModel.value).trim();
     let textToEmbed=text;
     if (textToEmbed.includes('https://github.com/')) {
         const repoUrls=textToEmbed.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
@@ -488,12 +488,12 @@ async function INDEX_TEXT(text,options={}) {
         input: texts, input_type: 'document',
     }); if (!Array.isArray(vectors)) { return null; }
     const store=(authstate())?
-    jsonarr(loadFile(sysDefSessionID.value+'_files/embeddings.json')):[];
+    jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
     const stamp=new Date().toISOString();
     vectors.forEach((vec,i)=>{
         store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
     }); if (authstate()) {
-        set(sysDefSessionID.value+'_files/embeddings.json',
+        set(profileSessionID.value+'_files/embeddings.json',
 	encodeURIComponent(JSON.stringify(store)),'rw');
     } return texts.length;
 }
@@ -512,10 +512,10 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     }); return lines.join('\n');
 }
 async function SEMANTIC_SEARCH(query,options={}) {
-    const endpoint=(options.endpoint??sysDefEndpoint.value).trim();
-    const model=(options.model??sysDefModel.value).trim();
+    const endpoint=(options.endpoint??profileEndpoint.value).trim();
+    const model=(options.model??profileModel.value).trim();
     const store=(authstate())?
-    jsonarr(loadFile(sysDefSessionID.value+'_files/embeddings.json')):[];
+    jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json')):[];
     if (store.length===0) {
         return `**Semantic search:** index is empty. Run \`INDEX_TEXT(...)\` first.`;
     } const queryVector=await callAI({

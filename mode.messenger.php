@@ -3,14 +3,14 @@
 <?php if (isAuthorized()) { ?>
 <div class='customPanel'>
 <p align='center' class='block'>
-    <input type="image" class="power" id="buttonMorseLock" onmouseover="soundButton();" src="<?=$prefix[3].(($session['morse']!=0)?'key.webp':'lock.webp');?>" onclick="soundClick(); setdata('morse',flip(sysDefMorse.value));">
+    <input type="image" class="power" id="buttonMorseLock" onmouseover="soundButton();" src="<?=$prefix[3].(($session['morse']!=0)?'key.webp':'lock.webp');?>" onclick="soundClick(); setdata('morse',flip(profileMorse.value));">
     <input type="text" id="composeMessage" style="width:54%;" placeholder="<?=term("What's on your mind?",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
-        compose(sysDefSessionID.value,composeMessage.value);
+        compose(profileSessionID.value,composeMessage.value);
     } else if (event.keyCode==27) { composeMessage.value='';
     } else if (event.keyCode==8) { handleInput(this.value);
     } else if (event.keyCode==46) { handleInput(this.value);
     }" oninput="handleInput(this.value,true);">
-    <input type="image" class="power" id="buttonFormKeyboard" onmouseover="soundButton();" src="<?=$prefix[3].'keyboard.webp';?>" onclick="soundClick(); compose(sysDefSessionID.value,composeMessage.value);">
+    <input type="image" class="power" id="buttonFormKeyboard" onmouseover="soundButton();" src="<?=$prefix[3].'keyboard.webp';?>" onclick="soundClick(); compose(profileSessionID.value,composeMessage.value);">
     <input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); composeMessage.value='';">
 </p>
 </div>

@@ -3,7 +3,7 @@
 <div class="customPanel" style="width:100%;">
 <p align='center'>
 <label class="custom-checkbox-wrapper">
-    <input type="checkbox" id="enableVintageTumblr" class="custom-checkbox-input" value="<?=$session['vintage'];?>" <?=($session['vintage']!=0)?'checked':'';?> onchange="setdata('vintage',flip(sysDefVintage.value));">
+    <input type="checkbox" id="enableVintageTumblr" class="custom-checkbox-input" value="<?=$session['vintage'];?>" <?=($session['vintage']!=0)?'checked':'';?> onchange="setdata('vintage',flip(profileVintage.value));">
     <span class="custom-checkbox-box"></span>
     <span class="custom-checkbox-label"><?=term('Vintage Effects',$settings,$session);?></span> 
 </label><br>

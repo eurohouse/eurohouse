@@ -2,15 +2,15 @@
 window.onload=function() {
     if (window.history.replaceState) {
         window.history.replaceState(null,null,window.location.href);
-    } if ((sysDefAutoplay.value==1)&&(sysDefPlaying.value==1)) {
-        omniListen(EE2EE.decode(sysDefMelody.value,sysDefSessionID.value,sysDefNumeric.value,sysDefSeparator.value));
+    } if ((profileAutoplay.value==1)&&(profilePlaying.value==1)) {
+        omniListen(EE2EE.decode(profileMelody.value,profileSessionID.value,profileNumeric.value,profileSeparator.value));
     } if (requestMode.value=='media_player') {
         replayVideo(video);
     } else if (requestMode.value=='volume_control') {
-        audioVolInd.value=superRound(100*sysDefAudioVolume.value)+'%';
-        audioRatInd.value=superRound(100*sysDefAudioSpeed.value)+'%';
-        videoVolInd.value=superRound(100*sysDefVideoVolume.value)+'%';
-        videoRatInd.value=superRound(100*sysDefVideoSpeed.value)+'%';
+        audioVolInd.value=superRound(100*profileAudioVolume.value)+'%';
+        audioRatInd.value=superRound(100*profileAudioSpeed.value)+'%';
+        videoVolInd.value=superRound(100*profileVideoVolume.value)+'%';
+        videoRatInd.value=superRound(100*profileVideoSpeed.value)+'%';
     } else if (requestMode.value=='text_editor') {
 	if (authstate()) { countText(); }
     } else if (requestMode.value=='sticky_notes') {
@@ -18,7 +18,7 @@ window.onload=function() {
     } else if (requestMode.value=='album_tracklist') {
         playlistCollectionHTML();
     } else if (requestMode.value=='statistics') {
-        populateIpStats(sysDefCurrentIPSocket.value);
+        populateIpStats(profileCurrentIPSocket.value);
     }
 };
 $(document).ready(function() {
@@ -30,16 +30,16 @@ function subscriptions() {
     $.ajax({
         url: 'subscriptions.php',
         success: function(data) {
-            $('#sysDefPrefData').val(pager(data,0));
-            sysDefAvaPrefix.value=(sysDefPrefData.value).split(',')[1];
-            sysDefPrefix.value=(sysDefPrefData.value).split(',')[3];
-            $('#sysDefSubscriptions').val(pager(data,1));
-            $('#sysDefMyVisitorsData').val(pager(data,2));
-	    $('#sysDefUserAIData').val((authstate())?pager(data,3):[]);
-	    if (sysDefUserAIData.value!=sysDefPostUserAIData.value) {
-                playAudio(notifyPlayer,sysDefNotifySound.value);
-            } sysDefPostUserAIData.value=sysDefUserAIData.value;
-	    $('#sysDefUserAIMaxNum').val((authstate())?Math.max(...Object.keys(jsonarr(sysDefUserAIData.value)).map(Number)):0);
+            $('#profilePrefData').val(pager(data,0));
+            profileAvaPrefix.value=(profilePrefData.value).split(',')[1];
+            profilePrefix.value=(profilePrefData.value).split(',')[3];
+            $('#profileSubscriptions').val(pager(data,1));
+            $('#profileMyVisitorsData').val(pager(data,2));
+	    $('#profileUserAIData').val((authstate())?pager(data,3):[]);
+	    if (profileUserAIData.value!=profilePostUserAIData.value) {
+                playAudio(notifyPlayer,profileNotifySound.value);
+            } profilePostUserAIData.value=profileUserAIData.value;
+	    $('#profileUserAIMaxNum').val((authstate())?Math.max(...Object.keys(jsonarr(profileUserAIData.value)).map(Number)):0);
 	}
     });
 }
@@ -47,7 +47,7 @@ function repository() {
     $.ajax({
         url: 'repository.php',
         success: function(data) {
-            $('#sysDefContentData').val(pager(data,0));
+            $('#profileContentData').val(pager(data,0));
         }
     });
 }
@@ -55,11 +55,11 @@ function messenger() {
     $.ajax({
         url: 'messenger.php',
         success: function(data) {
-            $('#sysDefMessengerJSONs').val(pager(data,0));
-            sysDefMyMessengerData.value=openJournal(sysDefSessionID.value,sysDefMessengerJSONs);
-            if (sysDefMyMessengerData.value!=sysDefPostMyMessengerData.value) {
-                playAudio(notifyPlayer,sysDefNotifySound.value);
-            } sysDefPostMyMessengerData.value=sysDefMyMessengerData.value;
+            $('#profileMessengerJSONs').val(pager(data,0));
+            profileMyMessengerData.value=openJournal(profileSessionID.value,profileMessengerJSONs);
+            if (profileMyMessengerData.value!=profilePostMyMessengerData.value) {
+                playAudio(notifyPlayer,profileNotifySound.value);
+            } profilePostMyMessengerData.value=profileMyMessengerData.value;
         }
     });
 }
@@ -67,8 +67,8 @@ function sticky_notes() {
     $.ajax({
         url: 'sticky_notes.php',
         success: function(data) {
-            $('#sysDefMetaData').val(pager(data,0));
-            $('#sysDefMetaList').val(Object.keys(jsonarr(sysDefMetaData.value)).join(' | '));
+            $('#profileMetaData').val(pager(data,0));
+            $('#profileMetaList').val(Object.keys(jsonarr(profileMetaData.value)).join(' | '));
         }
     });
 }
@@ -76,95 +76,95 @@ function world_clock() {
     $.ajax({
         url: 'world_clock.php',
         success: function(data) {
-            $('#currentTime').val(pager(data,sysDefTimedisp.value));
-            $('#alarmTime').val((pager(data,2)!='00:00')?pager(data,2):((sysDefPlayBackwards.value!=0)?hhmmss((sysDefDuration.value-sysDefCurrent.value),true):hhmmss(sysDefCurrent.value,true)));
-            if ((pager(data,2)!='00:00')&&(pager(data,2)!='--:--')&&(sysDefMemo.value!='')) {
-                playAudio(tickerPlayer,sysDefTickingSound.value);
+            $('#currentTime').val(pager(data,profileTimedisp.value));
+            $('#alarmTime').val((pager(data,2)!='00:00')?pager(data,2):((profilePlayBackwards.value!=0)?hhmmss((profileDuration.value-profileCurrent.value),true):hhmmss(profileCurrent.value,true)));
+            if ((pager(data,2)!='00:00')&&(pager(data,2)!='--:--')&&(profileMemo.value!='')) {
+                playAudio(tickerPlayer,profileTickingSound.value);
             } else { pauseAudio(tickerPlayer); }
-            if ((pager(data,2)=='--:--')&&(sysDefMemo.value!='')) {
-                playAudio(alarmPlayer,sysDefAlarmSound.value);
+            if ((pager(data,2)=='--:--')&&(profileMemo.value!='')) {
+                playAudio(alarmPlayer,profileAlarmSound.value);
                 setdata('memo','');
-            } $('#sysDefEffects').val(pager(data,4));
-            $('#sysDefPangram').val(pager(data,5));
-            $('#usernameBanner').val(sysDefSessionID.value); if (authstate()) {
-		const filteredMessages=filterMessages(sysDefMyMessengerData.value);
+            } $('#profileEffects').val(pager(data,4));
+            $('#profilePangram').val(pager(data,5));
+            $('#usernameBanner').val(profileSessionID.value); if (authstate()) {
+		const filteredMessages=filterMessages(profileMyMessengerData.value);
 		const messageKeys=Object.keys(filteredMessages);
 		const messageValues=Object.values(filteredMessages);
 		const maxIndex=messageKeys.length>0?messageKeys.length-1:-1;
-		sysDefMsgMaxCount.value=maxIndex;
-		let currentCounter=parseInt(sysDefMsgCounter.value,10);
+		profileMsgMaxCount.value=maxIndex;
+		let currentCounter=parseInt(profileMsgCounter.value,10);
 		if (!isInt(currentCounter)) { currentCounter=0; }
-		if (sysDefReadBackwards.value!=0) {
+		if (profileReadBackwards.value!=0) {
   		    if (currentCounter<=0) {
-    		        sysDefMsgCounter.value=maxIndex;
+    		        profileMsgCounter.value=maxIndex;
                     } else {
-                        sysDefMsgCounter.value=currentCounter-1;
+                        profileMsgCounter.value=currentCounter-1;
                     }
                 } else {
                     if (currentCounter>=maxIndex) {
-                        sysDefMsgCounter.value=0;
+                        profileMsgCounter.value=0;
                     } else {
-                        sysDefMsgCounter.value=currentCounter+1;
+                        profileMsgCounter.value=currentCounter+1;
                     }
-                } if (maxIndex>=0&&sysDefMsgCounter.value>=0&&sysDefMsgCounter.value<=maxIndex) {
-  		    sysDefMsgCurrent.value=messageValues[sysDefMsgCounter.value];
+                } if (maxIndex>=0&&profileMsgCounter.value>=0&&profileMsgCounter.value<=maxIndex) {
+  		    profileMsgCurrent.value=messageValues[profileMsgCounter.value];
 		} else {
-  		    sysDefMsgCurrent.value="";
-		} $('#showUsUrgent').text(sysDefMsgCurrent.value);
-            } if (sysDefLoop.value!=sysDefPostBackEff.value) {
-                if (sysDefLoop.value!=0) {
-                    playAudio(backgroundPlayer,sysDefBackgroundSound.value);
+  		    profileMsgCurrent.value="";
+		} $('#showUsUrgent').text(profileMsgCurrent.value);
+            } if (profileLoop.value!=profilePostBackEff.value) {
+                if (profileLoop.value!=0) {
+                    playAudio(backgroundPlayer,profileBackgroundSound.value);
                 } else { pauseAudio(backgroundPlayer); }
-            } sysDefPostBackEff.value=sysDefLoop.value;
-            document.querySelector(':root').style.setProperty('--bicolor',alphaHex(sysDefBackColor.value,sysDefOpacity.value)); $('#powerButton').attr('src',sysDefPrefix.value+'power.webp');
-            $('#buttonObserve').attr('src',sysDefPrefix.value+'power.webp');
-            $('#buttonSpectate').attr('src',sysDefPrefix.value+'unpower.webp');
-	    $('#buttonAdd').attr('src',sysDefPrefix.value+'plus.webp');
-            $('#buttonRemove').attr('src',sysDefPrefix.value+'min.webp');
-	    $('#buttonTrash').attr('src',sysDefPrefix.value+'trash.webp');
-            $('#buttonDelete').attr('src',sysDefPrefix.value+'error.webp');
-	    if ((sysDefMenuView.value=='thumb')||(sysDefMenuView.value=='thumbnail')||(sysDefMenuView.value=='thumbs')||(sysDefMenuView.value=='thumbnails')) {
-		$('#buttonMenu').attr('src',sysDefPrefix.value+'thumb.webp');
-	    } else if ((sysDefMenuView.value=='icon')||(sysDefMenuView.value=='icons')||(sysDefMenuView.value=='menu')||(sysDefMenuView.value=='grid')) {
-		$('#buttonMenu').attr('src',sysDefPrefix.value+'menu.webp');
+            } profilePostBackEff.value=profileLoop.value;
+            document.querySelector(':root').style.setProperty('--bicolor',alphaHex(profileBackColor.value,profileOpacity.value)); $('#powerButton').attr('src',profilePrefix.value+'power.webp');
+            $('#buttonObserve').attr('src',profilePrefix.value+'power.webp');
+            $('#buttonSpectate').attr('src',profilePrefix.value+'unpower.webp');
+	    $('#buttonAdd').attr('src',profilePrefix.value+'plus.webp');
+            $('#buttonRemove').attr('src',profilePrefix.value+'min.webp');
+	    $('#buttonTrash').attr('src',profilePrefix.value+'trash.webp');
+            $('#buttonDelete').attr('src',profilePrefix.value+'error.webp');
+	    if ((profileMenuView.value=='thumb')||(profileMenuView.value=='thumbnail')||(profileMenuView.value=='thumbs')||(profileMenuView.value=='thumbnails')) {
+		$('#buttonMenu').attr('src',profilePrefix.value+'thumb.webp');
+	    } else if ((profileMenuView.value=='icon')||(profileMenuView.value=='icons')||(profileMenuView.value=='menu')||(profileMenuView.value=='grid')) {
+		$('#buttonMenu').attr('src',profilePrefix.value+'menu.webp');
 	    } else {
-		$('#buttonMenu').attr('src',sysDefPrefix.value+'list.webp');
-	    } $('#buttonUpdate').attr('src',sysDefPrefix.value+'world.webp');
-            $('#buttonRequestLock').attr('src',sysDefPrefix.value+((requestLock.value!='false')?'lock.webp':'key.webp'));
-            $('#buttonMorseLock').attr('src',sysDefPrefix.value+((sysDefMorse.value!=0)?'key.webp':'lock.webp'));
-            $('#buttonAutoplay').attr('src',sysDefPrefix.value+((sysDefAutoplay.value!=0)?'autopause.webp':'autoplay.webp'));
-            $('#buttonSlideshow').attr('src',sysDefPrefix.value+((sysDefBackground.value!='')?'image.webp':((sysDefSlideshow.value!=0)?'speed.webp':'time.webp')));
-            $('#buttonShuffle').attr('src',sysDefPrefix.value+((sysDefShuffle.value!=0)?'shuffle.webp':'update.webp'));
-            $('#buttonPlay').attr('src',sysDefPrefix.value+((audioPlayer.paused!=true)?'pause.webp':((sysDefPlayBackwards.value!=0)?'playback.webp':'play.webp')));
-            $('#buttonPrev').attr('src',sysDefPrefix.value+'prev.webp');
-            $('#buttonNext').attr('src',sysDefPrefix.value+'next.webp');
-	    $('#buttonRewind').attr('src',sysDefPrefix.value+'rew.webp');
-            $('#buttonFastForward').attr('src',sysDefPrefix.value+'ff.webp');
-            $('#buttonSearch').attr('src',sysDefPrefix.value+'search.webp');
-            $('#buttonReplace').attr('src',sysDefPrefix.value+'text.webp');
-            $('#buttonReplaceAll').attr('src',sysDefPrefix.value+'copy.webp');
-            $('#buttonNew').attr('src',sysDefPrefix.value+'new.webp');
-            $('#buttonOpen').attr('src',sysDefPrefix.value+'open.webp');
-            $('#buttonSave').attr('src',sysDefPrefix.value+'save.webp');
-            $('#buttonEnter').attr('src',sysDefPrefix.value+'return.webp');
-	    $('#buttonFormEnter').attr('src',sysDefPrefix.value+'return.webp');
-            $('#buttonKeyboard').attr('src',sysDefPrefix.value+'keyboard.webp');
-	    $('#buttonFormKeyboard').attr('src',sysDefPrefix.value+'keyboard.webp');
-            $('#buttonBackspace').attr('src',sysDefPrefix.value+'backspace.webp');
-	    $('#buttonFormBackspace').attr('src',sysDefPrefix.value+'backspace.webp');
-	    $('#buttonTrashBackspace').attr('src',sysDefPrefix.value+((authstate())?'trash.webp':'backspace.webp'));
-            $('#buttonEscape').attr('src',sysDefPrefix.value+((sysDefIsModeNull.value!=0)?'forward.webp':'escape.webp'));
-            $('#buttonBackward').attr('src',sysDefPrefix.value+'escape.webp');
-	    $('#buttonForward').attr('src',sysDefPrefix.value+'forward.webp');
-	    $('#buttonAuthState').attr('src',sysDefPrefix.value+((authstate())?'user.webp':'anonym.webp'));
-            $('#buttonAuthLogin').attr('src',sysDefPrefix.value+'user.webp');
-	    $('#buttonAuthSignup').attr('src',sysDefPrefix.value+'book.webp');
-            if (((sysDefObserve.value!=0)&&(sysDefSpectate.value!=0))||((sysDefObserve.value!=0)&&(sysDefSpectate.value==0))) {
+		$('#buttonMenu').attr('src',profilePrefix.value+'list.webp');
+	    } $('#buttonUpdate').attr('src',profilePrefix.value+'world.webp');
+            $('#buttonRequestLock').attr('src',profilePrefix.value+((requestLock.value!='false')?'lock.webp':'key.webp'));
+            $('#buttonMorseLock').attr('src',profilePrefix.value+((profileMorse.value!=0)?'key.webp':'lock.webp'));
+            $('#buttonAutoplay').attr('src',profilePrefix.value+((profileAutoplay.value!=0)?'autopause.webp':'autoplay.webp'));
+            $('#buttonSlideshow').attr('src',profilePrefix.value+((profileBackground.value!='')?'image.webp':((profileSlideshow.value!=0)?'speed.webp':'time.webp')));
+            $('#buttonShuffle').attr('src',profilePrefix.value+((profileShuffle.value!=0)?'shuffle.webp':'update.webp'));
+            $('#buttonPlay').attr('src',profilePrefix.value+((audioPlayer.paused!=true)?'pause.webp':((profilePlayBackwards.value!=0)?'playback.webp':'play.webp')));
+            $('#buttonPrev').attr('src',profilePrefix.value+'prev.webp');
+            $('#buttonNext').attr('src',profilePrefix.value+'next.webp');
+	    $('#buttonRewind').attr('src',profilePrefix.value+'rew.webp');
+            $('#buttonFastForward').attr('src',profilePrefix.value+'ff.webp');
+            $('#buttonSearch').attr('src',profilePrefix.value+'search.webp');
+            $('#buttonReplace').attr('src',profilePrefix.value+'text.webp');
+            $('#buttonReplaceAll').attr('src',profilePrefix.value+'copy.webp');
+            $('#buttonNew').attr('src',profilePrefix.value+'new.webp');
+            $('#buttonOpen').attr('src',profilePrefix.value+'open.webp');
+            $('#buttonSave').attr('src',profilePrefix.value+'save.webp');
+            $('#buttonEnter').attr('src',profilePrefix.value+'return.webp');
+	    $('#buttonFormEnter').attr('src',profilePrefix.value+'return.webp');
+            $('#buttonKeyboard').attr('src',profilePrefix.value+'keyboard.webp');
+	    $('#buttonFormKeyboard').attr('src',profilePrefix.value+'keyboard.webp');
+            $('#buttonBackspace').attr('src',profilePrefix.value+'backspace.webp');
+	    $('#buttonFormBackspace').attr('src',profilePrefix.value+'backspace.webp');
+	    $('#buttonTrashBackspace').attr('src',profilePrefix.value+((authstate())?'trash.webp':'backspace.webp'));
+            $('#buttonEscape').attr('src',profilePrefix.value+((profileIsModeNull.value!=0)?'forward.webp':'escape.webp'));
+            $('#buttonBackward').attr('src',profilePrefix.value+'escape.webp');
+	    $('#buttonForward').attr('src',profilePrefix.value+'forward.webp');
+	    $('#buttonAuthState').attr('src',profilePrefix.value+((authstate())?'user.webp':'anonym.webp'));
+            $('#buttonAuthLogin').attr('src',profilePrefix.value+'user.webp');
+	    $('#buttonAuthSignup').attr('src',profilePrefix.value+'book.webp');
+            if (((profileObserve.value!=0)&&(profileSpectate.value!=0))||((profileObserve.value!=0)&&(profileSpectate.value==0))) {
                 $('#powerButton').show(); $('.panel').hide();
                 $('.customPanel').hide(); $('.upperGap').hide();
                 $('.lowerGap').hide(); $('.topbar').hide();
             } else {
-                if ((sysDefObserve.value==0)&&(sysDefSpectate.value!=0)) {
+                if ((profileObserve.value==0)&&(profileSpectate.value!=0)) {
                     $('#powerButton').hide(); $('.panel').hide();
                     $('.customPanel').hide(); $('.upperGap').hide();
                     $('.lowerGap').hide(); $('.topbar').show();
@@ -174,85 +174,85 @@ function world_clock() {
 		        $('.upperGap').show();
                     } else {
 			$('.upperGap').hide();
-		    } if (sysDefIsModeNull.value!=0) {
+		    } if (profileIsModeNull.value!=0) {
 			$('.lowerGap').hide();
 		    } else {
 			$('.lowerGap').show();
 		    } $('.topbar').show();
                 }
-            } document.querySelector(':root').style.setProperty('--marquee-animation','scrollMarquee '+sysDefMarquee.value+'s linear infinite');
-            document.querySelector(':root').style.setProperty('--backdrop-filter',jsonarr(sysDefEffects.value)[0]);
-            document.querySelector(':root').style.setProperty('--backdrop-opacity',jsonarr(sysDefEffects.value)[1]);
-            document.querySelector(':root').style.setProperty('--overlay-before-bg',jsonarr(sysDefEffects.value)[2]);
-            document.querySelector(':root').style.setProperty('--overlay-before-ani',jsonarr(sysDefEffects.value)[3]);
-            document.querySelector(':root').style.setProperty('--overlay-after-bg',jsonarr(sysDefEffects.value)[4]);
-            document.querySelector(':root').style.setProperty('--overlay-after-ani',jsonarr(sysDefEffects.value)[5]);
+            } document.querySelector(':root').style.setProperty('--marquee-animation','scrollMarquee '+profileMarquee.value+'s linear infinite');
+            document.querySelector(':root').style.setProperty('--backdrop-filter',jsonarr(profileEffects.value)[0]);
+            document.querySelector(':root').style.setProperty('--backdrop-opacity',jsonarr(profileEffects.value)[1]);
+            document.querySelector(':root').style.setProperty('--overlay-before-bg',jsonarr(profileEffects.value)[2]);
+            document.querySelector(':root').style.setProperty('--overlay-before-ani',jsonarr(profileEffects.value)[3]);
+            document.querySelector(':root').style.setProperty('--overlay-after-bg',jsonarr(profileEffects.value)[4]);
+            document.querySelector(':root').style.setProperty('--overlay-after-ani',jsonarr(profileEffects.value)[5]);
             if (requestMode.value=='messenger') {
                 if (authstate()) {
-                    msgBox.innerHTML='<p>'+messengerHTML(sysDefMyMessengerData.value)+'</p>';
+                    msgBox.innerHTML='<p>'+messengerHTML(profileMyMessengerData.value)+'</p>';
                 }
             } else if (requestMode.value=='date_and_time') {
                 hourInd.style.width=(100*((pager(data,3)).split(':')[0]/23))+'%';
                 minuteInd.style.width=(100*((pager(data,3)).split(':')[1]/59))+'%';
                 secondInd.style.width=(100*((pager(data,3)).split(':')[2]/59))+'%';
             } else if (requestMode.value=='font_book') {
-                fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:sysDefPangram.value;
+                fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:profilePangram.value;
             } else if (requestMode.value=='sticky_notes') {
                 if (authstate()) {
-                    notesMenu.innerHTML='<p align="center" class="block">'+notebookHTML(sysDefMetaList.value)+'</p>';
+                    notesMenu.innerHTML='<p align="center" class="block">'+notebookHTML(profileMetaList.value)+'</p>';
                 }
             }
         }
     });
 }
 function visual_effects() {
-    document.querySelector(':root').style.setProperty('--grad-fore',sysDefGradientFore.value+'deg');
-    document.querySelector(':root').style.setProperty('--grad-input',sysDefGradientInput.value+'deg');
-    document.querySelector(':root').style.setProperty('--grad-button',sysDefGradientButton.value+'deg');
-    document.querySelector(':root').style.setProperty('--backsize',sysDefBackSize.value+'pt');
-    document.querySelector(':root').style.setProperty('--foresize',sysDefForeSize.value+'pt');
-    document.querySelector(':root').style.setProperty('--inputsize',sysDefInputSize.value+'pt');
-    document.querySelector(':root').style.setProperty('--head1size',sysDefHead1Size.value+'pt');
-    document.querySelector(':root').style.setProperty('--head2size',sysDefHead2Size.value+'pt');
-    document.querySelector(':root').style.setProperty('--head3size',sysDefHead3Size.value+'pt');
-    document.querySelector(':root').style.setProperty('--dispsize',sysDefDispSize.value+'pt');
-    document.querySelector(':root').style.setProperty('--priv1size',sysDefPriv1Size.value+'pt');
-    document.querySelector(':root').style.setProperty('--priv2size',sysDefPriv2Size.value+'pt');
-    document.querySelector(':root').style.setProperty('--priv3size',sysDefPriv3Size.value+'pt');
-    document.querySelector(':root').style.setProperty('--backcolor',sysDefBackColor.value);
-    document.querySelector(':root').style.setProperty('--forecolor',sysDefForeColor.value);
-    document.querySelector(':root').style.setProperty('--inputcolor',sysDefInputColor.value);
-    document.querySelector(':root').style.setProperty('--backtextcolor',sysDefBackTextColor.value);
-    document.querySelector(':root').style.setProperty('--foretextcolor',sysDefForeTextColor.value);
-    document.querySelector(':root').style.setProperty('--inputtextcolor',sysDefInputTextColor.value);
-    document.querySelector(':root').style.setProperty('--blankcolor',sysDefBlankColor.value);
-    document.querySelector(':root').style.setProperty('--blanktextcolor',sysDefBlankTextColor.value);
-    document.querySelector(':root').style.setProperty('--arcforecolor',sysDefArcForeColor.value);
-    document.querySelector(':root').style.setProperty('--arcinputcolor',sysDefArcInputColor.value);
-    document.querySelector(':root').style.setProperty('--qucolor',(sysDefBackColor.value).slice(0,7)+'00');
-    document.querySelector(':root').style.setProperty('--image-opacity',sysDefImageOpacity.value);
-    document.querySelector(':root').style.setProperty('--image-opacity_hover',sysDefImageOpacityHover.value);
-    document.querySelector(':root').style.setProperty('--thumb-opacity',sysDefThumbOpacity.value);
-    document.querySelector(':root').style.setProperty('--thumb-opacity_hover',sysDefThumbOpacityHover.value);
-    document.querySelector(':root').style.setProperty('--border-radius',sysDefBorderRadius.value);
-    document.querySelector(':root').style.setProperty('--text-border-radius',sysDefTextBorderRadius.value);
-    document.querySelector(':root').style.setProperty('--box-shadow',sysDefBoxShadow.value);
-    document.querySelector(':root').style.setProperty('--text-box-shadow',sysDefTextBoxShadow.value);
-    document.querySelector(':root').style.setProperty('--text-shadow',sysDefTextShadow.value);
-    document.querySelector(':root').style.setProperty('--gradient-fore','linear-gradient('+sysDefGradientFore.value+'deg, '+sysDefForeColor.value+' 0%, '+sysDefArcForeColor.value+' 100%)');
-    document.querySelector(':root').style.setProperty('--gradient-input','linear-gradient('+sysDefGradientInput.value+'deg, '+sysDefInputColor.value+' 0%, '+sysDefArcInputColor.value+' 100%)');
-    $('.power').css('background','linear-gradient('+sysDefGradientButton.value+'deg, '+sysDefForeColor.value+' 0%, '+sysDefArcForeColor.value+' 100%)');
-    document.querySelector(':root').style.setProperty('--blur-filter','blur('+sysDefBlur.value+'px) brightness('+sysDefBrightness.value+'%) saturate('+sysDefSaturation.value+'%) contrast('+sysDefContrast.value+'%) sepia('+sysDefSepia.value+'%) grayscale('+sysDefGrayscale.value+'%) hue-rotate('+sysDefHue.value+'deg)');
+    document.querySelector(':root').style.setProperty('--grad-fore',profileGradientFore.value+'deg');
+    document.querySelector(':root').style.setProperty('--grad-input',profileGradientInput.value+'deg');
+    document.querySelector(':root').style.setProperty('--grad-button',profileGradientButton.value+'deg');
+    document.querySelector(':root').style.setProperty('--backsize',profileBackSize.value+'pt');
+    document.querySelector(':root').style.setProperty('--foresize',profileForeSize.value+'pt');
+    document.querySelector(':root').style.setProperty('--inputsize',profileInputSize.value+'pt');
+    document.querySelector(':root').style.setProperty('--head1size',profileHead1Size.value+'pt');
+    document.querySelector(':root').style.setProperty('--head2size',profileHead2Size.value+'pt');
+    document.querySelector(':root').style.setProperty('--head3size',profileHead3Size.value+'pt');
+    document.querySelector(':root').style.setProperty('--dispsize',profileDispSize.value+'pt');
+    document.querySelector(':root').style.setProperty('--priv1size',profilePriv1Size.value+'pt');
+    document.querySelector(':root').style.setProperty('--priv2size',profilePriv2Size.value+'pt');
+    document.querySelector(':root').style.setProperty('--priv3size',profilePriv3Size.value+'pt');
+    document.querySelector(':root').style.setProperty('--backcolor',profileBackColor.value);
+    document.querySelector(':root').style.setProperty('--forecolor',profileForeColor.value);
+    document.querySelector(':root').style.setProperty('--inputcolor',profileInputColor.value);
+    document.querySelector(':root').style.setProperty('--backtextcolor',profileBackTextColor.value);
+    document.querySelector(':root').style.setProperty('--foretextcolor',profileForeTextColor.value);
+    document.querySelector(':root').style.setProperty('--inputtextcolor',profileInputTextColor.value);
+    document.querySelector(':root').style.setProperty('--blankcolor',profileBlankColor.value);
+    document.querySelector(':root').style.setProperty('--blanktextcolor',profileBlankTextColor.value);
+    document.querySelector(':root').style.setProperty('--arcforecolor',profileArcForeColor.value);
+    document.querySelector(':root').style.setProperty('--arcinputcolor',profileArcInputColor.value);
+    document.querySelector(':root').style.setProperty('--qucolor',(profileBackColor.value).slice(0,7)+'00');
+    document.querySelector(':root').style.setProperty('--image-opacity',profileImageOpacity.value);
+    document.querySelector(':root').style.setProperty('--image-opacity_hover',profileImageOpacityHover.value);
+    document.querySelector(':root').style.setProperty('--thumb-opacity',profileThumbOpacity.value);
+    document.querySelector(':root').style.setProperty('--thumb-opacity_hover',profileThumbOpacityHover.value);
+    document.querySelector(':root').style.setProperty('--border-radius',profileBorderRadius.value);
+    document.querySelector(':root').style.setProperty('--text-border-radius',profileTextBorderRadius.value);
+    document.querySelector(':root').style.setProperty('--box-shadow',profileBoxShadow.value);
+    document.querySelector(':root').style.setProperty('--text-box-shadow',profileTextBoxShadow.value);
+    document.querySelector(':root').style.setProperty('--text-shadow',profileTextShadow.value);
+    document.querySelector(':root').style.setProperty('--gradient-fore','linear-gradient('+profileGradientFore.value+'deg, '+profileForeColor.value+' 0%, '+profileArcForeColor.value+' 100%)');
+    document.querySelector(':root').style.setProperty('--gradient-input','linear-gradient('+profileGradientInput.value+'deg, '+profileInputColor.value+' 0%, '+profileArcInputColor.value+' 100%)');
+    $('.power').css('background','linear-gradient('+profileGradientButton.value+'deg, '+profileForeColor.value+' 0%, '+profileArcForeColor.value+' 100%)');
+    document.querySelector(':root').style.setProperty('--blur-filter','blur('+profileBlur.value+'px) brightness('+profileBrightness.value+'%) saturate('+profileSaturation.value+'%) contrast('+profileContrast.value+'%) sepia('+profileSepia.value+'%) grayscale('+profileGrayscale.value+'%) hue-rotate('+profileHue.value+'deg)');
     document.querySelector(':root').style.setProperty('--filter','none');
     if (requestMode.value=='visual_effects') {
-        opacityInd.value=sysDefOpacity.value;
-        blurInd.value=sysDefBlur.value+'px';
-        brightnessInd.value=sysDefBrightness.value+'%';
-        saturationInd.value=sysDefSaturation.value+'%';
-        contrastInd.value=sysDefContrast.value+'%';
-        sepiaInd.value=sysDefSepia.value+'%';
-        grayInd.value=sysDefGrayscale.value+'%';
-        hueInd.value=sysDefHue.value+'deg';
+        opacityInd.value=profileOpacity.value;
+        blurInd.value=profileBlur.value+'px';
+        brightnessInd.value=profileBrightness.value+'%';
+        saturationInd.value=profileSaturation.value+'%';
+        contrastInd.value=profileContrast.value+'%';
+        sepiaInd.value=profileSepia.value+'%';
+        grayInd.value=profileGrayscale.value+'%';
+        hueInd.value=profileHue.value+'deg';
     }
 }
 function wallpaper_engine() {
@@ -262,15 +262,15 @@ function wallpaper_engine() {
         data: { mode: requestMode.value },
         success: function(data) {
             $('body').css('background-image','url('+pager(data,2)+')');
-            document.querySelector(':root').style.setProperty('--position',sysDefPosition.value);
-            document.title=pager(data,9)+' · '+pager(data,0)+' (@'+sysDefSessionID.value+') · '+localizedPkg('eurohouse','title');
+            document.querySelector(':root').style.setProperty('--position',profilePosition.value);
+            document.title=pager(data,9)+' · '+pager(data,0)+' (@'+profileSessionID.value+') · '+localizedPkg('eurohouse','title');
             var faviconList=document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]'); faviconList.forEach(function(element) {
 	        element.setAttribute('href',pager(data,4));
             }); $('#showUserAvatarBadgeTop').attr('src',pager(data,4)); $('#showUserAvatarBadgeBottom').attr('src',pager(data,4)); $('#showIconThemeBadge').attr('src',pager(data,10)+'home.webp'); 
-$('#showUserTypeBadge').attr('src',sysDefPrefix.value+((sysDefType.value=='entity')?'home.webp':'user.webp')); var headPageNum=(sysDefFace.value!=0)?0:6;
-            var bodyPageNum=(sysDefFace.value!=0)?1:7;
-	    var avatarPageNum=(sysDefFace.value!=0)?3:5;
-            if (sysDefIsModeNull.value!=0) {
+$('#showUserTypeBadge').attr('src',profilePrefix.value+((profileType.value=='entity')?'home.webp':'user.webp')); var headPageNum=(profileFace.value!=0)?0:6;
+            var bodyPageNum=(profileFace.value!=0)?1:7;
+	    var avatarPageNum=(profileFace.value!=0)?3:5;
+            if (profileIsModeNull.value!=0) {
                 $('#showArticleHead').text(pager(data,headPageNum).toUpperCase());
                 $('#showArticleBody').html(pager(data,bodyPageNum));
                 $('#showArticleAvatar').attr('src',pager(data,avatarPageNum));
