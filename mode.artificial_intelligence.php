@@ -21,6 +21,7 @@
 	this.value=''; markdown_disp.innerHTML='';
 	if (authstate()) {
  	    set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
+	    set(profileSessionID.value+'_files/embeddings.json','[]','rw');
  	    profileUserAICurNum.value=0;
 	}
     } else if (event.keyCode==8) { handleInput(this.value);
@@ -42,6 +43,7 @@
     <input type="image" class="power" id="buttonTrashBackspace" onmouseover="soundButton();" src="<?=$prefix[3].((isAuthorized())?'trash.webp':'backspace.webp');?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML='';
 if (authstate()) {
     set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
+    set(profileSessionID.value+'_files/embeddings.json','[]','rw');
     profileUserAICurNum.value=0;
 }">
     </p>
