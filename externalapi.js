@@ -366,7 +366,8 @@ async function callAI(aiOptions,maxRetries=3) {
     while (retries<maxRetries) {
         try {
             const payload=rerankMode?buildRerankOptions(aiOptions)
-                :(embeddingMode?buildEmbeddingsOptions(aiOptions):aiOptions);
+    :(embeddingMode?{...buildEmbeddingsOptions(aiOptions),endpoint:'v1/embeddings'}
+    :{...aiOptions,endpoint:'v1/chat/completions'});
             const response=await fetch(proxy,{
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -480,7 +481,7 @@ async function INDEX_TEXT(text) {
         textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
     } const texts=chunkText(textToEmbed);
     const vectors=await callAI({
-        endpoint: endpoint, model: model,
+        endpoint: 'v1/embeddings', model: model,
         input: texts, input_type: 'document',
     }); if (!Array.isArray(vectors)) { return null; }
     const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
@@ -525,7 +526,7 @@ async function SEMANTIC_SEARCH(query) {
     if (store.length===0) {
         return `**Semantic search:** index is empty. Run \`index: ...\` first.`;
     } const queryVector=await callAI({
-        endpoint: endpoint, model: model,
+        endpoint: 'v1/embeddings', model: model,
         input: query, input_type: 'query',
     }); if (!Array.isArray(queryVector)) {
         console.warn('[SEMANTIC_SEARCH] query embedding failed:',queryVector);
