@@ -290,55 +290,9 @@ function createUserMessage(input,options={}) {
         });
     } return { role: 'user', content };
 }
-/*async function callAI(aiOptions,maxRetries=3) {
-    let retries=0; while (retries<maxRetries) {
-        try {
-            const response=await fetch('artificial_intelligence.php',{
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(aiOptions),
-            }); if (!response.ok) {
-                const errorText=await response.text();
-                if (response.status===429&&retries<maxRetries-1) {
-                    retries++;
-                    const retryAfter=parseInt(response.headers.get('Retry-After'))||1000*retries;
-                    await sleep(retryAfter); continue;
-                } throw new Error(`API Error: ${response.status} - ${errorText}`);
-            } const data=await response.json(); return data.reply??'';
-        } catch (error) {
-            if (retries>=maxRetries-1) throw error;
-            await sleep(2000); retries++;
-        }
-    } throw new Error('Max retries exceeded');
+function isEmbeddingsEndpoint(endpoint) {
+    return String(endpoint||'').toLowerCase().indexOf('embeddings')!==-1;
 }
-async function AI(input) {
-    try {
-        let historyArr=(authstate())?jsonarr(loadFile(sysDefSessionID.value+'_files/artificial_intelligence.json')):[];
-        let userContext=await collectContextData();
-        let userContent; const envInfo=environmentInfo();
-        if (input.includes('https://github.com/')) {
-            const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
-            const allReposInfo=await analyzeMultipleGitHubRepositories(repoUrls);
-            userContent=createUserMessage(`${input}\n${allReposInfo}\n${envInfo}`,userContext);
-        } else if (input.includes('https://gitlab.com/')) {
-            const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
-            const allReposInfo=await analyzeMultipleGitLabRepositories(repoUrls);
-            userContent=createUserMessage(`${input}\n${allReposInfo}\n${envInfo}`,userContext);
-        } else {
-            userContent=createUserMessage(`${input}\n${envInfo}`,userContext);
-        } historyArr.push(userContent); const aiOptions={
-            endpoint: (sysDefEndpoint.value).trim(),
-	    model: (sysDefModel.value).trim(), messages: historyArr,
-        }; const reply=await callAI(aiOptions);
-        historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
-        if (authstate()) {
-            set(sysDefSessionID.value+'_files/artificial_intelligence.json',
-                encodeURIComponent(JSON.stringify(historyArr)),'rw');
-        } return reply;
-    } catch (error) { console.error('AI() failed:',error); return input; }
-}*/
-
-
 function chunkText(text,chunkSize=500,overlap=100) {
     if (!text) return [];
     if (text.length<=chunkSize) return [text];
@@ -375,13 +329,44 @@ function embeddingsToMarkdown(texts,vectors,model) {
         lines.push('```');
     }); return lines.join('\n');
 }
+function isRerankEndpoint(endpoint) {
+    return String(endpoint||'').toLowerCase().indexOf('rerank')!==-1;
+}
+function buildRerankOptions(aiOptions) {
+    const docs=(aiOptions.documents??[]).map(d=>(typeof d==='string')?d:(d?.text??String(d)));
+    const options={
+        endpoint: aiOptions.endpoint,
+        model: aiOptions.model,
+        query: String(aiOptions.query??''),
+        documents: docs,
+        return_documents: aiOptions.return_documents??false,
+    }; if (aiOptions.top_n) options.top_n=aiOptions.top_n;
+    return options;
+}
+function rerankToMarkdown(query,docs,results,model) {
+    const lines=[];
+    lines.push(`**Rerank via \`${model}\`**`);
+    lines.push(`**Query:** ${query}`);
+    lines.push(`**Candidates:** ${docs.length}`);
+    lines.push('');
+    lines.push('| Rank | Score | Document |');
+    lines.push('|---|---|---|');
+    results.forEach((r,i)=>{
+        const doc=(r.document??docs[r.index]??'')
+            .replace(/\|/g,'\\|').replace(/\s+/g,' ').slice(0,120);
+        lines.push(`| ${i+1} | ${(r.score??0).toFixed(4)} | ${doc}${doc.length>=120?'…':''} |`);
+    }); return lines.join('\n');
+}
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
-    const embeddingMode=(/embeddings/i.test(aiOptions.endpoint||''));
-    const proxy=embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php';
+    const embeddingMode=isEmbeddingsEndpoint(aiOptions.endpoint);
+    const rerankMode=isRerankEndpoint(aiOptions.endpoint);
+    const proxy=rerankMode?'rerank_proxy.php'
+        :(embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php');
     while (retries<maxRetries) {
         try {
-            const payload=embeddingMode?buildEmbeddingsOptions(aiOptions):aiOptions;
+            const payload=rerankMode?buildRerankOptions(aiOptions)
+                :(embeddingMode?buildEmbeddingsOptions(aiOptions):aiOptions);
             const response=await fetch(proxy,{
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -396,6 +381,10 @@ async function callAI(aiOptions,maxRetries=3) {
             } const data=await response.json();
             if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
+            } if (rerankMode) {
+                return (data.results??[]).map(r=>({
+                    index: r.index, score: r.score, document: r.document,
+                }));
             } if (embeddingMode) {
                 const vectors=data.embeddings??[];
                 const input=aiOptions.input??[];
@@ -407,13 +396,28 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
+async function RERANK(query,documents,options={}) {
+    const endpoint=(options.endpoint??'v1/rerank').trim();
+    const model=(options.model??(sysDefModel.value).trim()).trim();
+    const topN=options.top_n??documents.length;
+    const results=await callAI({
+        endpoint: endpoint, model: model,
+        query: query, documents: documents, top_n: topN,
+    }); return rerankToMarkdown(query,documents,results??[],model);
+}
 async function AI(input,embedInputType='document') {
     try {
         const endpoint=(sysDefEndpoint.value).trim();
         const model=(sysDefModel.value).trim();
         const vocEntry=localizedVocWord();
         const envInfo=environmentInfo();
-        if (/embeddings/i.test(endpoint||'')) {
+        if (isRerankEndpoint(endpoint)) {
+            const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
+            if (lines.length<2) { return input; }
+            const query=lines[0];
+            const documents=lines.slice(1);
+            return await RERANK(query,documents);
+        } if (isEmbeddingsEndpoint(endpoint)) {
             let textToEmbed=input;
             if (input.includes('https://github.com/')) {
                 const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
@@ -425,8 +429,18 @@ async function AI(input,embedInputType='document') {
             const texts=chunkText(textToEmbed);
             const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts,
-		input_type: embedInputType,
-            }); return embeddingsToMarkdown(texts,vectors,model);
+                input_type: embedInputType,
+            }); if (saveToIndex) {
+                const store=(authstate())?
+		jsonarr(loadFile(sysDefSessionID.value+'_files/embeddings.json')):[];
+                const stamp=new Date().toISOString();
+                vectors.forEach((vec,i)=>{
+                    store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
+                }); if (authstate()) {
+		    set(sysDefSessionID.value+'_files/embeddings.json',
+		    encodeURIComponent(JSON.stringify(store)),'rw');
+    		}
+            } return embeddingsToMarkdown(texts,vectors,model);
         } let historyArr=(authstate())?jsonarr(loadFile(sysDefSessionID.value+'_files/artificial_intelligence.json')):[];
         let userContext=await collectContextData();
         let userContent;
@@ -450,4 +464,85 @@ async function AI(input,embedInputType='document') {
                 encodeURIComponent(JSON.stringify(historyArr)),'rw');
         } return reply;
     } catch (error) { console.error('AI() failed:',error); return input; }
+}
+function cosineSimilarity(a,b) {
+    if (!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length||a.length===0) return 0;
+    let dot=0,normA=0,normB=0;
+    for (let i=0; i<a.length; i++) {
+        dot+=a[i]*b[i]; normA+=a[i]*a[i]; normB+=b[i]*b[i];
+    } return (normA>0&&normB>0)?dot/Math.sqrt(normA*normB):0;
+}
+async function INDEX_TEXT(text,options={}) {
+    const endpoint=(options.endpoint??sysDefEndpoint.value).trim();
+    const model=(options.model??sysDefModel.value).trim();
+    let textToEmbed=text;
+    if (textToEmbed.includes('https://github.com/')) {
+        const repoUrls=textToEmbed.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
+        textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
+    } else if (textToEmbed.includes('https://gitlab.com/')) {
+        const repoUrls=textToEmbed.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
+        textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
+    } const texts=chunkText(textToEmbed,options.chunkSize??500);
+    const vectors=await callAI({
+        endpoint: endpoint, model: model,
+        input: texts, input_type: 'document',
+    }); if (!Array.isArray(vectors)) { return null; }
+    const store=(authstate())?
+    jsonarr(loadFile(sysDefSessionID.value+'_files/embeddings.json')):[];
+    const stamp=new Date().toISOString();
+    vectors.forEach((vec,i)=>{
+        store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
+    }); if (authstate()) {
+        set(sysDefSessionID.value+'_files/embeddings.json',
+	encodeURIComponent(JSON.stringify(store)),'rw');
+    } return texts.length;
+}
+function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
+    const lines=[];
+    lines.push(`**Semantic search via \`${model}\`**`);
+    lines.push(`**Query:** ${query}`);
+    lines.push(`**Indexed documents:** ${store.length}`);
+    lines.push(''); if (rerankResults) {
+        return rerankToMarkdown(query,scored.map(s=>store[s.index]?.text??''),rerankResults,model);
+    } lines.push('| Rank | Similarity | Document |');
+    lines.push('|---|---|---|');
+    scored.forEach((s,i)=>{
+        const doc=(store[s.index]?.text??'').replace(/\|/g,'\\|').replace(/\s+/g,' ').slice(0,120);
+        lines.push(`| ${i+1} | ${s.score.toFixed(4)} | ${doc}${doc.length>=120?'…':''} |`);
+    }); return lines.join('\n');
+}
+async function SEMANTIC_SEARCH(query,options={}) {
+    const endpoint=(options.endpoint??sysDefEndpoint.value).trim();
+    const model=(options.model??sysDefModel.value).trim();
+    const store=(authstate())?
+    jsonarr(loadFile(sysDefSessionID.value+'_files/embeddings.json')):[];
+    if (store.length===0) {
+        return `**Semantic search:** index is empty. Run \`INDEX_TEXT(...)\` first.`;
+    } const queryVector=await callAI({
+        endpoint: endpoint, model: model,
+        input: query, input_type: 'query',
+    }); if (!Array.isArray(queryVector)) { return null; }
+    let scored=store
+        .map((doc,i)=>({ index: i, score: cosineSimilarity(queryVector,doc.embedding??[]) }))
+        .filter(s=>s.score>0)
+        .sort((a,b)=>b.score-a.score);
+    const topK=Math.max(1,Math.min(options.topK??10,store.length));
+    scored=scored.slice(0,topK);
+    if (scored.length===0) {
+        return `**Semantic search:** no matches in ${store.length} indexed documents.`;
+    } if (options.rerank!==false&&isRerankEndpoint(options.rerankEndpoint??'v1/rerank')) {
+        try {
+            const candidates=scored.map(s=>store[s.index]?.text??'');
+            const rerankResults=await callAI({
+                endpoint: options.rerankEndpoint??'v1/rerank',
+                model: options.rerankModel??model,
+                query: query, documents: candidates,
+            });
+            if (Array.isArray(rerankResults)&&rerankResults.length>0) {
+                return searchResultsToMarkdown(query,store,scored,options.rerankModel??model,rerankResults);
+            }
+        } catch (error) {
+            console.warn('Rerank stage failed, falling back to cosine ranking:',error);
+        }
+    } return searchResultsToMarkdown(query,store,scored,model,null);
 }
