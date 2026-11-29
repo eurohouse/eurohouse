@@ -409,12 +409,15 @@ async function AI(input) {
         } if (input.startsWith('index: ')) {
             const indexed=await INDEX_TEXT(input.slice(7).trim());
             return `**Indexed:** ${indexed??0} chunks into embeddings.json`;
-        }
-        if (isRerankEndpoint(endpoint)) {
+        } if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            if (lines.length<2) { return input; }
-            const query=lines[0]; const documents=lines.slice(1);
-            return await RERANK(query,documents);
+            if (lines.length>=2) {
+                return await RERANK(lines[0],lines.slice(1));
+            } const store=loadEmbeddingStore();
+            if (store.length===0) {
+                return '**Rerank:** index is empty. First line = query, the rest = documents.';
+            } const docs=store.slice(0,50).map(d=>d.text??'');
+            return await RERANK(input.trim(),docs);
         } if (isEmbeddingsEndpoint(endpoint)) {
             let textToEmbed=input;
             if (input.includes('https://github.com/')) {
