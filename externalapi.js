@@ -402,23 +402,27 @@ async function AI(input) {
     try {
         const endpoint=(profileEndpoint.value).trim();
         const model=(profileModel.value).trim();
-        const vocEntry=localizedVocWord();
         const envInfo=environmentInfo();
-        if (input.startsWith('search: ')) {
-            return await SEMANTIC_SEARCH(input.slice(8).trim());
-        } if (input.startsWith('index: ')) {
-            const indexed=await INDEX_TEXT(input.slice(7).trim());
-            return `**Indexed:** ${indexed??0} chunks into embeddings.json`;
-        } if (isRerankEndpoint(endpoint)) {
-            const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            if (lines.length>=2) {
-                return await RERANK(lines[0],lines.slice(1));
-            } const store=loadEmbeddingStore();
-            if (store.length===0) {
-                return '**Rerank:** index is empty. First line = query, the rest = documents.';
-            } const docs=store.slice(0,50).map(d=>d.text??'');
-            return await RERANK(input.trim(),docs);
-        } if (isEmbeddingsEndpoint(endpoint)) {
+        if (isRerankEndpoint(endpoint)) {
+            const lines=input.split('\n').map(l=>l.trim()).filter(l!=='');
+            let query, docs;
+            if (input.startsWith('search: ')) {
+                query=input.slice(8).trim();
+                const store=loadEmbeddingStore();
+                if (store.length===0) {
+                    return '**Semantic search:** index is empty. Index it first with an embeddings endpoint.';
+                } docs=store.slice(0,100).map(d=>d.text??'');
+            } else if (lines.length>=2) {
+                query=lines[0]; docs=lines.slice(1);
+            } else {
+                const store=loadEmbeddingStore();
+                if (store.length===0) {
+                    return '**Rerank:** index is empty. First line = query, the rest = documents.';
+                } query=input.trim(); docs=store.slice(0,50).map(d=>d.text??'');
+            }
+            return await RERANK(query,docs);
+        }
+        if (isEmbeddingsEndpoint(endpoint)) {
             let textToEmbed=input;
             if (input.includes('https://github.com/')) {
                 const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
@@ -441,22 +445,45 @@ async function AI(input) {
             return embeddingsToMarkdown(texts,vectors,model);
         }
         let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
+        let contextBlock='';
+        if (loadEmbeddingStore().length>0) {
+            try {
+                const found=await SEMANTIC_SEARCH(input);
+                if (typeof found==='string'&&found!=='') {
+                    contextBlock=`\n\nRelevant context from your index:\n${found}`;
+                }
+            } catch (error) { console.warn('semantic retrieval skipped:',error); }
+        }
+        try {
+            const indexed=await INDEX_TEXT(input);
+            console.log('[AI] auto-indexed:',indexed??0,'chunks');
+        } catch (error) { console.warn('auto-indexing skipped:',error); }
         let userContext=await collectContextData();
         let userContent;
         if (input.includes('https://github.com/')) {
             const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
             const allReposInfo=await analyzeMultipleGitHubRepositories(repoUrls);
-            userContent=createUserMessage(`${input}\n${allReposInfo}\n${envInfo}`,userContext);
+            userContent=createUserMessage(`${input}${contextBlock}\n${allReposInfo}\n${envInfo}`,userContext);
         } else if (input.includes('https://gitlab.com/')) {
             const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
             const allReposInfo=await analyzeMultipleGitLabRepositories(repoUrls);
-            userContent=createUserMessage(`${input}\n${allReposInfo}\n${envInfo}`,userContext);
+            userContent=createUserMessage(`${input}${contextBlock}\n${allReposInfo}\n${envInfo}`,userContext);
         } else {
-            userContent=createUserMessage(`${input}\n${envInfo}`,userContext);
+            userContent=createUserMessage(`${input}${contextBlock}\n${envInfo}`,userContext);
         } historyArr.push(userContent); const aiOptions={
             endpoint: endpoint,
             model: model, messages: historyArr,
-        }; const reply=await callAI(aiOptions);
+        };
+        let reply;
+        try {
+            reply=await callAI(aiOptions);
+        } catch (error) {
+            if (String(error?.message??'').includes('image input')) {
+                console.warn('Model does not support image input, retrying without attachments');
+                historyArr[historyArr.length-1]=createUserMessage(`${input}${contextBlock}\n${envInfo}`,{});
+                reply=await callAI(aiOptions);
+            } else { throw error; }
+        }
         historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
         if (authstate()) {
             set(profileSessionID.value+'_files/artificial_intelligence.json',
@@ -464,6 +491,7 @@ async function AI(input) {
         } return reply;
     } catch (error) { console.error('AI() failed:',error); return input; }
 }
+
 
 function cosineSimilarity(a,b) {
     if (!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length||a.length===0) return 0;
