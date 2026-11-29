@@ -396,7 +396,7 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
-async function AI(input,embedInputType='document') {
+async function AI(input) {
     try {
         const endpoint=(profileEndpoint.value).trim();
         const model=(profileModel.value).trim();
@@ -419,14 +419,17 @@ async function AI(input,embedInputType='document') {
             const texts=chunkText(textToEmbed);
             const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts,
-                input_type: embedInputType,
-            }); const store=loadEmbeddingStore();
-            const stamp=new Date().toISOString();
-            vectors.forEach((vec,i)=>{
-                store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
-            }); if (authstate()) { saveEmbeddingStore(store); }
-	    return embeddingsToMarkdown(texts,vectors,model);
-        } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
+                input_type: 'document',
+            }); if (Array.isArray(vectors)) {
+                const store=loadEmbeddingStore();
+                const stamp=new Date().toISOString();
+                vectors.forEach((vec,i)=>{
+                    store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
+                }); saveEmbeddingStore(store);
+            }
+            return embeddingsToMarkdown(texts,vectors,model);
+        }
+        let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let userContext=await collectContextData();
         let userContent;
         if (input.includes('https://github.com/')) {
@@ -475,7 +478,7 @@ async function INDEX_TEXT(text,options={}) {
     const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
     vectors.forEach((vec,i)=>{
         store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
-    }); if (authstate()) { saveEmbeddingStore(store); } return texts.length;
+    }); saveEmbeddingStore(store); return texts.length;
 }
 function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     const lines=[];
@@ -491,21 +494,19 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
         lines.push(`| ${i+1} | ${s.score.toFixed(4)} | ${doc}${doc.length>=120?'…':''} |`);
     }); return lines.join('\n');
 }
-async function RERANK(query,documents,options={}) {
-    const endpoint=(options.endpoint??'v1/rerank').trim();
-    const model=(options.rerankModel??options.model??(profileModel.value).trim()).trim();
+async function RERANK(query,documents) {
+    const model=(profileModel.value).trim();
     console.log('[RERANK] -> rerank_proxy.php:',{
-        endpoint: endpoint, model: model,
-        docs: documents.length, query: query.slice(0,80),
+        model: model, docs: documents.length, query: query.slice(0,80),
     });
     const results=await callAI({
-        endpoint: endpoint, model: model,
-        query: query, documents: documents,
-        top_n: options.top_n??documents.length,
+        endpoint: 'v1/rerank', model: model,
+        query: query, documents: documents, top_n: documents.length,
     });
     if (!Array.isArray(results)||results.length===0) {
-        console.warn('[RERANK] empty results:',results);
-    } return rerankToMarkdown(query,documents,results??[],model);
+        throw new Error(`rerank failed: proxy returned ${results===null?'error':'empty results'}`);
+    }
+    return rerankToMarkdown(query,documents,results,model);
 }
 async function SEMANTIC_SEARCH(query,options={}) {
     const endpoint=(options.endpoint??profileEndpoint.value).trim();
