@@ -424,7 +424,7 @@ async function AI(input,embedInputType='document') {
             const stamp=new Date().toISOString();
             vectors.forEach((vec,i)=>{
                 store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
-            }); if (authstate()) { saveEmbeddingStore(); }
+            }); if (authstate()) { saveEmbeddingStore(store); }
 	    return embeddingsToMarkdown(texts,vectors,model);
         } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let userContext=await collectContextData();
@@ -475,7 +475,7 @@ async function INDEX_TEXT(text,options={}) {
     const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
     vectors.forEach((vec,i)=>{
         store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
-    }); if (authstate()) { saveEmbeddingStore(); } return texts.length;
+    }); if (authstate()) { saveEmbeddingStore(store); } return texts.length;
 }
 function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     const lines=[];
