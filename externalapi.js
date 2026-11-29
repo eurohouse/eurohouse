@@ -360,8 +360,7 @@ function rerankToMarkdown(query,docs,results,model) {
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
     const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
-    const embeddingMode=!rerankMode&&(aiOptions.input!==undefined
-	||isEmbeddingsEndpoint(aiOptions.endpoint));
+    const embeddingMode=!rerankMode&&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
     const proxy=rerankMode?'rerank_proxy.php'
         :(embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php');
     while (retries<maxRetries) {
@@ -397,12 +396,19 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
+
 async function AI(input) {
     try {
         const endpoint=(profileEndpoint.value).trim();
         const model=(profileModel.value).trim();
         const vocEntry=localizedVocWord();
         const envInfo=environmentInfo();
+        if (input.startsWith('search: ')) {
+            return await SEMANTIC_SEARCH(input.slice(8).trim());
+        } if (input.startsWith('index: ')) {
+            const indexed=await INDEX_TEXT(input.slice(7).trim());
+            return `**Indexed:** ${indexed??0} chunks into embeddings.json`;
+        }
         if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
             if (lines.length<2) { return input; }
@@ -454,6 +460,7 @@ async function AI(input) {
         } return reply;
     } catch (error) { console.error('AI() failed:',error); return input; }
 }
+
 function cosineSimilarity(a,b) {
     if (!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length||a.length===0) return 0;
     let dot=0,normA=0,normB=0;
@@ -461,9 +468,9 @@ function cosineSimilarity(a,b) {
         dot+=a[i]*b[i]; normA+=a[i]*a[i]; normB+=b[i]*b[i];
     } return (normA>0&&normB>0)?dot/Math.sqrt(normA*normB):0;
 }
-async function INDEX_TEXT(text,options={}) {
-    const endpoint=(options.endpoint??profileEndpoint.value).trim();
-    const model=(options.model??profileModel.value).trim();
+async function INDEX_TEXT(text) {
+    const endpoint=(profileEndpoint.value).trim();
+    const model=(profileModel.value).trim();
     let textToEmbed=text;
     if (textToEmbed.includes('https://github.com/')) {
         const repoUrls=textToEmbed.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
@@ -471,7 +478,7 @@ async function INDEX_TEXT(text,options={}) {
     } else if (textToEmbed.includes('https://gitlab.com/')) {
         const repoUrls=textToEmbed.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
         textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
-    } const texts=chunkText(textToEmbed,options.chunkSize??500);
+    } const texts=chunkText(textToEmbed);
     const vectors=await callAI({
         endpoint: endpoint, model: model,
         input: texts, input_type: 'document',
@@ -481,6 +488,7 @@ async function INDEX_TEXT(text,options={}) {
         store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
     }); saveEmbeddingStore(store); return texts.length;
 }
+
 function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     const lines=[];
     lines.push(`**Semantic search via \`${model}\`**`);
@@ -509,13 +517,13 @@ async function RERANK(query,documents) {
     }
     return rerankToMarkdown(query,documents,results,model);
 }
-async function SEMANTIC_SEARCH(query,options={}) {
-    const endpoint=(options.endpoint??profileEndpoint.value).trim();
-    const model=(options.model??profileModel.value).trim();
+async function SEMANTIC_SEARCH(query) {
+    const endpoint=(profileEndpoint.value).trim();
+    const model=(profileModel.value).trim();
     const store=loadEmbeddingStore();
     console.log('[SEMANTIC_SEARCH] store size:',store.length);
     if (store.length===0) {
-        return `**Semantic search:** index is empty. Run \`INDEX_TEXT(...)\` first.`;
+        return `**Semantic search:** index is empty. Run \`index: ...\` first.`;
     } const queryVector=await callAI({
         endpoint: endpoint, model: model,
         input: query, input_type: 'query',
@@ -531,24 +539,18 @@ async function SEMANTIC_SEARCH(query,options={}) {
         console.warn('[SEMANTIC_SEARCH]',mismatched,'of',store.length,
             'entries have zero similarity (dimension mismatch or empty vector?)');
     } let scored=scoredAll.filter(s=>s.score>0).sort((a,b)=>b.score-a.score);
-    const topK=Math.max(1,Math.min(options.topK??10,store.length));
+    const topK=Math.max(1,Math.min(10,store.length));
     scored=scored.slice(0,topK);
     if (scored.length===0) {
         return `**Semantic search:** no matches in ${store.length} indexed documents.`;
-    } if (options.rerank!==false) {
-        const rerankEndpoint=(options.rerankEndpoint??'v1/rerank').trim();
-        try {
-            const candidates=scored.map(s=>store[s.index]?.text??'');
-            return await RERANK(query,candidates,{
-                endpoint: rerankEndpoint,
-                model: options.rerankModel??model,
-                top_n: options.rerankTopN,
-            });
-        } catch (error) {
-            console.warn('[SEMANTIC_SEARCH] rerank stage failed, falling back to cosine ranking:',error);
-        }
+    } try {
+        const candidates=scored.map(s=>store[s.index]?.text??'');
+        return await RERANK(query,candidates);
+    } catch (error) {
+        console.warn('[SEMANTIC_SEARCH] rerank stage failed, falling back to cosine ranking:',error);
     } return searchResultsToMarkdown(query,store,scored,model,null);
 }
+
 function loadEmbeddingStore() {
     try {
         const raw=(authstate())
