@@ -404,7 +404,7 @@ async function AI(input) {
         const model=(profileModel.value).trim();
         const envInfo=environmentInfo();
         if (isRerankEndpoint(endpoint)) {
-            const lines=input.split('\n').map(l=>l.trim()).filter(l!=='');
+            const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
             let query, docs;
             if (input.startsWith('search: ')) {
                 query=input.slice(8).trim();
