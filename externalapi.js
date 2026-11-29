@@ -290,7 +290,7 @@ function createUserMessage(input,options={}) {
         });
     } return { role: 'user', content };
 }
-async function callAI(aiOptions,maxRetries=3) {
+/*async function callAI(aiOptions,maxRetries=3) {
     let retries=0; while (retries<maxRetries) {
         try {
             const response=await fetch('artificial_intelligence.php',{
@@ -329,6 +329,119 @@ async function AI(input) {
         } historyArr.push(userContent); const aiOptions={
             endpoint: (sysDefEndpoint.value).trim(),
 	    model: (sysDefModel.value).trim(), messages: historyArr,
+        }; const reply=await callAI(aiOptions);
+        historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
+        if (authstate()) {
+            set(sysDefSessionID.value+'_files/artificial_intelligence.json',
+                encodeURIComponent(JSON.stringify(historyArr)),'rw');
+        } return reply;
+    } catch (error) { console.error('AI() failed:',error); return input; }
+}*/
+
+
+function chunkText(text,chunkSize=500,overlap=100) {
+    if (!text) return [];
+    if (text.length<=chunkSize) return [text];
+    const out=[];
+    for (let i=0; i<text.length; i+=(chunkSize-overlap)) {
+        out.push(text.slice(i,i+chunkSize));
+    } return out;
+}
+function buildEmbeddingsOptions(aiOptions) {
+    let items=aiOptions.input??aiOptions.messages??'';
+    if (Array.isArray(items)) {
+        items=items.map(m=>(typeof m==='string')?m:JSON.stringify(m));
+    } else if (typeof items!=='string') {
+        items=String(items??'');
+    } const options={
+        endpoint: aiOptions.endpoint,
+        model: aiOptions.model,
+        input: items,
+    }; if (aiOptions.dimensions) options.dimensions=aiOptions.dimensions;
+    if (aiOptions.encoding_format) options.encoding_format=aiOptions.encoding_format;
+    return options;
+}
+function embeddingsToMarkdown(texts,vectors,model) {
+    const lines=[];
+    lines.push(`**Embeddings via \`${model}\`**`);
+    lines.push(`**Count:** ${vectors.length}`);
+    vectors.forEach((vec,i)=>{
+        const preview=(texts[i]||'').replace(/\s+/g,' ').slice(0,120);
+        lines.push('');
+        lines.push(`**Chunk ${i+1}/${vectors.length}** (dim ${Array.isArray(vec)?vec.length:0}): ${preview}${preview.length>=120?'…':''}`);
+        lines.push('```json');
+        lines.push(JSON.stringify(vec));
+        lines.push('```');
+    }); return lines.join('\n');
+}
+async function callAI(aiOptions,maxRetries=3) {
+    let retries=0;
+    const embeddingMode=('/embeddings/i'.test(aiOptions.endpoint||''));
+    const proxy=embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php';
+    while (retries<maxRetries) {
+        try {
+            const payload=embeddingMode?buildEmbeddingsOptions(aiOptions):aiOptions;
+            const response=await fetch(proxy,{
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            }); if (!response.ok) {
+                const errorText=await response.text();
+                if (response.status===429&&retries<maxRetries-1) {
+                    retries++;
+                    const retryAfter=parseInt(response.headers.get('Retry-After'))||1000*retries;
+                    await sleep(retryAfter); continue;
+                } throw new Error(`API Error: ${response.status} - ${errorText}`);
+            } const data=await response.json();
+            if (data&&data.error) {
+                console.error('API Error:',data.error); return null;
+            } if (embeddingMode) {
+                const vectors=data.embeddings??[];
+                const input=aiOptions.input??[];
+                return (typeof input==='string'&&vectors.length===1)?vectors[0]:vectors;
+            } return data.reply??'';
+        } catch (error) {
+            if (retries>=maxRetries-1) throw error;
+            await sleep(2000); retries++;
+        }
+    } throw new Error('Max retries exceeded');
+}
+async function AI(input) {
+    try {
+        const endpoint=(sysDefEndpoint.value).trim();
+        const model=(sysDefModel.value).trim();
+        const vocEntry=localizedVocWord();
+        const envInfo=environmentInfo();
+        if ('/embeddings/i'.test(endpoint||'')) {
+            let textToEmbed=input;
+            if (input.includes('https://github.com/')) {
+                const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
+                textToEmbed=`${input}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
+            } else if (input.includes('https://gitlab.com/')) {
+                const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
+                textToEmbed=`${input}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
+            } textToEmbed=`${textToEmbed}\n${envInfo}`;
+            const texts=chunkText(textToEmbed);
+            const vectors=await callAI({
+                endpoint: endpoint, model: model, input: texts,
+            }); return embeddingsToMarkdown(texts,vectors,model);
+        }
+        let historyArr=(authstate())?jsonarr(loadFile(sysDefSessionID.value+'_files/artificial_intelligence.json')):[];
+        let userContext=await collectContextData();
+        let userContent;
+        if (input.includes('https://github.com/')) {
+            const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
+            const allReposInfo=await analyzeMultipleGitHubRepositories(repoUrls);
+            userContent=createUserMessage(`${input}\n${allReposInfo}\n${envInfo}`,userContext);
+        } else if (input.includes('https://gitlab.com/')) {
+            const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
+            const allReposInfo=await analyzeMultipleGitLabRepositories(repoUrls);
+            userContent=createUserMessage(`${input}\n${allReposInfo}\n${envInfo}`,userContext);
+        } else {
+            userContent=createUserMessage(`${input}\n${envInfo}`,userContext);
+        } historyArr.push(userContent); const aiOptions={
+            endpoint: endpoint,
+            model: model, messages: historyArr,
         }; const reply=await callAI(aiOptions);
         historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
         if (authstate()) {
