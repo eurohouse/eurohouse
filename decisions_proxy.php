@@ -50,13 +50,13 @@ if ($model==='') {
     http_response_code(400);
     echo json_encode(['error'=>'Missing required field: model']);
     exit;
-} $query=trim($input['input']??'');
+} $rawInput=$input['input']??'';
+$query=is_string($rawInput)?trim($rawInput):'';
 if ($query==='') {
     http_response_code(400);
     echo json_encode(['error'=>'Missing required field: input']);
     exit;
-} $options=[];
-if (is_array($input['options']??null)) {
+} $options=[]; if (is_array($input['options']??null)) {
     foreach ($input['options'] as $v) {
         $options[]=(string)$v;
     }

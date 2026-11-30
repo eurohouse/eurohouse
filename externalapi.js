@@ -361,16 +361,17 @@ function isDecisionEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().includes('decision');
 }
 async function callAI(aiOptions,maxRetries=3) {
-    let retries=0; const rerankMode=isRerankEndpoint(aiOptions.endpoint)
-&&Array.isArray(aiOptions.documents);
+    let retries=0;
+    const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
     const decisionMode=isDecisionEndpoint(aiOptions.endpoint);
     const embeddingMode=!rerankMode&&!decisionMode
-    &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
+        &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
     const proxy=rerankMode?'rerank_proxy.php':(embeddingMode?'embeddings_proxy.php'
-    :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php'));
+        :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php'));
     while (retries<maxRetries) {
         try {
-            let payload; if (rerankMode) {
+            let payload;
+            if (rerankMode) {
                 payload=buildRerankOptions(aiOptions);
             } else if (embeddingMode) {
                 payload={ ...buildEmbeddingsOptions(aiOptions), endpoint: 'v1/embeddings' };
@@ -383,31 +384,51 @@ async function callAI(aiOptions,maxRetries=3) {
                 };
             } else {
                 payload={ ...aiOptions, endpoint: 'v1/chat/completions' };
-            } const response=await fetch(proxy, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
+            }
+            const response=await fetch(proxy, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
-            }); if (!response.ok) {
+            });
+            if (!response.ok) {
                 const errorText=await response.text();
                 if (response.status===429&&retries<maxRetries-1) {
-                    retries++; const retryAfter=parseInt(response.headers.get('Retry-After'))||1000*retries; await sleep(retryAfter); continue;
-                } throw new Error(`API Error: ${response.status} - ${errorText}`);
-            } const data=await response.json(); if (data&&data.error) {
-                console.error('API Error:',data.error); return null;
-            } if (rerankMode) {
+                    retries++;
+                    const retryAfter=parseInt(response.headers.get('Retry-After'))||1000*retries;
+                    await sleep(retryAfter);
+                    continue;
+                }
+                throw new Error(`API Error: ${response.status} - ${errorText}`);
+            }
+            const data=await response.json();
+            if (data&&data.error) {
+                console.error('API Error:',data.error);
+                return null;
+            }
+            if (rerankMode) {
                 return (data.results??[]).map(r=>({ index: r.index, score: r.score, document: r.document }));
-            } if (embeddingMode) {
-                const vectors=data.embeddings??[]; const input=aiOptions.input??[];
+            }
+            if (embeddingMode) {
+                const vectors=data.embeddings??[];
+                const input=aiOptions.input??[];
                 return (typeof input==='string'&&vectors.length===1)?vectors:vectors;
-            } if (decisionMode) {
+            }
+            if (decisionMode) {
                 return data.decision??(data.raw?data.raw.decision
-		:(data.text??JSON.stringify(data)));
-            } return data.reply??'';
+                    :(data.text??JSON.stringify(data)));
+            }
+            return data.reply??'';
         } catch (error) {
-            if (retries>=maxRetries-1) throw error;
-            await sleep(2000); retries++;
+            if (String(error?.message??'').startsWith('API Error: 4')||retries>=maxRetries-1) {
+                throw error;
+            }
+            await sleep(2000);
+            retries++;
         }
-    } throw new Error('Max retries exceeded');
+    }
+    throw new Error('Max retries exceeded');
 }
+
 async function AI(input) {
     try {
         const endpoint=(profileEndpoint.value).trim();
@@ -443,10 +464,11 @@ async function AI(input) {
                 }); saveEmbeddingStore(store);
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
-            const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            const query=lines||input; const options=lines.length>1?lines.slice(1):[];
-            return await callAI({ endpoint, model, input: query, options });
-        } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
+    	    const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
+    	    const query=lines.length>1?lines[0]:input.trim();
+    	    const options=lines.length>1?lines.slice(1):[];
+    	    return await callAI({ endpoint, model, input: query, options });
+	} let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
                 const found=await SEMANTIC_SEARCH(input);
