@@ -357,39 +357,51 @@ function rerankToMarkdown(query,docs,results,model) {
         lines.push(`| ${i+1} | ${(r.score??0).toFixed(4)} | ${doc}${doc.length>=120?'…':''} |`);
     }); return lines.join('\n');
 }
-async function callAI(aiOptions,maxRetries=3) {
-    let retries=0;
-    const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
-    const embeddingMode=!rerankMode&&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
+function isDecisionEndpoint(endpoint) {
+    return String(endpoint||'').toLowerCase().includes('decision');
+}
+async function callAI(aiOptions, maxRetries = 3) {
+    const rerankMode=isRerankEndpoint(aiOptions.endpoint)
+	&&Array.isArray(aiOptions.documents);
+    const embeddingMode=!rerankMode&&(aiOptions.input!==undefined
+	||isEmbeddingsEndpoint(aiOptions.endpoint));
+    const decisionMode=isDecisionEndpoint(aiOptions.endpoint);
     const proxy=rerankMode?'rerank_proxy.php'
-        :(embeddingMode?'embeddings_proxy.php':'artificial_intelligence.php');
+        :(embeddingMode?'embeddings_proxy.php'
+            :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php'));
     while (retries<maxRetries) {
         try {
-            const payload=rerankMode?buildRerankOptions(aiOptions)
-    :(embeddingMode?{...buildEmbeddingsOptions(aiOptions),endpoint:'v1/embeddings'}
-    :{...aiOptions,endpoint:'v1/chat/completions'});
-            const response=await fetch(proxy,{
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+            let payload; if (rerankMode) {
+                payload=buildRerankOptions(aiOptions);
+            } else if (embeddingMode) {
+                payload={ ...buildEmbeddingsOptions(aiOptions), endpoint: 'v1/embeddings' };
+            } else if (decisionMode) {
+                payload={
+                    endpoint: aiOptions.endpoint,
+                    model: aiOptions.model,
+                    input: aiOptions.input??'',
+                    options: aiOptions.options??[],
+                };
+            } else {
+                payload={ ...aiOptions, endpoint: 'v1/chat/completions' };
+            } const response=await fetch(proxy, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
             }); if (!response.ok) {
                 const errorText=await response.text();
                 if (response.status===429&&retries<maxRetries-1) {
-                    retries++;
-                    const retryAfter=parseInt(response.headers.get('Retry-After'))||1000*retries;
-                    await sleep(retryAfter); continue;
+                    retries++; const retryAfter=parseInt(response.headers.get('Retry-After'))||1000*retries; await sleep(retryAfter); continue;
                 } throw new Error(`API Error: ${response.status} - ${errorText}`);
-            } const data=await response.json();
-            if (data&&data.error) {
+            } const data=await response.json(); if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
             } if (rerankMode) {
-                return (data.results??[]).map(r=>({
-                    index: r.index, score: r.score, document: r.document,
-                }));
+                return (data.results??[]).map(r=>({ index: r.index, score: r.score, document: r.document }));
             } if (embeddingMode) {
-                const vectors=data.embeddings??[];
-                const input=aiOptions.input??[];
-                return (typeof input==='string'&&vectors.length===1)?vectors[0]:vectors;
+                const vectors=data.embeddings??[]; const input=aiOptions.input??[];
+                return (typeof input==='string'&&vectors.length===1)?vectors:vectors;
+            } if (decisionMode) {
+                return data.decision??(data.raw?data.raw.decision
+		:(data.text??JSON.stringify(data)));
             } return data.reply??'';
         } catch (error) {
             if (retries>=maxRetries-1) throw error;
@@ -397,69 +409,57 @@ async function callAI(aiOptions,maxRetries=3) {
         }
     } throw new Error('Max retries exceeded');
 }
-
 async function AI(input) {
     try {
         const endpoint=(profileEndpoint.value).trim();
-        const model=(profileModel.value).trim();
-        const envInfo=environmentInfo();
-        if (isRerankEndpoint(endpoint)) {
+	const model=(profileModel.value).trim();
+        const envInfo=environmentInfo(); if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            let query, docs;
-            if (input.startsWith('search: ')) {
-                query=input.slice(8).trim();
-                const store=loadEmbeddingStore();
+            let query, docs; if (input.startsWith('search: ')) {
+                query=input.slice(8).trim(); const store=loadEmbeddingStore();
                 if (store.length===0) {
                     return '**Semantic search:** index is empty. Index it first with an embeddings endpoint.';
                 } docs=store.slice(0,100).map(d=>d.text??'');
             } else if (lines.length>=2) {
                 query=lines[0]; docs=lines.slice(1);
             } else {
-                const store=loadEmbeddingStore();
-                if (store.length===0) {
+                const store=loadEmbeddingStore(); if (store.length===0) {
                     return '**Rerank:** index is empty. First line = query, the rest = documents.';
                 } query=input.trim(); docs=store.slice(0,50).map(d=>d.text??'');
-            }
-            return await RERANK(query,docs);
-        }
-        if (isEmbeddingsEndpoint(endpoint)) {
-            let textToEmbed=input;
-            if (input.includes('https://github.com/')) {
+            } return await RERANK(query,docs);
+        } if (isEmbeddingsEndpoint(endpoint)) {
+            let textToEmbed=input; if (input.includes('https://github.com/')) {
                 const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
                 textToEmbed=`${input}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
             } else if (input.includes('https://gitlab.com/')) {
                 const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
                 textToEmbed=`${input}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
             } textToEmbed=`${textToEmbed}\n${envInfo}`;
-            const texts=chunkText(textToEmbed);
-            const vectors=await callAI({
-                endpoint: endpoint, model: model, input: texts,
-                input_type: 'document',
+            const texts=chunkText(textToEmbed); const vectors=await callAI({
+                endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
-                const store=loadEmbeddingStore();
-                const stamp=new Date().toISOString();
+                const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
                 vectors.forEach((vec,i)=>{
                     store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
                 }); saveEmbeddingStore(store);
-            }
-            return embeddingsToMarkdown(texts,vectors,model);
-        }
-        let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
-        let contextBlock='';
-        if (loadEmbeddingStore().length>0) {
+            } return embeddingsToMarkdown(texts,vectors,model);
+        } if (isDecisionEndpoint(endpoint)) {
+            const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
+            const query=lines||input; const options=lines.length>1?lines.slice(1):[];
+            return await callAI({ endpoint, model, input: query, options });
+        } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
+        let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
                 const found=await SEMANTIC_SEARCH(input);
                 if (typeof found==='string'&&found!=='') {
                     contextBlock=`\n\nRelevant context from your index:\n${found}`;
                 }
             } catch (error) { console.warn('semantic retrieval skipped:',error); }
-        }
-        try {
+        } try {
             const indexed=await INDEX_TEXT(input);
             console.log('[AI] auto-indexed:',indexed??0,'chunks');
         } catch (error) { console.warn('auto-indexing skipped:',error); }
-        let userContext=await collectContextData();
-        let userContent;
+        let userContext=await collectContextData(); let userContent;
         if (input.includes('https://github.com/')) {
             const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
             const allReposInfo=await analyzeMultipleGitHubRepositories(repoUrls);
@@ -471,11 +471,8 @@ async function AI(input) {
         } else {
             userContent=createUserMessage(`${input}${contextBlock}\n${envInfo}`,userContext);
         } historyArr.push(userContent); const aiOptions={
-            endpoint: endpoint,
-            model: model, messages: historyArr,
-        };
-        let reply;
-        try {
+            endpoint: endpoint, model: model, messages: historyArr,
+        }; let reply; try {
             reply=await callAI(aiOptions);
         } catch (error) {
             if (String(error?.message??'').includes('image input')) {
@@ -483,8 +480,7 @@ async function AI(input) {
                 historyArr[historyArr.length-1]=createUserMessage(`${input}${contextBlock}\n${envInfo}`,{});
                 reply=await callAI(aiOptions);
             } else { throw error; }
-        }
-        historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
+        } historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
         if (authstate()) {
             set(profileSessionID.value+'_files/artificial_intelligence.json',
                 encodeURIComponent(JSON.stringify(historyArr)),'rw');
