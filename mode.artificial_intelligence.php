@@ -24,7 +24,7 @@
         </select>
     <?php if (isAuthorized()) { ?>
     <input type="image" class="power" id="buttonPrev" onmouseover="soundButton();" src="<?=$prefix[3].'prev.webp';?>" onclick="soundClick(); var cur=0; var max=0;
-if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
+if (/embed|rerank|decision/.test(profileEndpoint.value)) {
     cur=parseInt(profileUserEmbedCurNum.value);
     max=parseInt(profileUserEmbedMaxNum.value);
     cur=(cur<=0)?max:(cur-1); profileUserEmbedCurNum.value=cur;
@@ -38,7 +38,7 @@ if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
 .parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
 }">
     <input type="image" class="power" id="buttonNext" onmouseover="soundButton();" src="<?=$prefix[3].'next.webp';?>" onclick="soundClick(); var cur=0; var max=0;
-if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
+if (/embed|rerank|decision/.test(profileEndpoint.value)) {
     cur=parseInt(profileUserEmbedCurNum.value);
     max=parseInt(profileUserEmbedMaxNum.value);
     cur=(cur>=max)?0:(cur+1); profileUserEmbedCurNum.value=cur;
@@ -57,8 +57,7 @@ if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
             if (notNull(reply)) {
                 markdown_disp.innerHTML=marked.parse(reply);
 		if (authstate()) {
-		    if ((profileEndpoint.value=='embeddings')
-		    ||(profileEndpoint.value=='rerank')) {
+		    if (/embed|rerank|decision/.test(profileEndpoint.value)) {
 		    	profileUserAIMaxNum.value=Math
 			.max(...Object.keys(jsonarr(profileUserAIData.value))
 			.map(Number));
@@ -86,8 +85,7 @@ if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
     if (notNull(reply)) {
             markdown_disp.innerHTML=marked.parse(reply);
 	    if (authstate()) {
-		if ((profileEndpoint.value=='embeddings')
-		||(profileEndpoint.value=='rerank')) {
+		if (/embed|rerank|decision/.test(profileEndpoint.value)) {
 		    profileUserEmbedMaxNum.value=Math
 		    .max(...Object.keys(jsonarr(profileUserEmbedData.value))
 		    .map(Number));
