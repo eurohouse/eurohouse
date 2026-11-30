@@ -19,7 +19,7 @@
             handleInput(this.value);
         }" oninput="handleInput(this.value,true);">
         <select id="endpointPicker" style="width:18%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
-        <?php foreach (explode(','.$session['endpoints']) as $val) { ?>
+        <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select><br>
     <input type="text" id="promptGPT" style="width:<?=(isAuthorized())?52:69;?>%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
