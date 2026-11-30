@@ -190,41 +190,65 @@ if (json_last_error()!==JSON_ERROR_NONE) {
 }
 
 function parseDecisionReply(array $data): array {
-    // results per question usually arrive in 'answers' or 'results'
+    // Если «decision» — это объект с type + значением, достаём значение
+    if (isset($data['decision']) && is_array($data['decision'])) {
+        $dec = $data['decision'];
+        if (isset($dec['type'])) {
+            if ($dec['type'] === 'noul' && array_key_exists($dec['type'], $dec)) {
+                return [
+                    'decision' => (string)$dec[$dec['type']],
+                    'confidence' => null,
+                    'reasoning' => '',
+                ];
+            }
+            if ($dec['type'] === 'choice' && isset($dec['selected'])) {
+                return [
+                    'decision' => (string)$dec['selected'],
+                    'confidence' => null,
+                    'reasoning' => '',
+                ];
+            }
+            // если структура choice другая — просто кодируем в строку
+            return [
+                'decision' => json_encode($dec, JSON_UNESCAPED_UNICODE),
+                'confidence' => null,
+                'reasoning' => '',
+            ];
+        }
+    }
+
+    // классические варианты
     if (isset($data['answers'])) {
         return [
-            'decision'=>is_string($data['answers'])?$data['answers']:json_encode($data['answers'],JSON_UNESCAPED_UNICODE),
-            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
+            'decision' => is_string($data['answers']) ? $data['answers'] : json_encode($data['answers'], JSON_UNESCAPED_UNICODE),
+            'confidence' => isset($data['confidence']) ? (float)$data['confidence'] : null,
+            'reasoning' => $data['reasoning'] ?? '',
         ];
     }
-    if (isset($data['results'])) {
+
+    if (isset($data['decision']) && is_string($data['decision'])) {
         return [
-            'decision'=>is_string($data['results'])?$data['results']:json_encode($data['results'],JSON_UNESCAPED_UNICODE),
-            'confidence'=>null,
-            'reasoning'=>$data['reasoning']??'',
+            'decision' => $data['decision'],
+            'confidence' => isset($data['confidence']) ? (float)$data['confidence'] : null,
+            'reasoning' => $data['reasoning'] ?? '',
         ];
     }
-    if (isset($data['decision'])) {
+
+    if (isset($data['state']) && !isset($data['decision'])) {
         return [
-            'decision'=>is_string($data['decision'])?$data['decision']:json_encode($data['decision'],JSON_UNESCAPED_UNICODE),
-            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
+            'decision' => is_string($data['state']) ? $data['state'] : json_encode($data['state'], JSON_UNESCAPED_UNICODE),
+            'confidence' => null,
+            'reasoning' => '',
         ];
     }
-    if (isset($data['state'])&&!isset($data['decision'])) {
-        return [
-            'decision'=>is_string($data['state'])?$data['state']:json_encode($data['state'],JSON_UNESCAPED_UNICODE),
-            'confidence'=>null,
-            'reasoning'=>'',
-        ];
-    }
+
     return [
-        'decision'=>$data['text']??json_encode($data,JSON_UNESCAPED_UNICODE),
-        'confidence'=>null,
-        'reasoning'=>'',
+        'decision' => ($data['text'] ?? json_encode($data, JSON_UNESCAPED_UNICODE)),
+        'confidence' => null,
+        'reasoning' => '',
     ];
 }
+
 
 $parsed=parseDecisionReply($data);
 echo json_encode([
