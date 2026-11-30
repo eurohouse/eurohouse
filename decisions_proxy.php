@@ -60,7 +60,13 @@ if ($query==='') {
     foreach ($input['options'] as $v) {
         $options[]=(string)$v;
     }
-} $apiBase=rtrim($allEnvVars['AI_API_BASE_URL']??getenv('AI_API_BASE_URL')??'','/');
+} $questions=[]; if (count($options)>0) {
+    $questions['decision']=['type'=>'choice','options'=>$options];
+} else {
+    $questions['decision']=['type'=>'noul'];
+} $payloadArr=[
+    'model'=>$model,'state'=>$query,'questions'=>$questions,
+]; $apiBase=rtrim($allEnvVars['AI_API_BASE_URL']??getenv('AI_API_BASE_URL')??'','/');
 if (!$apiBase) {
     http_response_code(500);
     echo json_encode(['error'=>'Server misconfigured: missing AI_API_BASE_URL']);
@@ -114,24 +120,24 @@ if (json_last_error()!==JSON_ERROR_NONE) {
     exit;
 }
 function parseDecisionReply(array $data): array {
+    if (isset($data['answers'])) {
+        return [
+            'decision'=>is_string($data['answers'])?$data['answers']:json_encode($data['answers'],JSON_UNESCAPED_UNICODE),
+            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
+            'reasoning'=>$data['reasoning']??'',
+        ];
+    }
+    if (isset($data['results'])) {
+        return [
+            'decision'=>is_string($data['results'])?$data['results']:json_encode($data['results'],JSON_UNESCAPED_UNICODE),
+            'confidence'=>null,
+            'reasoning'=>$data['reasoning']??'',
+        ];
+    }
     if (isset($data['decision'])) {
         return [
             'decision'=>is_string($data['decision'])?$data['decision']:json_encode($data['decision']),
             'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
-        ];
-    }
-    if (isset($data['state']) && !isset($data['decision'])) {
-        return [
-            'decision'=>is_string($data['state'])?$data['state']:json_encode($data['state']),
-            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
-        ];
-    }
-    if (isset($data['result'])) {
-        return [
-            'decision'=>(string)$data['result'],
-            'confidence'=>null,
             'reasoning'=>$data['reasoning']??'',
         ];
     }
