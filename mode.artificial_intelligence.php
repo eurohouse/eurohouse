@@ -8,7 +8,7 @@
 <div class='customPanel' style="width:100%;height:4.8em;left:0px;top:0px;">
     <p align='center' class='block'>
         <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'option.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true); setdata('base64',flip(profileBase64.value));">
-	<input type="text" id="setAIModel" style="width:78%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
+	<input type="text" id="setAIModel" style="width:80%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
         if (event.keyCode==13) {
             setdata('model',this.value);
         } else if (event.keyCode==27) {
@@ -18,7 +18,7 @@
         } else if (event.keyCode==46) {
             handleInput(this.value);
         }" oninput="handleInput(this.value,true);"><br>
-        <select id="endpointPicker" style="width:<?=(isAuthorized())?74:78;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
+        <select id="endpointPicker" style="width:<?=(isAuthorized())?75:80;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
