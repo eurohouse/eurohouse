@@ -7,7 +7,7 @@
 } ?>
 <div class='customPanel' style="width:100%;height:3.4em;left:0px;top:0px;">
     <p align='center' class='block'>
-        <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'control.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true);">
+        <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'option.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true); setdata('base64',flip(profileBase64.value));">
 	<input type="text" id="setAIModel" style="width:24%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
         if (event.keyCode==13) {
             setdata('model',this.value);
@@ -47,7 +47,7 @@
 	if (authstate()) {
  	    set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
 	    set(profileSessionID.value+'_files/embeddings.json','[]','rw');
- 	    profileUserAICurNum.value=0;
+ 	    profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
 	}
     } else if (event.keyCode==8) { handleInput(this.value);
     } else if (event.keyCode==46) { handleInput(this.value);
