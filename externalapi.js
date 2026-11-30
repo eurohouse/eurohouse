@@ -362,13 +362,12 @@ function isDecisionEndpoint(endpoint) {
 }
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0; const rerankMode=isRerankEndpoint(aiOptions.endpoint)
-	&&Array.isArray(aiOptions.documents);
-    const embeddingMode=!rerankMode&&(aiOptions.input!==undefined
-	||isEmbeddingsEndpoint(aiOptions.endpoint));
+&&Array.isArray(aiOptions.documents);
     const decisionMode=isDecisionEndpoint(aiOptions.endpoint);
-    const proxy=rerankMode?'rerank_proxy.php'
-        :(embeddingMode?'embeddings_proxy.php'
-            :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php'));
+    const embeddingMode=!rerankMode&&!decisionMode
+    &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
+    const proxy=rerankMode?'rerank_proxy.php':(embeddingMode?'embeddings_proxy.php'
+    :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php'));
     while (retries<maxRetries) {
         try {
             let payload; if (rerankMode) {
