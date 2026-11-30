@@ -360,8 +360,8 @@ function rerankToMarkdown(query,docs,results,model) {
 function isDecisionEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().includes('decision');
 }
-async function callAI(aiOptions, maxRetries = 3) {
-    const rerankMode=isRerankEndpoint(aiOptions.endpoint)
+async function callAI(aiOptions,maxRetries=3) {
+    let retries=0; const rerankMode=isRerankEndpoint(aiOptions.endpoint)
 	&&Array.isArray(aiOptions.documents);
     const embeddingMode=!rerankMode&&(aiOptions.input!==undefined
 	||isEmbeddingsEndpoint(aiOptions.endpoint));
