@@ -35,7 +35,6 @@ function loadAllEnvFiles(string $baseDir): array {
 }
 
 $allEnvVars=loadAllEnvFiles(__DIR__);
-if (function_exists('opcache_invalidate')) { opcache_invalidate(__FILE__, true); }
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -106,12 +105,23 @@ if (!$apiKey) {
 
 $apiUrl=$apiBase.'/'.ltrim($endpoint,'/');
 
-// state — текущее состояние/запрос на оценку,
-// questions — один вопрос: choice с вариантами либо noul без них
+// state: current situation to evaluate.
+// questions: one question — 'choice' with options, or 'noul' without them.
+// 'instructions' is required by the provider for each question.
+$instructions=count($options)>0
+    ? 'Analyze the state and pick exactly one option from the options list. Reply with the chosen option name only.'
+    : 'Analyze the state and provide a decision. Reply briefly and to the point.';
+
+$question=[
+    'type'=>count($options)>0?'choice':'noul',
+    'instructions'=>$instructions,
+];
+if (count($options)>0) {
+    $question['options']=$options;
+}
+
 $questions=[
-    'decision'=>count($options)>0
-        ? ['type'=>'choice','options'=>$options]
-        : ['type'=>'noul'],
+    'decision'=>$question,
 ];
 
 $payloadArr=[
@@ -180,7 +190,7 @@ if (json_last_error()!==JSON_ERROR_NONE) {
 }
 
 function parseDecisionReply(array $data): array {
-    // результат по вопросам обычно приходит в answers / results
+    // results per question usually arrive in 'answers' or 'results'
     if (isset($data['answers'])) {
         return [
             'decision'=>is_string($data['answers'])?$data['answers']:json_encode($data['answers'],JSON_UNESCAPED_UNICODE),
