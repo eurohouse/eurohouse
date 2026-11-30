@@ -5,8 +5,23 @@
 } if (!file_exists($sessionID.'_files/embeddings.json')) {
     file_put_contents($sessionID.'_files/embeddings.json','[]');
 } ?>
-<div class='customPanel' style="width:100%;height:1.7em;left:0px;top:0px;">
+<div class='customPanel' style="width:100%;height:2.4em;left:0px;top:0px;">
     <p align='center' class='block'>
+        <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'control.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true);">
+	<input type="text" id="setAIModel" style="width:24%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
+        if (event.keyCode==13) {
+            setdata('model',this.value);
+        } else if (event.keyCode==27) {
+            this.value=''; setdata('model',this.value);
+        } else if (event.keyCode==8) {
+            handleInput(this.value);
+        } else if (event.keyCode==46) {
+            handleInput(this.value);
+        }" oninput="handleInput(this.value,true);">
+        <select id="endpointPicker" style="width:18%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
+        <?php foreach (explode(','.$session['endpoints']) as $val) { ?>
+            <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
+        </select><br>
     <input type="text" id="promptGPT" style="width:<?=(isAuthorized())?52:69;?>%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
         AI((this.value).trim()).then(reply=>{
             if (notNull(reply)) {
