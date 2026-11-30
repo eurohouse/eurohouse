@@ -6,9 +6,9 @@
     file_put_contents($sessionID.'_files/embeddings.json','[]');
 } ?>
 <div class='customPanel' style="width:100%;height:4.8em;left:0px;top:0px;">
-    <span align='center' class='block'>
+    <span class='block'>
         <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'option.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true); setdata('base64',flip(profileBase64.value));">
-	<input type="text" id="setAIModel" style="width:80%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
+	<input type="text" id="setAIModel" style="width:84%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
         if (event.keyCode==13) {
             setdata('model',this.value);
         } else if (event.keyCode==27) {
