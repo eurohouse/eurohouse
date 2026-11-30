@@ -68,7 +68,7 @@ if (!$apiBase) {
     exit;
 } $apiUrl=$apiBase.'/'.ltrim($endpoint,'/');
 $payloadArr=[
-    'model'=>$model,'input'=>$query,'options'=>$options,
+    'model'=>$model,'state'=>$query,'options'=>$options,
 ]; $payload=json_encode($payloadArr,JSON_UNESCAPED_UNICODE);
 $apiKey=$allEnvVars['AI_API_KEY']??getenv('AI_API_KEY');
 if (!$apiKey) {
@@ -116,17 +116,26 @@ if (json_last_error()!==JSON_ERROR_NONE) {
 function parseDecisionReply(array $data): array {
     if (isset($data['decision'])) {
         return [
-            'decision'=>(string)$data['decision'],
+            'decision'=>is_string($data['decision'])?$data['decision']:json_encode($data['decision']),
             'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
             'reasoning'=>$data['reasoning']??'',
         ];
-    } if (isset($data['result'])) {
+    }
+    if (isset($data['state']) && !isset($data['decision'])) {
+        return [
+            'decision'=>is_string($data['state'])?$data['state']:json_encode($data['state']),
+            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
+            'reasoning'=>$data['reasoning']??'',
+        ];
+    }
+    if (isset($data['result'])) {
         return [
             'decision'=>(string)$data['result'],
             'confidence'=>null,
             'reasoning'=>$data['reasoning']??'',
         ];
-    } return [
+    }
+    return [
         'decision'=>($data['text']??json_encode($data)),
         'confidence'=>null,
         'reasoning'=>'',

@@ -414,9 +414,10 @@ async function callAI(aiOptions,maxRetries=3) {
                 return (typeof input==='string'&&vectors.length===1)?vectors:vectors;
             }
             if (decisionMode) {
-                return data.decision??(data.raw?data.raw.decision
-                    :(data.text??JSON.stringify(data)));
-            }
+    		return data.decision??data.state
+        	??(data.raw?(data.raw.decision??data.raw.state)
+        	:(data.text??JSON.stringify(data)));
+	    }
             return data.reply??'';
         } catch (error) {
             if (String(error?.message??'').startsWith('API Error: 4')||retries>=maxRetries-1) {
