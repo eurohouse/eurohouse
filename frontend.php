@@ -183,9 +183,15 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-function getAIRecordContent(id=0) {
-    var data=jsonarr(profileUserAIData.value);
-    return ((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
+function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
+    var data={}; var res='';
+    if ((endpoint=='embeddings')||(endpoint=='rerank')) {
+	data=jsonarr(profileUserEmbedData.value);
+        res=((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
+    } else {
+	data=jsonarr(profileUserAIData.value);
+        res=((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
+    } return res;
 }
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);

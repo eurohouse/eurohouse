@@ -5,7 +5,7 @@
 } if (!file_exists($sessionID.'_files/embeddings.json')) {
     file_put_contents($sessionID.'_files/embeddings.json','[]');
 } ?>
-<div class='customPanel' style="width:100%;height:2.8em;left:0px;top:0px;">
+<div class='customPanel' style="width:100%;height:3.4em;left:0px;top:0px;">
     <p align='center' class='block'>
         <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'control.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true);">
 	<input type="text" id="setAIModel" style="width:24%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
@@ -18,7 +18,7 @@
         } else if (event.keyCode==46) {
             handleInput(this.value);
         }" oninput="handleInput(this.value,true);">
-        <select id="endpointPicker" style="width:18%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
+        <select id="endpointPicker" style="width:24%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select><br>
@@ -27,8 +27,18 @@
             if (notNull(reply)) {
                 markdown_disp.innerHTML=marked.parse(reply);
 		if (authstate()) {
-		    profileUserAIMaxNum.value=Math.max(...Object.keys(jsonarr(profileUserAIData.value)).map(Number));
-		    profileUserAICurNum.value=parseInt(profileUserAIMaxNum.value);
+		    if ((profileEndpoint.value=='embeddings')
+		    ||(profileEndpoint.value=='rerank')) {
+		    	profileUserAIMaxNum.value=Math
+			.max(...Object.keys(jsonarr(profileUserAIData.value))
+			.map(Number));
+		    	profileUserAICurNum.value=parseInt(profileUserAIMaxNum.value);
+		    } else {
+			profileUserEmbedMaxNum.value=Math
+			.max(...Object.keys(jsonarr(profileUserEmbedData.value))
+			.map(Number));
+		    	profileUserEmbedCurNum.value=parseInt(profileUserEmbedMaxNum.value);
+		    }
 		}
             }
         }).catch(error=>{ console.error(error); });
@@ -43,25 +53,59 @@
     } else if (event.keyCode==46) { handleInput(this.value);
     }" oninput="handleInput(this.value,true);">
     <?php if (isAuthorized()) { ?>
-        <input type="image" class="power" id="buttonPrev" onmouseover="soundButton();" src="<?=$prefix[3].'prev.webp';?>" onclick="soundClick(); var cur=parseInt(profileUserAICurNum.value); var max=parseInt(profileUserAIMaxNum.value); cur=(cur<=0)?max:(cur-1); profileUserAICurNum.value=cur; markdown_disp.innerHTML=unescapeHtml(marked.parse(getAIRecordContent(profileUserAICurNum.value)));">
-        <input type="image" class="power" id="buttonNext" onmouseover="soundButton();" src="<?=$prefix[3].'next.webp';?>" onclick="soundClick(); var cur=parseInt(profileUserAICurNum.value); var max=parseInt(profileUserAIMaxNum.value); cur=(cur>=max)?0:(cur+1); profileUserAICurNum.value=cur; markdown_disp.innerHTML=unescapeHtml(marked.parse(getAIRecordContent(profileUserAICurNum.value)));">
+        <input type="image" class="power" id="buttonPrev" onmouseover="soundButton();" src="<?=$prefix[3].'prev.webp';?>" onclick="soundClick(); var cur=0; var max=0;
+if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
+    cur=parseInt(profileUserEmbedCurNum.value);
+    max=parseInt(profileUserEmbedMaxNum.value);
+    cur=(cur<=0)?max:(cur-1); profileUserEmbedCurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserEmbedCurNum.value,profileEndpoint.value)));
+} else {
+    cur=parseInt(profileUserAICurNum.value);
+    max=parseInt(profileUserAIMaxNum.value);
+    cur=(cur<=0)?max:(cur-1); profileUserAICurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
+}">
+    <input type="image" class="power" id="buttonNext" onmouseover="soundButton();" src="<?=$prefix[3].'next.webp';?>" onclick="soundClick(); var cur=0; var max=0;
+if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
+    cur=parseInt(profileUserEmbedCurNum.value);
+    max=parseInt(profileUserEmbedMaxNum.value);
+    cur=(cur>=max)?0:(cur+1); profileUserEmbedCurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserEmbedCurNum.value,profileEndpoint.value)));
+} else {
+    cur=parseInt(profileUserAICurNum.value);
+    max=parseInt(profileUserAIMaxNum.value);
+    cur=(cur>=max)?0:(cur+1); profileUserAICurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
+}">
     <?php } ?>
     <input type="image" class="power" id="buttonKeyboard" onmouseover="soundButton();" src="<?=$prefix[3].'keyboard.webp';?>" onclick="soundClick(); AI((promptGPT.value).trim()).then(reply=>{
     if (notNull(reply)) {
             markdown_disp.innerHTML=marked.parse(reply);
 	    if (authstate()) {
-		profileUserAIMaxNum.value=Math.max(...Object.keys(jsonarr(profileUserAIData.value)).map(Number));
-	        profileUserAICurNum.value=parseInt(profileUserAIMaxNum.value);
+		if ((profileEndpoint.value=='embeddings')
+		||(profileEndpoint.value=='rerank')) {
+		    profileUserEmbedMaxNum.value=Math
+		    .max(...Object.keys(jsonarr(profileUserEmbedData.value))
+		    .map(Number));
+	            profileUserEmbedCurNum.value=parseInt(profileUserEmbedMaxNum.value);
+		} else {
+		    profileUserAIMaxNum.value=Math
+		    .max(...Object.keys(jsonarr(profileUserAIData.value))
+		    .map(Number));
+	            profileUserAICurNum.value=parseInt(profileUserAIMaxNum.value);
+		}
 	    }
         }
     }).catch(error=>{ console.error(error); });">
-    <input type="image" class="power" id="buttonTrashBackspace" onmouseover="soundButton();" src="<?=$prefix[3].((isAuthorized())?'trash.webp':'backspace.webp');?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML='';
-if (authstate()) {
-    set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
-    set(profileSessionID.value+'_files/embeddings.json','[]','rw');
-    profileUserAICurNum.value=0;
-}">
-    </p>
+    <input type="image" class="power" id="buttonTrashBackspace" onmouseover="soundButton();" src="<?=$prefix[3].((isAuthorized())?'trash.webp':'backspace.webp');?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML=''; if (authstate()) {
+        set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
+        set(profileSessionID.value+'_files/embeddings.json','[]','rw');
+        profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
+    }"></p>
 </div>
 <div id='markdown_disp' class='customPanel' style="width:100%;height:70%;left:0px;top:0px;overflow-y:scroll;">
 </div>

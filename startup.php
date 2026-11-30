@@ -42,6 +42,13 @@ function subscriptions() {
 		}
             } profilePostUserAIData.value=profileUserAIData.value;
 	    $('#profileUserAIMaxNum').val((authstate())?Math.max(...Object.keys(jsonarr(profileUserAIData.value)).map(Number)):0);
+	    $('#profileUserEmbedData').val((authstate())?pager(data,4):[]);
+	    if (profileUserEmbedData.value!=profilePostUserEmbedData.value) {
+                if ((authstate())&&(requestMode.value=='artidicial_intelligence')) {
+		    playAudio(notifyPlayer,profileNotifySound.value);
+		}
+            } profilePostUserEmbedData.value=profileUserEmbedData.value;
+	    $('#profileUserEmbedMaxNum').val((authstate())?Math.max(...Object.keys(jsonarr(profileUserEmbedData.value)).map(Number)):0);
 	}
     });
 }

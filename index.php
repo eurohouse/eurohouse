@@ -84,6 +84,10 @@
 	<input type='hidden' id="profilePostUserAIData" value="<?=(isAuthorized())?json_encode($userAIData,JSON_UNESCAPED_UNICODE):'[]';?>">
 	<input type='hidden' id="profileUserAICurNum" value="<?=(isAuthorized())?max(array_keys($userAIData)):0;?>">
 	<input type='hidden' id="profileUserAIMaxNum" value="<?=(isAuthorized())?max(array_keys($userAIData)):0;?>">
+	<input type='hidden' id="profileUserEmbedData" value="<?=(isAuthorized())?json_encode($userEmbedData,JSON_UNESCAPED_UNICODE):'[]';?>">
+	<input type='hidden' id="profilePostUserEmbedData" value="<?=(isAuthorized())?json_encode($userEmbedData,JSON_UNESCAPED_UNICODE):'[]';?>">
+	<input type='hidden' id="profileUserEmbedCurNum" value="<?=(isAuthorized())?max(array_keys($userEmbedData)):0;?>">
+	<input type='hidden' id="profileUserEmbedMaxNum" value="<?=(isAuthorized())?max(array_keys($userEmbedData)):0;?>">
         <input type='hidden' id="profileMetaData" value="<?=json_encode($metadata,JSON_UNESCAPED_UNICODE);?>">
 	<input type='hidden' id="profileMetaList" value="<?=implode(' | ',array_keys($metadata));?>">
         <input type='hidden' id="profileMsgCounter" value="0">
