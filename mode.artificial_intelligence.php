@@ -21,7 +21,37 @@
         <select id="endpointPicker" style="width:64%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
-        </select><br>
+        </select>
+    <?php if (isAuthorized()) { ?>
+    <input type="image" class="power" id="buttonPrev" onmouseover="soundButton();" src="<?=$prefix[3].'prev.webp';?>" onclick="soundClick(); var cur=0; var max=0;
+if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
+    cur=parseInt(profileUserEmbedCurNum.value);
+    max=parseInt(profileUserEmbedMaxNum.value);
+    cur=(cur<=0)?max:(cur-1); profileUserEmbedCurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserEmbedCurNum.value,profileEndpoint.value)));
+} else {
+    cur=parseInt(profileUserAICurNum.value);
+    max=parseInt(profileUserAIMaxNum.value);
+    cur=(cur<=0)?max:(cur-1); profileUserAICurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
+}">
+    <input type="image" class="power" id="buttonNext" onmouseover="soundButton();" src="<?=$prefix[3].'next.webp';?>" onclick="soundClick(); var cur=0; var max=0;
+if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
+    cur=parseInt(profileUserEmbedCurNum.value);
+    max=parseInt(profileUserEmbedMaxNum.value);
+    cur=(cur>=max)?0:(cur+1); profileUserEmbedCurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserEmbedCurNum.value,profileEndpoint.value)));
+} else {
+    cur=parseInt(profileUserAICurNum.value);
+    max=parseInt(profileUserAIMaxNum.value);
+    cur=(cur>=max)?0:(cur+1); profileUserAICurNum.value=cur;
+    markdown_disp.innerHTML=unescapeHtml(marked
+.parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
+}">
+    <?php } ?><br>
     <input type="text" id="promptGPT" style="width:<?=(isAuthorized())?52:69;?>%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
         AI((this.value).trim()).then(reply=>{
             if (notNull(reply)) {
@@ -52,36 +82,6 @@
     } else if (event.keyCode==8) { handleInput(this.value);
     } else if (event.keyCode==46) { handleInput(this.value);
     }" oninput="handleInput(this.value,true);">
-    <?php if (isAuthorized()) { ?>
-        <input type="image" class="power" id="buttonPrev" onmouseover="soundButton();" src="<?=$prefix[3].'prev.webp';?>" onclick="soundClick(); var cur=0; var max=0;
-if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
-    cur=parseInt(profileUserEmbedCurNum.value);
-    max=parseInt(profileUserEmbedMaxNum.value);
-    cur=(cur<=0)?max:(cur-1); profileUserEmbedCurNum.value=cur;
-    markdown_disp.innerHTML=unescapeHtml(marked
-.parse(getAIRecordContent(profileUserEmbedCurNum.value,profileEndpoint.value)));
-} else {
-    cur=parseInt(profileUserAICurNum.value);
-    max=parseInt(profileUserAIMaxNum.value);
-    cur=(cur<=0)?max:(cur-1); profileUserAICurNum.value=cur;
-    markdown_disp.innerHTML=unescapeHtml(marked
-.parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
-}">
-    <input type="image" class="power" id="buttonNext" onmouseover="soundButton();" src="<?=$prefix[3].'next.webp';?>" onclick="soundClick(); var cur=0; var max=0;
-if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
-    cur=parseInt(profileUserEmbedCurNum.value);
-    max=parseInt(profileUserEmbedMaxNum.value);
-    cur=(cur>=max)?0:(cur+1); profileUserEmbedCurNum.value=cur;
-    markdown_disp.innerHTML=unescapeHtml(marked
-.parse(getAIRecordContent(profileUserEmbedCurNum.value,profileEndpoint.value)));
-} else {
-    cur=parseInt(profileUserAICurNum.value);
-    max=parseInt(profileUserAIMaxNum.value);
-    cur=(cur>=max)?0:(cur+1); profileUserAICurNum.value=cur;
-    markdown_disp.innerHTML=unescapeHtml(marked
-.parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
-}">
-    <?php } ?>
     <input type="image" class="power" id="buttonKeyboard" onmouseover="soundButton();" src="<?=$prefix[3].'keyboard.webp';?>" onclick="soundClick(); AI((promptGPT.value).trim()).then(reply=>{
     if (notNull(reply)) {
             markdown_disp.innerHTML=marked.parse(reply);
