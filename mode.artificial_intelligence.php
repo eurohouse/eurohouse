@@ -52,7 +52,7 @@ if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
 .parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
 }">
     <?php } ?><br>
-    <input type="text" id="promptGPT" style="width:<?=(isAuthorized())?52:69;?>%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
+    <input type="text" id="promptGPT" style="width:76%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
         AI((this.value).trim()).then(reply=>{
             if (notNull(reply)) {
                 markdown_disp.innerHTML=marked.parse(reply);
