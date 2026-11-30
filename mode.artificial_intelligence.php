@@ -17,7 +17,8 @@
             handleInput(this.value);
         } else if (event.keyCode==46) {
             handleInput(this.value);
-        }" oninput="handleInput(this.value,true);"><br>
+        }" oninput="handleInput(this.value,true);">
+	<input type="image" class="power" id="buttonFormEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);"><br>
         <select id="endpointPicker" style="width:<?=(isAuthorized())?75:94;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>

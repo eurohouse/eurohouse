@@ -186,7 +186,7 @@ function delmeta(ent) {
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
     var data={}; var res=''; if (/embed|rerank|decision/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);
-        res=((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
+        res=((notNull(data[id]))&&(notNull(data[id]['text']))&&(isObject(data[id]['text'])))?arrjson(data[id]['text']):(((notNull(data[id]))&&(notNull(data[id]['text']))&&(isLine(data[id]['text'])))?data[id]['text']:'');
     } else {
 	data=jsonarr(profileUserAIData.value);
         res=((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
