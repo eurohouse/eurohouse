@@ -6,7 +6,7 @@
     file_put_contents($sessionID.'_files/embeddings.json','[]');
 } ?>
 <div class='customPanel' style="width:100%;height:4.8em;left:0px;top:0px;">
-    <p align='center' class='block'>
+    <span align='center' class='block'>
         <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'option.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true); setdata('base64',flip(profileBase64.value));">
 	<input type="text" id="setAIModel" style="width:80%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
         if (event.keyCode==13) {
@@ -105,7 +105,7 @@ if ((profileEndpoint.value=='embeddings')||(profileEndpoint.value=='rerank')) {
         set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
         set(profileSessionID.value+'_files/embeddings.json','[]','rw');
         profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
-    }"></p>
+    }"></span>
 </div>
 <div id='markdown_disp' class='customPanel' style="width:100%;height:70%;left:0px;top:0px;overflow-y:scroll;">
 </div>
