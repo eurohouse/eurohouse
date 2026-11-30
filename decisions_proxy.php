@@ -96,15 +96,17 @@ $httpCode=500; foreach ($headersResp as $header) {
             $httpCode=(int)$parts[1]; break;
         }
     }
-} if ($result===false) {
+} error_log('[decisions] URL: '.$apiUrl.' | HTTP '.$httpCode.' | body: '.substr((string)$result,0,1000)); if ($result===false) {
     $error=error_get_last(); http_response_code(502);
     echo json_encode([
         'error'=>'Upstream request failed',
         'details'=>$error?($error['message']??'Unknown error'):'Unknown error'
-    ]); error_log('Decisions proxy stream error: '.($error['message']??'Unknown'));
+    ]); exit;
+} if ($httpCode<200||$httpCode>=300) {
+    http_response_code($httpCode); echo ($result!==''&&$result!==null)
+        ?$result
+        :json_encode(['error'=>'Upstream returned HTTP '.$httpCode.' with empty body', 'url'=>$apiUrl]);
     exit;
-} if ($httpCode!==200) {
-    http_response_code($httpCode); echo $result; exit;
 } $data = json_decode($result,true);
 if (json_last_error()!==JSON_ERROR_NONE) {
     http_response_code(502);
