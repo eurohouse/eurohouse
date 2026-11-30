@@ -5,7 +5,7 @@
 } if (!file_exists($sessionID.'_files/embeddings.json')) {
     file_put_contents($sessionID.'_files/embeddings.json','[]');
 } ?>
-<div class='customPanel' style="width:100%;height:2.4em;left:0px;top:0px;">
+<div class='customPanel' style="width:100%;height:2.8em;left:0px;top:0px;">
     <p align='center' class='block'>
         <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'control.webp';?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true);">
 	<input type="text" id="setAIModel" style="width:24%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
