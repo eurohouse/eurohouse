@@ -21,14 +21,6 @@ function obtainRepo(query) {
         get(parts[i],'i','','raw');
     }
 }
-function escapeHtml(str) {
-    if (typeof str!=='string') { return ''; }
-    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
-}
-function unescapeHtml(str) {
-    if (typeof str!=='string') { return ''; }
-    return str.replace(/&#039;/g,"'").replace(/&quot;/g,'"').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&amp;/g,'&');
-}
 class RecycleBin {
     move(name) {
         var itd=(superuser())?'rw':profileSessionID.value;

@@ -403,17 +403,24 @@ async function listGatewayModels() {
         console.error('Network or parsing error:',error); return null;
     }
 }
-function modelsToMarkdown(models,filter='') {
-    if (!Array.isArray(models)||models.length===0) {
-        return '**Models:** list is empty or the gateway is unreachable.';
-    } const query=String(filter??'').toLowerCase();
-    const shown=models.filter(m=>m.id.toLowerCase().includes(query));
-    const lines=[];
+function modelsToMarkdown(models, filter='') {
+    if (!Array.isArray(models) || models.length === 0) {
+        return '**Models:** list is empty or gateway is unreachable.';
+    }
+    const q = String(filter ?? '').toLowerCase();
+    const shown = models.filter(m => String(m.id || '').toLowerCase().includes(q));
+    const lines = [];
     lines.push(`**Available models via \`${(profileEndpoint.value).trim()}\`** (${shown.length}/${models.length})`);
     lines.push('');
-    lines.push('| Model | Owner |');
-    lines.push('|---|---|');
-    shown.forEach(m=>{ lines.push(`| ${m.id} | ${m.owner||'N/A'} |`); });
+    lines.push('| Model | Provider | Endpoint |');
+    lines.push('|---|---|---|');
+    shown.forEach(m => {
+        const id = escapeHtml(m.id || '');
+        const provider = escapeHtml(m.owner || 'N/A');
+        const rawEndpoint = m.endpoint ?? m.url ?? m.serving?.endpoint ?? (profileEndpoint.value).trim();
+        const endpoint = escapeHtml(String(rawEndpoint).startsWith('v1/') ? rawEndpoint : rawEndpoint.replace(/^.*?(v1\/.*)$/, '$1'));
+        lines.push(`| <a href="javascript:void(0)" onclick='clip("${id}")'>${id}</a> | <a href="javascript:void(0)" onclick='clip("${provider}")'>${provider}</a> | <a href="javascript:void(0)" onclick='clip("${endpoint}")'>${endpoint}</a> |`);
+    });
     return lines.join('\n');
 }
 async function fillModelSelector(selectorId='profileModel') {
