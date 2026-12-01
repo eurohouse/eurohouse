@@ -82,13 +82,18 @@ if ($query === '') {
     exit;
 }
 
+// Options: plain strings, or objects {text: ..., description: ...}.
 $options = [];
 if (is_array($input['options'] ?? null)) {
     foreach ($input['options'] as $v) {
         if (is_string($v) && trim($v) !== '') {
-            $options[] = trim($v);
-        } elseif (is_array($v) && isset($v['text'])) {
-            $options[] = (string)$v['text'];
+            $options[] = ['name' => trim($v), 'description' => trim($v)];
+        } elseif (is_array($v)) {
+            $name = trim((string)($v['text'] ?? $v['name'] ?? $v['option'] ?? ''));
+            if ($name !== '') {
+                $desc = trim((string)($v['description'] ?? $v['desc'] ?? $name));
+                $options[] = ['name' => $name, 'description' => $desc];
+            }
         }
     }
 }
@@ -112,18 +117,23 @@ if (!$apiKey) {
 $apiUrl = $apiBase . '/' . ltrim($endpoint, '/');
 
 // Build the question structure.
-// 'choice' = pick one option. 'noul' = free-text answer (no options).
-// 'instructions' is required by the provider for every question.
-$instructions = count($options) > 0
-    ? 'Analyze the state and pick exactly one option from the options list. Reply with the chosen option name only.'
-    : 'Analyze the state and provide a decision. Reply briefly and to the point.';
-
-$question = [
-    'type'         => count($options) > 0 ? 'choice' : 'noul',
-    'instructions' => $instructions,
-];
+// 'choice' = pick one option ('criteria' is required: {"option": "description"}).
+// 'noul'   = free-text answer (no options).
 if (count($options) > 0) {
-    $question['options'] = $options;
+    $criteria = [];
+    foreach ($options as $opt) {
+        $criteria[$opt['name']] = $opt['description'];
+    }
+    $question = [
+        'type'         => 'choice',
+        'instructions' => 'Analyze the state and pick exactly one option from the criteria list. Reply with the chosen option name only.',
+        'criteria'     => $criteria,
+    ];
+} else {
+    $question = [
+        'type'         => 'noul',
+        'instructions' => 'Analyze the state and provide a decision. Reply briefly and to the point.',
+    ];
 }
 
 $payloadArr = [
