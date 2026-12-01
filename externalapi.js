@@ -640,101 +640,54 @@ encodeURIComponent(JSON.stringify(store)),'rw');
         console.error('failed to save embeddings index:',error);
     }
 }
-const MAX_TEXT_FILE_BYTES=2*1024*1024;
-const MAX_TEXT_CHARS_PER_FILE=20000;
-const MAX_MEDIA_FILE_BYTES=10*1024*1024;
 let pendingAttachments=[];
-function isTextFile(file) {
-    if ((file.type||'').startsWith('text/')) return true;
-    return /\.(txt|md|json|csv|log|xml|html?|css|js|mjs|jsx|ts|tsx|py|php|java|kt|c|cpp|h|hpp|cs|go|rs|rb|sh|bat|ps1|yml|yaml|toml|ini|env|sql|conf|swift|dart|vue|svelte)$/i.test(file.name);
-}
-function isImageFile(file) {
-    return /^image\//.test(file.type||'')||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name);
-}
-function isPdfFile(file) {
-    return (file.type==='application/pdf')||(/\.pdf$/i.test(file.name));
-}
-function readFileAsText(file) {
-    return new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(String(reader.result??''));
-        reader.onerror=()=>reject(reader.error);
-        reader.readAsText(file);
-    });
-}
-function readFileAsDataUrl(file) {
-    return new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(String(reader.result??''));
-        reader.onerror=()=>reject(reader.error);
-        reader.readAsDataURL(file);
-    });
-}
-async function processSelectedFiles(fileList) {
-    for (const file of Array.from(fileList??[])) {
-        try {
-            if (isTextFile(file)) {
-                if (file.size>MAX_TEXT_FILE_BYTES) {
-                    console.warn(`[attachments] ${file.name} too large (${file.size} bytes), skipped`);
-                    continue;
-                } const text=await readFileAsText(file);
-                pendingAttachments.push({ kind:'text', name:file.name, text:text });
-            } else if (isImageFile(file)||isPdfFile(file)) {
-                if (file.size>MAX_MEDIA_FILE_BYTES) {
-                    console.warn(`[attachments] ${file.name} too large (${file.size} bytes), skipped`);
-                    continue;
-                } const dataUrl=await readFileAsDataUrl(file);
-                pendingAttachments.push({
-                    kind: isImageFile(file)?'image':'pdf',
-                    name: file.name, dataUrl: dataUrl
-                });
-            } else {
-                pendingAttachments.push({ kind:'unsupported', name:file.name, mime:file.type||'unknown' });
-            }
-        } catch (error) {
-            console.error(`[attachments] failed to read ${file.name}:`,error);
-        }
+function pickContextFiles() {
+    let b=document.getElementById('contextFileBrowser');
+    if (!b) {
+        b=document.createElement('input');
+        b.type='file'; b.id='contextFileBrowser';
+        b.multiple=true; b.style.display='none';
+        b.onchange=async function() {
+            for (const f of this.files) {
+                const isText=/^text\//.test(f.type)
+                    ||/\.(txt|md|json|csv|log|xml|html?|css|js|ts|tsx|py|php|sh|yml|yaml|ini|sql)$/i.test(f.name);
+                const isImage=/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp)$/i.test(f.name);
+                try {
+                    if (isText) {
+                        pendingAttachments.push({ kind:'text', name:f.name, text:await f.text() });
+                    } else if (isImage||/\.pdf$/i.test(f.name)) {
+                        pendingAttachments.push({
+                            kind: isImage?'image':'pdf', name:f.name,
+                            dataUrl: await new Promise((resolve,reject)=>{
+                                const r=new FileReader();
+                                r.onload=()=>resolve(r.result); r.onerror=()=>reject(r.error);
+                                r.readAsDataURL(f);
+                            }),
+                        });
+                    } else {
+                        pendingAttachments.push({ kind:'unsupported', name:f.name, mime:f.type||'unknown' });
+                    }
+                } catch (error) { console.error(`[attachments] ${f.name}:`,error); }
+            } this.value='';
+        };
+        document.body.appendChild(b);
     }
+    b.click();
 }
-function buildFilesContextBlock(attachments) {
-    const lines=[];
-    (attachments??[]).filter(a=>a.kind==='text').forEach(att=>{
-        let text=att.text??'';
-        if (text.length>MAX_TEXT_CHARS_PER_FILE) {
-            text=`${text.slice(0,MAX_TEXT_CHARS_PER_FILE)}\n...[truncated]`;
-        } lines.push(`\n\n--- Attached file: ${att.name} ---\n${text}`);
-    }); const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
+function buildFilesContextBlock(attachments=[]) {
+    let out='';
+    (attachments??[]).filter(a=>a.kind==='text').forEach(a=>{
+        let t=a.text??'';
+        if (t.length>20000) { t=t.slice(0,20000)+'\n...[truncated]'; }
+        out+=`\n\n--- Attached file: ${a.name} ---\n${t}`;
+    });
+    const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
     if (skipped.length>0) {
-        lines.push(`\n\n[User attached files that cannot be inlined: ${skipped.map(a=>`${a.name} (${a.mime})`).join(', ')}]`);
-    } return lines.join('');
-}
-function renderAttachmentsPreview() {
-    const box=document.getElementById('attachmentsPreview');
-    if (!box) return; box.innerHTML='';
-    for (let i=0; i<pendingAttachments.length; i++) {
-        const chip=document.createElement('span');
-        chip.textContent=`${i+1}. ${pendingAttachments[i].name}`;
-        chip.style.cssText='display:inline-block;margin:2px;padding:2px 6px;border:1px solid #888;border-radius:6px;font-size:12px;';
-        const remove=document.createElement('button');
-        remove.type='button'; remove.textContent='×'; remove.style.marginLeft='4px';
-        remove.onclick=function() { pendingAttachments.splice(i,1); renderAttachmentsPreview(); };
-        chip.appendChild(remove); box.appendChild(chip);
-    }
+        out+=`\n\n[Files that cannot be inlined: ${skipped.map(a=>a.name).join(', ')}]`;
+    } return out;
 }
 function drainPendingAttachments() {
-    const taken=pendingAttachments; pendingAttachments=[];
-    renderAttachmentsPreview(); return taken;
-}
-function ensureContextFileBrowser() {
-    if (document.getElementById('contextFileBrowser')) return;
-    const browser=document.createElement('input');
-    browser.type='file'; browser.id='contextFileBrowser';
-    browser.multiple=true; browser.hidden=true;
-    browser.onchange=attachFiles;
-    const previewBox=document.createElement('div');
-    previewBox.id='attachmentsPreview';
-    document.body.appendChild(previewBox);
-    document.body.appendChild(browser);
+    const taken=pendingAttachments; pendingAttachments=[]; return taken;
 }
 function attachFiles() {
     const browser=document.getElementById('contextFileBrowser');
