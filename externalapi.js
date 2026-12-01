@@ -349,7 +349,7 @@ function buildRerankOptions(aiOptions) {
     const options={
         endpoint: aiOptions.endpoint,
         model: aiOptions.model,
-        query: String(aiOptions.query??''),
+        query: String(aiOptions.query??'').trim()||' ',
         documents: docs,
         return_documents: aiOptions.return_documents??false,
     }; if (aiOptions.top_n) options.top_n=aiOptions.top_n;
@@ -441,8 +441,9 @@ async function callAI(aiOptions,maxRetries=3) {
                 payload=buildRerankOptions(aiOptions);
             } else if (embeddingMode) {
                 payload={
-		    ...buildEmbeddingsOptions(aiOptions), endpoint: aiOptions.endpoint,
-		    query: aiOptions.query??'',
+		    ...buildEmbeddingsOptions(aiOptions),
+		    endpoint: aiOptions.endpoint,
+		    query: (aiOptions.query??'').trim()||' ',
 		};
             } else if (decisionMode) {
                 payload={
