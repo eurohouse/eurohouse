@@ -417,7 +417,7 @@ async function callAI(aiOptions,maxRetries=3) {
                 const input=aiOptions.input??[];
                 return (typeof input==='string'&&vectors.length===1)?vectors:vectors;
             } if (decisionMode) {
-    		return data.decision??data.state
+    		return data.markdown??data.decision??data.state
         	??(data.raw?(data.raw.decision??data.raw.state)
         	:(data.text??JSON.stringify(data)));
 	    } return data.reply??'';

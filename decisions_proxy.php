@@ -15,9 +15,9 @@ function loadAllEnvFiles(string $baseDir): array {
                 } list($name,$value)=explode('=',$line,2);
                 $name=trim($name); $value=trim($value);
                 if (stripos($name,'export ')===0) {
-                    $name=substr($name,7); $name=trim($name);
-                } if ((substr($value, 0, 1)==='"'&&substr($value,-1)==='"')||
-                    (substr($value, 0, 1)==="'"&&substr($value,-1)==="'")) {
+                    $name=trim(substr($name,7));
+                } if ((substr($value,0,1)==='"'&&substr($value,-1)==='"')||
+                    (substr($value,0,1)==="'"&&substr($value,-1)==="'")) {
                     $value=substr($value,1,-1);
                 } putenv("$name=$value"); $variables[$name]=$value;
             }
@@ -137,76 +137,88 @@ if (json_last_error()!==JSON_ERROR_NONE) {
     echo json_encode(['error'=>'Invalid JSON from upstream']);
     exit;
 }
-function parseDecisionReply(array $data): array {
-    if (isset($data['decision'])&&is_string($data['decision'])) {
-        return [
-            'decision'=>$data['decision'],
-            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
-        ];
-    } if (isset($data['text'])&&is_string($data['text'])) {
-        return [
-            'decision'=>$data['text'],
-            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
-        ];
-    } if (isset($data['decision'])&&is_array($data['decision'])) {
-        $dec=$data['decision']; if (isset($dec['type'])) {
-            if ($dec['type']==='choice'&&isset($dec['selected'])) {
-                return [
-                    'decision'=>(string)$dec['selected'],
-                    'confidence'=>null,'reasoning'=>'',
-                ];
-            } if ($dec['type']==='noul') {
-                if (isset($dec['text'])&&is_string($dec['text'])) {
-                    return [
-                        'decision'=>$dec['text'],
-                        'confidence'=>null,'reasoning'=>'',
-                    ];
-                } if (isset($dec['answer'])&&is_string($dec['answer'])) {
-                    return [
-                        'decision'=>$dec['answer'],
-                        'confidence'=>null,'reasoning'=>'',
-                    ];
-                } $value=$dec['noul']??reset($dec);
-                return [
-                    'decision'=>(string)$value,'confidence'=>null,
-                    'reasoning'=>'Model returned a numeric value for type=noul. Check the prompt instructions.',
-                ];
-            } return [
-                'decision'=>json_encode($dec,JSON_UNESCAPED_UNICODE),
-                'confidence'=>null,'reasoning'=>'',
+function mdEscape($s): string {
+    return str_replace('|','\\|',(string)$s);
+}
+function parseDecisionObject(array $dec): ?array {
+    if (!isset($dec['type'])) return null;
+    if ($dec['type']==='choice') {
+        $value=$dec['choice']??$dec['selected']??null;
+        if ($value!==null) {
+            return [
+                'decision'=>(string)$value,
+                'confidence'=>isset($dec['confidence'])?(float)$dec['confidence']:null,
+                'probabilities'=>is_array($dec['probabilities']??null)?$dec['probabilities']:[],
             ];
+        } return null;
+    } if ($dec['type']==='noul') {
+        if (isset($dec['text'])&&is_string($dec['text'])) {
+            return ['decision'=>$dec['text'],'confidence'=>isset($dec['confidence'])?(float)$dec['confidence']:null,'probabilities'=>[]];
+        } if (isset($dec['answer'])&&is_string($dec['answer'])) {
+            return ['decision'=>$dec['answer'],'confidence'=>isset($dec['confidence'])?(float)$dec['confidence']:null,'probabilities'=>[]];
+        } $value=$dec['noul']??null;
+        if ($value===null) {
+            foreach ($dec as $k=>$v) {
+                if ($k!=='type') { $value=$v; break; }
+            }
         } return [
-            'decision'=>json_encode($dec,JSON_UNESCAPED_UNICODE),
-            'confidence'=>null,'reasoning'=>'',
+            'decision'=>(string)$value,'confidence'=>null,'probabilities'=>[],
         ];
-    } if (isset($data['answers'])&&is_string($data['answers'])) {
-        return [
-            'decision'=>$data['answers'],
-            'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,
-            'reasoning'=>$data['reasoning']??'',
-        ];
+    } return null;
+}
+function parseDecisionReply(array $data): array {
+    if (isset($data['answers'])&&is_array($data['answers'])) {
+        if (isset($data['answers']['decision'])&&is_array($data['answers']['decision'])) {
+            $parsed=parseDecisionObject($data['answers']['decision']);
+            if ($parsed!==null) return $parsed;
+        } foreach ($data['answers'] as $qa) {
+            if (is_array($qa)) {
+                $parsed=parseDecisionObject($qa);
+                if ($parsed!==null) return $parsed;
+            }
+        }
+    } if (isset($data['decision'])&&is_string($data['decision'])) {
+        return ['decision'=>$data['decision'],'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,'probabilities'=>[]];
+    } if (isset($data['text'])&&is_string($data['text'])) {
+        return ['decision'=>$data['text'],'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,'probabilities'=>[]];
+    } if (isset($data['decision'])&&is_array($data['decision'])) {
+        $parsed=parseDecisionObject($data['decision']);
+        if ($parsed!==null) return $parsed;
+        return ['decision'=>json_encode($data['decision'],JSON_UNESCAPED_UNICODE),'confidence'=>null,'probabilities'=>[]];
     } if (isset($data['results'])&&is_string($data['results'])) {
-        return [
-            'decision'=>$data['results'],'confidence'=>null,
-            'reasoning'=>$data['reasoning']??'',
-        ];
+        return ['decision'=>$data['results'],'confidence'=>null,'probabilities'=>[]];
     } if (isset($data['state'])&&!isset($data['decision'])) {
-        return [
-            'decision'=>is_string($data['state'])?$data['state']
-	    :json_encode($data['state'],JSON_UNESCAPED_UNICODE),
-            'confidence'=>null,'reasoning'=>'',
-        ];
+        return ['decision'=>is_string($data['state'])?$data['state']:json_encode($data['state'],JSON_UNESCAPED_UNICODE),'confidence'=>null,'probabilities'=>[]];
     } return [
-        'decision'=>($data['text']??json_encode($data,JSON_UNESCAPED_UNICODE)),
-        'confidence'=>null,'reasoning'=>'',
+        'decision'=>is_string($data['text']??null)?$data['text']:json_encode($data,JSON_UNESCAPED_UNICODE),
+        'confidence'=>null,'probabilities'=>[],
     ];
+}
+function buildDecisionMarkdown(string $query,array $parsed): string {
+    $lines=[];
+    $lines[]='**Вопрос:** '.mdEscape($query);
+    $lines[]='';
+    $lines[]='**Выбранный вариант:** '.mdEscape($parsed['decision']);
+    $probs=$parsed['probabilities']??[];
+    if (is_array($probs)&&count($probs)>0) {
+        arsort($probs); $rank=1;
+        $lines[]='';
+        $lines[]='| Место | Вариант | Значение |';
+        $lines[]='|---|---|---|';
+        foreach ($probs as $name=>$prob) {
+            $lines[]='| '.$rank.' | '.mdEscape($name).' | '.round((float)$prob*100,2).'% |';
+            $rank++;
+        }
+    }
+    return implode("\n",$lines);
 } $parsed=parseDecisionReply($data);
+$parsed['reasoning']=isset($data['reasoning'])?(string)$data['reasoning']:'';
+$markdown=buildDecisionMarkdown($query,$parsed);
 echo json_encode([
     'decision'=>$parsed['decision'],
     'reasoning'=>$parsed['reasoning'],
     'confidence'=>$parsed['confidence'],
+    'markdown'=>$markdown,
     'raw'=>$data,
 ],JSON_UNESCAPED_UNICODE);
 exit;
