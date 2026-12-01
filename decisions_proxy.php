@@ -113,8 +113,14 @@ $apiUrl = $apiBase . '/' . ltrim($endpoint, '/');
 
 // Build the question structure.
 // 'choice' = pick one option. 'noul' = free-text answer (no options).
+// 'instructions' is required by the provider for every question.
+$instructions = count($options) > 0
+    ? 'Analyze the state and pick exactly one option from the options list. Reply with the chosen option name only.'
+    : 'Analyze the state and provide a decision. Reply briefly and to the point.';
+
 $question = [
-    'type' => count($options) > 0 ? 'choice' : 'noul',
+    'type'         => count($options) > 0 ? 'choice' : 'noul',
+    'instructions' => $instructions,
 ];
 if (count($options) > 0) {
     $question['options'] = $options;
@@ -123,7 +129,9 @@ if (count($options) > 0) {
 $payloadArr = [
     'model' => $model,
     'state' => $query,
-    'questions' => ['decision' => $question],
+    'questions' => [
+        'decision' => $question,
+    ],
 ];
 $payload = json_encode($payloadArr, JSON_UNESCAPED_UNICODE);
 
@@ -173,7 +181,9 @@ if ($result === false) {
 
 if ($httpCode < 200 || $httpCode >= 300) {
     http_response_code($httpCode);
-    echo ($result !== '' && $result !== null) ? $result : json_encode(['error' => 'Upstream returned HTTP ' . $httpCode . ' with empty body', 'url' => $apiUrl]);
+    echo ($result !== '' && $result !== null)
+        ? $result
+        : json_encode(['error' => 'Upstream returned HTTP ' . $httpCode . ' with empty body', 'url' => $apiUrl]);
     exit;
 }
 
@@ -228,7 +238,7 @@ function parseDecisionReply(array $data): array {
                         'reasoning' => '',
                     ];
                 }
-                // If the model still returns something like {"type":"noul","noul":0.522…},
+                // If the model still returns something like {"type":"noul","noul":0.522...},
                 // convert it to a string and note the issue in reasoning.
                 $value = $dec['noul'] ?? reset($dec);
                 return [
