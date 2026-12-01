@@ -151,6 +151,7 @@ function world_clock() {
             $('#buttonFastForward').attr('src',profilePrefix.value+'ff.webp');
 	    $('#buttonSwitchBase64').attr('src',profilePrefix.value+((profileBase64.value!=0)?'key.webp':'lock.webp'));
 	    $('#buttonSwitchContext').attr('src',profilePrefix.value+((profileContext.value!=0)?'menu.webp':'list.webp'));
+	    $('#buttonAIFileForm').attr('src',profilePrefix.value+'open.webp');
             $('#buttonSearch').attr('src',profilePrefix.value+'search.webp');
             $('#buttonReplace').attr('src',profilePrefix.value+'text.webp');
             $('#buttonReplaceAll').attr('src',profilePrefix.value+'copy.webp');

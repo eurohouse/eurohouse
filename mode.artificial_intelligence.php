@@ -20,7 +20,6 @@
         }" oninput="handleInput(this.value,true);">
 	<input type="image" class="power" id="buttonFormEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);">
 	<input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value);"><br>
-	<input id="buttonAIFileForm" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'open.webp';?>" title="<?=term('Upload File For AI',$settings,$session);?>" onclick="soundClick(true); selectContextFiles();">
 	<input id="buttonSwitchContext" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['context']!=0)?'menu.webp':'list.webp');?>" title="<?=term('Switch Data Input Context',$settings,$session);?>" onclick="soundClick(true); setdata('context',flip(profileContext.value));">
         <select id="endpointPicker" style="width:<?=(isAuthorized())?68:86;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
@@ -56,7 +55,8 @@ if (/embed|rerank|decision/.test(profileEndpoint.value)) {
 .parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
 }">
     <?php } ?><br>
-    <input type="text" id="promptGPT" style="width:76%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
+    <input id="buttonAIFileForm" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'open.webp';?>" title="<?=term('Upload File For AI',$settings,$session);?>" onclick="soundClick(true); selectContextFiles();">
+    <input type="text" id="promptGPT" style="width:70%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
         AI((this.value).trim()).then(reply=>{
             if (notNull(reply)) {
                 markdown_disp.innerHTML=marked.parse(reply);
