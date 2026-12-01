@@ -8,7 +8,7 @@
 <div class='customPanel' style="width:100%;height:5.2em;left:0px;top:0px;">
     <p align='center' class='block'>
         <input id="buttonSwitchBase64" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['base64']!=0)?'key.webp':'lock.webp');?>" title="<?=term('Switch Base64 Data Inputs',$settings,$session);?>" onclick="soundClick(true); setdata('base64',flip(profileBase64.value));">
-	<input type="text" id="setAIModel" style="width:76%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
+	<input type="text" id="setAIModel" style="width:70%;" value="<?=$session['model'];?>" placeholder="<?=term('AI Model',$settings,$session);?>" onkeydown="
         if (event.keyCode==13) {
             setdata('model',this.value);
         } else if (event.keyCode==27) {
@@ -18,7 +18,8 @@
         } else if (event.keyCode==46) {
             handleInput(this.value);
         }" oninput="handleInput(this.value,true);">
-	<input type="image" class="power" id="buttonFormEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);"><br>
+	<input type="image" class="power" id="buttonFormEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);">
+	<input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value);"><br>
         <select id="endpointPicker" style="width:<?=(isAuthorized())?75:94;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach (explode(',',$session['endpoints']) as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
