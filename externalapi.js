@@ -421,7 +421,7 @@ function modelsToMarkdown(models, filter='') {
     lines.push('|---|---|');
     shown.forEach(m => {
         const label = escapeHtml(m.owner ? `${m.owner}/${m.id}` : String(m.id || ''));
-        const created = (m.created===null||m.created===undefined) ? 'N/A'
+        const created = (m.created===null||m.created===undefined||isNaN(Number(m.created))) ? 'N/A'
             : new Date(Number(m.created)*1000).toISOString().slice(0,10);
         lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> | ${created} |`);
     });
