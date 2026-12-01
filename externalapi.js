@@ -462,12 +462,18 @@ async function callAI(aiOptions,maxRetries=3) {
                 body: JSON.stringify(payload)
             }); if (!response.ok) {
     		const errorText=await response.text();
+    		let upstreamMsg=''; try {
+        	    const parsed=JSON.parse(errorText);
+        	    upstreamMsg=parsed?.error?.message
+            		??parsed?.error??parsed?.message??'';
+    		} catch (e) {  }
     		if (response.status===429&&retries<maxRetries-1) {
         	    retries++;
         	    const retryAfter=parseInt(response.headers.get('Retry-After'))
 			||1000*retries;
         	    await sleep(retryAfter); continue;
-    	        } throw new Error(`API Error: ${response.status} - ${errorText}`);
+    		} const compact=`API Error ${response.status}: 						${upstreamMsg||response.statusText}`;
+    		console.warn(compact); throw new Error(compact);
 	    } const data=await response.json();
             if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
@@ -576,7 +582,7 @@ async function AI(input) {
             set(profileSessionID.value+'_files/artificial_intelligence.json',
                 encodeURIComponent(JSON.stringify(historyArr)),'rw');
         } return reply;
-    } catch (error) { console.error('AI() failed:',error); return input; }
+    } catch (error) { console.error('AI() failed:',error.message); return input; }
 }
 function cosineSimilarity(a,b) {
     if (!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length||a.length===0) return 0;
