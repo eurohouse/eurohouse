@@ -408,35 +408,20 @@ function modelsToMarkdown(models, filter='') {
         return '**Models:** list is empty or gateway is unreachable.';
     }
     const q = String(filter ?? '').toLowerCase();
-    const shown = models.filter(m => String(m.id || '').toLowerCase().includes(q));
+    const shown = models.filter(m => {
+        const label = m.owner ? `${m.owner}/${m.id}` : String(m.id || '');
+        return String(label).toLowerCase().includes(q);
+    });
     const lines = [];
     lines.push(`**Available models via \`${(profileEndpoint.value).trim()}\`** (${shown.length}/${models.length})`);
     lines.push('');
-    lines.push('| Model | Provider | Endpoint |');
-    lines.push('|---|---|---|');
+    lines.push('| Model |');
+    lines.push('|---|');
     shown.forEach(m => {
-        const id = escapeHtml(m.id || '');
-        const provider = escapeHtml(m.owner || 'N/A');
-        const rawEndpoint = m.endpoint ?? m.url ?? m.serving?.endpoint ?? (profileEndpoint.value).trim();
-        const endpoint = escapeHtml(String(rawEndpoint).startsWith('v1/') ? rawEndpoint : rawEndpoint.replace(/^.*?(v1\/.*)$/, '$1'));
-        lines.push(`| <a href="javascript:void(0)" onclick='clip("${id}")'>${id}</a> | <a href="javascript:void(0)" onclick='clip("${provider}")'>${provider}</a> | <a href="javascript:void(0)" onclick='clip("${endpoint}")'>${endpoint}</a> |`);
+        const label = escapeHtml(m.owner ? `${m.owner}/${m.id}` : String(m.id || ''));
+        lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> |`);
     });
     return lines.join('\n');
-}
-async function fillModelSelector(selectorId='profileModel') {
-    const models=await listGatewayModels();
-    if (!Array.isArray(models)||models.length===0) { return null; }
-    const selector=document.getElementById(selectorId);
-    if (!selector) { return models; }
-    const current=selector.value;
-    selector.innerHTML='';
-    models.forEach(m=>{
-        const option=document.createElement('option');
-        option.value=m.id; option.textContent=m.id;
-        selector.appendChild(option);
-    });
-    if (models.some(m=>m.id===current)) { selector.value=current; }
-    return models;
 }
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
