@@ -176,7 +176,7 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
-    var data={}; var res=''; if (/embed|rerank|decision/.test(endpoint)) {
+    var data={}; var res=''; if (/model|embed|rerank|decision/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);
         res=((notNull(data[id]))&&(notNull(data[id]['text']))&&(isObject(data[id]['text'])))?arrjson(data[id]['text']):(((notNull(data[id]))&&(notNull(data[id]['text']))&&(isLine(data[id]['text'])))?data[id]['text']:'');
     } else {
