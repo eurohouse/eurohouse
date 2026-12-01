@@ -185,6 +185,8 @@ function parseDecisionReply(array $data): array {
         $parsed=parseDecisionObject($data['decision']);
         if ($parsed!==null) return $parsed;
         return ['decision'=>json_encode($data['decision'],JSON_UNESCAPED_UNICODE),'confidence'=>null,'probabilities'=>[]];
+    } if (isset($data['answers'])&&is_string($data['answers'])) {
+        return ['decision'=>$data['answers'],'confidence'=>isset($data['confidence'])?(float)$data['confidence']:null,'probabilities'=>[]];
     } if (isset($data['results'])&&is_string($data['results'])) {
         return ['decision'=>$data['results'],'confidence'=>null,'probabilities'=>[]];
     } if (isset($data['state'])&&!isset($data['decision'])) {
@@ -196,17 +198,17 @@ function parseDecisionReply(array $data): array {
 }
 function buildDecisionMarkdown(string $query,array $parsed): string {
     $lines=[];
-    $lines[]='**Вопрос:** '.mdEscape($query);
+    $lines[]='**Question:** '.mdEscape($query);
     $lines[]='';
-    $lines[]='**Выбранный вариант:** '.mdEscape($parsed['decision']);
+    $lines[]='**Selected option:** '.mdEscape($parsed['decision']);
     $probs=$parsed['probabilities']??[];
     if (is_array($probs)&&count($probs)>0) {
         arsort($probs); $rank=1;
         $lines[]='';
-        $lines[]='| Место | Вариант | Значение |';
-        $lines[]='|---|---|---|';
+        $lines[]='| Rank | Option | Score | Probability |';
+        $lines[]='|---|---|---|---|';
         foreach ($probs as $name=>$prob) {
-            $lines[]='| '.$rank.' | '.mdEscape($name).' | '.round((float)$prob*100,2).'% |';
+            $lines[]='| '.$rank.' | '.mdEscape($name).' | '.round((float)$prob*100,2).'% | '.round((float)$prob,4).' |';
             $rank++;
         }
     }
