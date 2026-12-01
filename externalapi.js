@@ -382,6 +382,55 @@ function splitDecisionInput(text) {
         .map(line => line.trim())
         .filter(line => line !== '');
 }
+function isModelsEndpoint(endpoint) {
+    return String(endpoint||'').toLowerCase().indexOf('models')!==-1;
+}
+async function listGatewayModels() {
+    try {
+        const response=await fetch('models_proxy.php',{
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        }); if (!response.ok) {
+            console.error(`HTTP error! status: ${response.status}`); return null;
+        } const data=await response.json();
+        const models=(data?.data??data?.models??[]).map(m=>({
+            id: m.id??m.name??'',
+            owner: m.owned_by??m.publisher??'',
+        })).filter(m=>m.id!=='');
+        return models;
+    } catch (error) {
+        console.error('Network or parsing error:',error); return null;
+    }
+}
+function modelsToMarkdown(models,filter='') {
+    if (!Array.isArray(models)||models.length===0) {
+        return '**Models:** list is empty or the gateway is unreachable.';
+    } const query=String(filter??'').toLowerCase();
+    const shown=models.filter(m=>m.id.toLowerCase().includes(query));
+    const lines=[];
+    lines.push(`**Available models via \`${(profileEndpoint.value).trim()}\`** (${shown.length}/${models.length})`);
+    lines.push('');
+    lines.push('| Model | Owner |');
+    lines.push('|---|---|');
+    shown.forEach(m=>{ lines.push(`| ${m.id} | ${m.owner||'N/A'} |`); });
+    return lines.join('\n');
+}
+async function fillModelSelector(selectorId='profileModel') {
+    const models=await listGatewayModels();
+    if (!Array.isArray(models)||models.length===0) { return null; }
+    const selector=document.getElementById(selectorId);
+    if (!selector) { return models; }
+    const current=selector.value;
+    selector.innerHTML='';
+    models.forEach(m=>{
+        const option=document.createElement('option');
+        option.value=m.id; option.textContent=m.id;
+        selector.appendChild(option);
+    });
+    if (models.some(m=>m.id===current)) { selector.value=current; }
+    return models;
+}
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
     const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
@@ -445,7 +494,9 @@ async function AI(input) {
     try {
         const endpoint=(profileEndpoint.value).trim();
 	const model=(profileModel.value).trim();
-        const envInfo=environmentInfo(); if (isRerankEndpoint(endpoint)) {
+        const envInfo=environmentInfo(); if (isModelsEndpoint(endpoint)) {
+            return modelsToMarkdown(await listGatewayModels(),String(input??'').trim());
+        } if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
             let query, docs; if (input.startsWith('search: ')) {
                 query=input.slice(8).trim(); const store=loadEmbeddingStore();
@@ -554,7 +605,6 @@ async function INDEX_TEXT(text) {
         store.push({ text: texts[i]??'', embedding: vec, indexedAt: stamp });
     }); saveEmbeddingStore(store); return texts.length;
 }
-
 function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     const lines=[];
     lines.push(`**Semantic search via \`${model}\`**`);
