@@ -56,7 +56,7 @@ if (/embed|rerank|decision/.test(profileEndpoint.value)) {
 }">
     <?php } ?><br>
     <input id="buttonAIFileForm" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'open.webp';?>" title="<?=term('Upload File For AI',$settings,$session);?>" onclick="soundClick(true); selectContextFiles();">
-    <input type="text" id="promptGPT" style="width:70%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
+    <input type="text" id="promptGPT" style="width:67%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
         AI((this.value).trim()).then(reply=>{
             if (notNull(reply)) {
                 markdown_disp.innerHTML=marked.parse(reply);
