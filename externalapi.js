@@ -347,11 +347,9 @@ function isRerankEndpoint(endpoint) {
 function buildRerankOptions(aiOptions) {
     const docs=(aiOptions.documents??[]).map(d=>(typeof d==='string')?d:(d?.text??String(d)));
     const options={
-        endpoint: aiOptions.endpoint,
-        model: aiOptions.model,
-        query: String(aiOptions.query??'').trim()||' ',
-        documents: docs,
-        return_documents: aiOptions.return_documents??false,
+        endpoint: aiOptions.endpoint,model: aiOptions.model,
+        query: String(aiOptions.query??'').trim()||'.',
+        documents: docs,return_documents: aiOptions.return_documents??false,
     }; if (aiOptions.top_n) options.top_n=aiOptions.top_n;
     return options;
 }
@@ -443,7 +441,7 @@ async function callAI(aiOptions,maxRetries=3) {
                 payload={
 		    ...buildEmbeddingsOptions(aiOptions),
 		    endpoint: aiOptions.endpoint,
-		    query: (aiOptions.query??'').trim()||' ',
+		    query: (aiOptions.query??'').trim()||'.',
 		};
             } else if (decisionMode) {
                 payload={
