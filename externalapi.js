@@ -288,7 +288,19 @@ function createUserMessage(input,options={}) {
             type: 'audio',
             audio_url: { url: options.audioUrl }
         });
-    } return { role: 'user', content };
+    } (options.attachments??[]).forEach(att=>{
+        if (att.kind==='image') {
+            content.push({
+                type: 'image_url',
+                image_url: { url: att.dataUrl }
+            });
+        } else if (att.kind==='pdf') {
+            content.push({
+                type: 'file',
+                file: { filename: att.name, file_data: att.dataUrl }
+            });
+        }
+    }); return { role: 'user', content };
 }
 function isEmbeddingsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('embeddings')!==-1;
@@ -454,7 +466,10 @@ async function AI(input) {
             } else if (input.includes('https://gitlab.com/')) {
                 const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
                 textToEmbed=`${input}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
-            } textToEmbed=`${textToEmbed}`;
+            }
+            const filesText=buildFilesContextBlock(
+                pendingAttachments.filter(a=>a.kind==='text')
+            ); textToEmbed=`${textToEmbed}${filesText}`;
             const texts=chunkText(textToEmbed); const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
@@ -481,17 +496,20 @@ async function AI(input) {
             const indexed=await INDEX_TEXT(input);
             console.log('[AI] auto-indexed:',indexed??0,'chunks');
         } catch (error) { console.warn('auto-indexing skipped:',error); }
-        let userContext=await collectContextData(); let userContent;
+        let userContext=await collectContextData();
+        const attachments=drainPendingAttachments();
+        const filesBlock=buildFilesContextBlock(attachments);
+        let userContent;
         if (input.includes('https://github.com/')) {
             const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
             const allReposInfo=await analyzeMultipleGitHubRepositories(repoUrls);
-            userContent=createUserMessage(`${input}${contextBlock}\n${allReposInfo}\n${envInfo}`,userContext);
+            userContent=createUserMessage(`${input}${contextBlock}${filesBlock}\n${allReposInfo}\n${envInfo}`,{...userContext,attachments:attachments});
         } else if (input.includes('https://gitlab.com/')) {
             const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
             const allReposInfo=await analyzeMultipleGitLabRepositories(repoUrls);
-            userContent=createUserMessage(`${input}${contextBlock}\n${allReposInfo}\n${envInfo}`,userContext);
+            userContent=createUserMessage(`${input}${contextBlock}${filesBlock}\n${allReposInfo}\n${envInfo}`,{...userContext,attachments:attachments});
         } else {
-            userContent=createUserMessage(`${input}${contextBlock}\n${envInfo}`,userContext);
+            userContent=createUserMessage(`${input}${contextBlock}${filesBlock}\n${envInfo}`,{...userContext,attachments:attachments});
         } historyArr.push(userContent); const aiOptions={
             endpoint: endpoint, model: model, messages: historyArr,
         }; let reply; try {
@@ -499,7 +517,7 @@ async function AI(input) {
         } catch (error) {
             if (String(error?.message??'').includes('image input')) {
                 console.warn('Model does not support image input, retrying without attachments');
-                historyArr[historyArr.length-1]=createUserMessage(`${input}${contextBlock}\n${envInfo}`,{});
+                historyArr[historyArr.length-1]=createUserMessage(`${input}${contextBlock}${filesBlock}\n${envInfo}`,{});
                 reply=await callAI(aiOptions);
             } else { throw error; }
         } historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
@@ -509,8 +527,6 @@ async function AI(input) {
         } return reply;
     } catch (error) { console.error('AI() failed:',error); return input; }
 }
-
-
 function cosineSimilarity(a,b) {
     if (!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length||a.length===0) return 0;
     let dot=0,normA=0,normB=0;
@@ -568,7 +584,6 @@ async function RERANK(query,documents) {
     }
     return rerankToMarkdown(query,documents,results,model);
 }
-
 async function SEMANTIC_SEARCH(query) {
     const endpoint=(profileEndpoint.value).trim();
     const model=(profileModel.value).trim();
@@ -602,7 +617,6 @@ async function SEMANTIC_SEARCH(query) {
         console.warn('[SEMANTIC_SEARCH] rerank stage failed, falling back to cosine ranking:',error);
     } return searchResultsToMarkdown(query,store,scored,model,null);
 }
-
 function loadEmbeddingStore() {
     try {
         const raw=(authstate())
@@ -626,3 +640,107 @@ encodeURIComponent(JSON.stringify(store)),'rw');
         console.error('failed to save embeddings index:',error);
     }
 }
+const MAX_TEXT_FILE_BYTES=2*1024*1024;
+const MAX_TEXT_CHARS_PER_FILE=20000;
+const MAX_MEDIA_FILE_BYTES=10*1024*1024;
+let pendingAttachments=[];
+function isTextFile(file) {
+    if ((file.type||'').startsWith('text/')) return true;
+    return /\.(txt|md|json|csv|log|xml|html?|css|js|mjs|jsx|ts|tsx|py|php|java|kt|c|cpp|h|hpp|cs|go|rs|rb|sh|bat|ps1|yml|yaml|toml|ini|env|sql|conf|swift|dart|vue|svelte)$/i.test(file.name);
+}
+function isImageFile(file) {
+    return /^image\//.test(file.type||'')||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name);
+}
+function isPdfFile(file) {
+    return (file.type==='application/pdf')||(/\.pdf$/i.test(file.name));
+}
+function readFileAsText(file) {
+    return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result??''));
+        reader.onerror=()=>reject(reader.error);
+        reader.readAsText(file);
+    });
+}
+function readFileAsDataUrl(file) {
+    return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result??''));
+        reader.onerror=()=>reject(reader.error);
+        reader.readAsDataURL(file);
+    });
+}
+async function processSelectedFiles(fileList) {
+    for (const file of Array.from(fileList??[])) {
+        try {
+            if (isTextFile(file)) {
+                if (file.size>MAX_TEXT_FILE_BYTES) {
+                    console.warn(`[attachments] ${file.name} too large (${file.size} bytes), skipped`);
+                    continue;
+                } const text=await readFileAsText(file);
+                pendingAttachments.push({ kind:'text', name:file.name, text:text });
+            } else if (isImageFile(file)||isPdfFile(file)) {
+                if (file.size>MAX_MEDIA_FILE_BYTES) {
+                    console.warn(`[attachments] ${file.name} too large (${file.size} bytes), skipped`);
+                    continue;
+                } const dataUrl=await readFileAsDataUrl(file);
+                pendingAttachments.push({
+                    kind: isImageFile(file)?'image':'pdf',
+                    name: file.name, dataUrl: dataUrl
+                });
+            } else {
+                pendingAttachments.push({ kind:'unsupported', name:file.name, mime:file.type||'unknown' });
+            }
+        } catch (error) {
+            console.error(`[attachments] failed to read ${file.name}:`,error);
+        }
+    }
+}
+function buildFilesContextBlock(attachments) {
+    const lines=[];
+    (attachments??[]).filter(a=>a.kind==='text').forEach(att=>{
+        let text=att.text??'';
+        if (text.length>MAX_TEXT_CHARS_PER_FILE) {
+            text=`${text.slice(0,MAX_TEXT_CHARS_PER_FILE)}\n...[truncated]`;
+        } lines.push(`\n\n--- Attached file: ${att.name} ---\n${text}`);
+    }); const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
+    if (skipped.length>0) {
+        lines.push(`\n\n[User attached files that cannot be inlined: ${skipped.map(a=>`${a.name} (${a.mime})`).join(', ')}]`);
+    } return lines.join('');
+}
+function renderAttachmentsPreview() {
+    const box=document.getElementById('attachmentsPreview');
+    if (!box) return; box.innerHTML='';
+    for (let i=0; i<pendingAttachments.length; i++) {
+        const chip=document.createElement('span');
+        chip.textContent=`${i+1}. ${pendingAttachments[i].name}`;
+        chip.style.cssText='display:inline-block;margin:2px;padding:2px 6px;border:1px solid #888;border-radius:6px;font-size:12px;';
+        const remove=document.createElement('button');
+        remove.type='button'; remove.textContent='×'; remove.style.marginLeft='4px';
+        remove.onclick=function() { pendingAttachments.splice(i,1); renderAttachmentsPreview(); };
+        chip.appendChild(remove); box.appendChild(chip);
+    }
+}
+function drainPendingAttachments() {
+    const taken=pendingAttachments; pendingAttachments=[];
+    renderAttachmentsPreview(); return taken;
+}
+function ensureContextFileBrowser() {
+    if (document.getElementById('contextFileBrowser')) return;
+    const browser=document.createElement('input');
+    browser.type='file'; browser.id='contextFileBrowser';
+    browser.multiple=true; browser.hidden=true;
+    browser.onchange=attachFiles;
+    const previewBox=document.createElement('div');
+    previewBox.id='attachmentsPreview';
+    document.body.appendChild(previewBox);
+    document.body.appendChild(browser);
+}
+function attachFiles() {
+    const browser=document.getElementById('contextFileBrowser');
+    if (!browser||!browser.files||browser.files.length===0) return;
+    processSelectedFiles(browser.files).then(()=>{
+        browser.value=''; renderAttachmentsPreview();
+    });
+}
+
