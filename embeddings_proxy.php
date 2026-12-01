@@ -68,12 +68,15 @@ if (!$apiBase) {
     error_log('AI_API_BASE_URL not set'); exit;
 } $apiUrl=$apiBase.'/'.ltrim($endpoint,'/');
 $payloadArr=['model'=>$model,'input'=>$rawInput];
+if (array_key_exists('query',$input)) { $payloadArr['query']=(string)$input['query']; }
 $inputType=trim($input['input_type']??'');
 if ($inputType!==''&&in_array($inputType,['query','document'],true)) {
     $payloadArr['input_type']=$inputType;
-} if (!empty($input['dimensions'])) { $payloadArr['dimensions']=(int)$input['dimensions']; }
-if (!empty($input['encoding_format'])) { $payloadArr['encoding_format']=$input['encoding_format']; }
-if (!empty($input['user'])) { $payloadArr['user']=$input['user']; }
+} if (!empty($input['dimensions'])) {
+    $payloadArr['dimensions']=(int)$input['dimensions'];
+} if (!empty($input['encoding_format'])) {
+    $payloadArr['encoding_format']=$input['encoding_format'];
+} if (!empty($input['user'])) { $payloadArr['user']=$input['user']; }
 $payload=json_encode($payloadArr,JSON_UNESCAPED_UNICODE);
 $apiKey=$allEnvVars['AI_API_KEY']??getenv('AI_API_KEY'); if (!$apiKey) {
     http_response_code(500);

@@ -441,7 +441,8 @@ async function callAI(aiOptions,maxRetries=3) {
                 payload=buildRerankOptions(aiOptions);
             } else if (embeddingMode) {
                 payload={
-		    ...buildEmbeddingsOptions(aiOptions), endpoint: aiOptions.endpoint
+		    ...buildEmbeddingsOptions(aiOptions), endpoint: aiOptions.endpoint,
+		    query: aiOptions.query??'',
 		};
             } else if (decisionMode) {
                 payload={

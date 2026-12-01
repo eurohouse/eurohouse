@@ -48,10 +48,7 @@ if (json_last_error()!==JSON_ERROR_NONE||!isset($input['endpoint'])) {
 } $model=trim($input['model']??''); if ($model==='') {
     http_response_code(400);
     echo json_encode(['error'=>'Missing required field: model']); exit;
-} $query=trim($input['query']??''); if ($query==='') {
-    http_response_code(400);
-    echo json_encode(['error'=>'Missing required field: query']); exit;
-} $rawDocs=$input['documents']??null;
+} $query=trim($input['query']??''); $rawDocs=$input['documents']??null;
 if (!is_array($rawDocs)||count($rawDocs)===0) {
     http_response_code(400);
     echo json_encode(['error'=>'Field documents must be a non-empty array']); exit;
