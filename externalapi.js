@@ -396,7 +396,10 @@ async function listGatewayModels() {
         } const data=await response.json();
         const models=(data?.data??data?.models??[]).map(m=>({
             id: m.id??m.name??'',
-            owner: m.owned_by??m.publisher??'',
+            owner: m.owned_by??m.publisher??m.created_by??'',
+            context: m.context_length??m.context_window??m.max_context_tokens??null,
+            inputPrice: m.pricing?.prompt??m.input_price??m.input_cost??null,
+            outputPrice: m.pricing?.completion??m.output_price??m.output_cost??null,
         })).filter(m=>m.id!=='');
         return models;
     } catch (error) {
@@ -412,14 +415,19 @@ function modelsToMarkdown(models, filter='') {
         const label = m.owner ? `${m.owner}/${m.id}` : String(m.id || '');
         return String(label).toLowerCase().includes(q);
     });
+    const fmtPrice = (p) => (p===null||p===undefined) ? 'N/A' : `$${Number(p)}`;
     const lines = [];
     lines.push(`**Available models via \`${(profileEndpoint.value).trim()}\`** (${shown.length}/${models.length})`);
     lines.push('');
-    lines.push('| Model |');
-    lines.push('|---|');
+    lines.push('| Model | Context | Input price | Output price |');
+    lines.push('|---|---|---|---|');
     shown.forEach(m => {
         const label = escapeHtml(m.owner ? `${m.owner}/${m.id}` : String(m.id || ''));
-        lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> |`);
+        const context = (m.context===null||m.context===undefined) ? 'N/A'
+            : escapeHtml(Number(m.context).toLocaleString('en-US'));
+        const input = escapeHtml(fmtPrice(m.inputPrice));
+        const output = escapeHtml(fmtPrice(m.outputPrice));
+        lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> | ${context} | ${input} | ${output} |`);
     });
     return lines.join('\n');
 }
