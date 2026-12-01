@@ -360,6 +360,16 @@ function rerankToMarkdown(query,docs,results,model) {
 function isDecisionEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().includes('decision');
 }
+function splitDecisionInput(text) {
+    return String(text ?? '')
+        // any line separator -> \n (CRLF, CR, NEL, LS, PS, FF, VT)
+        .replace(/\r\n?|[\u2028\u2029\u0085\f\v]/g, '\n')
+        // two or more spaces/tabs also count as a line break
+        .replace(/[ \t]{2,}/g, '\n')
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line !== '');
+}
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
     const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
@@ -455,12 +465,11 @@ async function AI(input) {
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
     	    if (!input||!String(input).trim()) {
-                return '**Decisions:** input is empty. Provide a state (and optionally options, one per line).';
-    	    } const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-    	    const query=lines.length>1?lines[0]:input.trim();
-    	    const options=lines.length>1?lines.slice(1):[];
+        	return '**Decisions:** input is empty. Provide a state (and optionally options, one per line).';
+    	    } const parts=splitDecisionInput(input);
+    	    const query=parts[0]??''; const options=parts.slice(1);
     	    return await callAI({ endpoint, model, input: query, options });
-        } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
+	} let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
                 const found=await SEMANTIC_SEARCH(input);
