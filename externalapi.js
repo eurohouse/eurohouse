@@ -444,7 +444,7 @@ async function AI(input) {
             } else if (input.includes('https://gitlab.com/')) {
                 const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
                 textToEmbed=`${input}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
-            } textToEmbed=`${textToEmbed}\n${envInfo}`;
+            } textToEmbed=`${textToEmbed}`;
             const texts=chunkText(textToEmbed); const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
