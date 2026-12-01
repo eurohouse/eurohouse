@@ -394,17 +394,10 @@ async function listGatewayModels() {
         }); if (!response.ok) {
             console.error(`HTTP error! status: ${response.status}`); return null;
         } const data=await response.json();
-	        console.log('[models] raw first entry:', JSON.stringify(data?.data?.[0]??data?.models?.[0]??data, null, 2).slice(0,1500));
         const models=(data?.data??data?.models??[]).map(m=>({
             id: m.id??m.name??'',
             owner: m.owned_by??m.publisher??'',
-            name: m.name??'',
-            context: m.context_length??m.top_provider?.context_length??null,
-            maxOutput: m.top_provider?.max_completion_tokens??null,
-            inputPrice: m.pricing?.prompt??null,
-            outputPrice: m.pricing?.completion??null,
-            inputModalities: (m.architecture?.input_modalities??[]).join('+'),
-            outputModalities: (m.architecture?.output_modalities??[]).join('+'),
+            created: m.created??m.created_at??null,
         })).filter(m=>m.id!=='');
         return models;
     } catch (error) {
@@ -420,22 +413,17 @@ function modelsToMarkdown(models, filter='') {
         const label = m.owner ? `${m.owner}/${m.id}` : String(m.id || '');
         return String(label).toLowerCase().includes(q);
     });
-    const fmtCtx = (c) => (c===null||c===undefined) ? 'N/A' : `${Math.round(Number(c)/1000)}K`;
-    const fmtPrice = (p) => (p===null||p===undefined||Number(p)===0&&false) ? 'N/A'
-        : `$${(Number(p)*1e6).toFixed(2)}`;
+    shown.sort((a,b)=>(b.created??0)-(a.created??0));
     const lines = [];
     lines.push(`**Available models via \`${(profileEndpoint.value).trim()}\`** (${shown.length}/${models.length})`);
     lines.push('');
-    lines.push('| Model | Context | Max out | In $/Mtok | Out $/Mtok | Modality |');
-    lines.push('|---|---|---|---|---|---|');
+    lines.push('| Model | Created |');
+    lines.push('|---|---|');
     shown.forEach(m => {
         const label = escapeHtml(m.owner ? `${m.owner}/${m.id}` : String(m.id || ''));
-        const context = escapeHtml(fmtCtx(m.context));
-        const maxOut = escapeHtml(fmtCtx(m.maxOutput));
-        const input = escapeHtml(fmtPrice(m.inputPrice));
-        const output = escapeHtml(fmtPrice(m.outputPrice));
-        const modality = escapeHtml(`${m.inputModalities||'?'}→${m.outputModalities||'?'}`);
-        lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> | ${context} | ${maxOut} | ${input} | ${output} | ${modality} |`);
+        const created = (m.created===null||m.created===undefined) ? 'N/A'
+            : new Date(Number(m.created)*1000).toISOString().slice(0,10);
+        lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> | ${created} |`);
     });
     return lines.join('\n');
 }
