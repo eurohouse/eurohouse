@@ -108,5 +108,5 @@ if (/embed|rerank|decision/.test(profileEndpoint.value)) {
         profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
     }"></p>
 </div>
-<div id='markdown_disp' class='customPanel' style="width:100%;height:70%;left:0px;top:0px;overflow-y:scroll;">
+<div id='markdown_disp' class='customPanel' style="width:100%;height:60%;left:0px;top:0px;overflow-y:scroll;">
 </div>
