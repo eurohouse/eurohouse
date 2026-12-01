@@ -394,6 +394,7 @@ async function listGatewayModels() {
         }); if (!response.ok) {
             console.error(`HTTP error! status: ${response.status}`); return null;
         } const data=await response.json();
+	        console.log('[models] raw first entry:', JSON.stringify(data?.data?.[0]??data?.models?.[0]??data, null, 2).slice(0,1500));
         const models=(data?.data??data?.models??[]).map(m=>({
             id: m.id??m.name??'',
             owner: m.owned_by??m.publisher??'',
