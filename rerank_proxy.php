@@ -48,15 +48,12 @@ if (json_last_error()!==JSON_ERROR_NONE||!isset($input['endpoint'])) {
 } $model=trim($input['model']??''); if ($model==='') {
     http_response_code(400);
     echo json_encode(['error'=>'Missing required field: model','request'=>$input]); exit;
-} $query=(string)($input['query']??'');
-$notice=null; if (trim($query)==='') {
-    $notice='query was empty or whitespace-only, substituted with placeholder and request forwarded anyway'; $query='.';
-} $rawDocs=$input['documents']??null;
+} $query=trim((string)($input['query']??''));
+if ($query==='') { $query='.'; } $rawDocs=$input['documents']??null;
 if (!is_array($rawDocs)||count($rawDocs)===0) {
     http_response_code(400);
     echo json_encode(['error'=>'Field documents must be a non-empty array','request'=>$input]); exit;
-} $documents=[];
-foreach ($rawDocs as $item) {
+} $documents=[]; foreach ($rawDocs as $item) {
     if (is_string($item)) {
         $documents[]=$item;
     } elseif (is_array($item)&&isset($item['text'])) {

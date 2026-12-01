@@ -345,12 +345,16 @@ function isRerankEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('rerank')!==-1;
 }
 function buildRerankOptions(aiOptions) {
-    const docs=(aiOptions.documents??[]).map(d=>(typeof d==='string')?d:(d?.text??String(d)));
-    const options={
-        endpoint: aiOptions.endpoint,model: aiOptions.model,
-        query: String(aiOptions.query??'').trim()||'.',
-        documents: docs,return_documents: aiOptions.return_documents??false,
-    }; if (aiOptions.top_n) options.top_n=aiOptions.top_n;
+    const docs = (aiOptions.documents ?? []).map(d => (typeof d === 'string') ? d : (d?.text ?? String(d)));
+    const query = String(aiOptions.query ?? '').trim() || '.';
+    const options = {
+        endpoint: aiOptions.endpoint,
+        model: aiOptions.model,
+        query: query,
+        documents: docs,
+        return_documents: aiOptions.return_documents ?? false
+    };
+    if (aiOptions.top_n) options.top_n = aiOptions.top_n;
     return options;
 }
 function rerankToMarkdown(query,docs,results,model) {
@@ -618,17 +622,16 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
 async function RERANK(query,documents) {
     const model=(profileModel.value).trim();
     const endpoint=(profileEndpoint.value).trim();
-    console.log('[RERANK] -> rerank_proxy.php:',{
+    if (!query||query.length<1) {
+        return '**Rerank:** query is empty. Write a query and add documents (one per line).';
+    } console.log('[RERANK] -> rerank_proxy.php:',{
         endpoint: endpoint, model: model, docs: documents.length, query: query.slice(0,80),
-    });
-    const results=await callAI({
+    }); const results=await callAI({
         endpoint: endpoint, model: model,
         query: query, documents: documents, top_n: documents.length,
-    });
-    if (!Array.isArray(results)||results.length===0) {
+    }); if (!Array.isArray(results)||results.length===0) {
         throw new Error(`rerank failed: proxy returned ${results===null?'error':'empty results'}`);
-    }
-    return rerankToMarkdown(query,documents,results,model);
+    } return rerankToMarkdown(query,documents,results,model);
 }
 async function SEMANTIC_SEARCH(query) {
     const endpoint=(profileEndpoint.value).trim();
@@ -653,8 +656,7 @@ async function SEMANTIC_SEARCH(query) {
             'entries have zero similarity (dimension mismatch or empty vector?)');
     } let scored=scoredAll.filter(s=>s.score>0).sort((a,b)=>b.score-a.score);
     const topK=Math.max(1,Math.min(10,store.length));
-    scored=scored.slice(0,topK);
-    if (scored.length===0) {
+    scored=scored.slice(0,topK); if (scored.length===0) {
         return `**Semantic search:** no matches in ${store.length} indexed documents.`;
     } try {
         const candidates=scored.map(s=>store[s.index]?.text??'');
