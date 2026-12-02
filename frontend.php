@@ -177,18 +177,29 @@ function delmeta(ent) {
 }
 function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
+    const wrapper = canvas.parentElement;
+
+    // пересчитываем размер под актуальную ширину обёртки
+    const cssSize = wrapper.clientWidth; // квадрат: ширина == высота
+    const dpr = window.devicePixelRatio || 1;
+
+    if (canvas.width !== cssSize * dpr || canvas.height !== cssSize * dpr) {
+        canvas.width = cssSize * dpr;
+        canvas.height = cssSize * dpr;
+    }
+
     const ctx = canvas.getContext('2d');
-    const radius = canvas.height / 2;
+    const radius = canvas.width / 2; // всё в физических пикселях
     const r = radius * 0.9;
 
-    // сбрасываем накопившиеся трансформации и переводим начало координат в центр
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.translate(radius, radius);
+    // сбрасываем накопившиеся трансформации, учитываем retina-масштаб
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(radius / dpr, radius / dpr);
 
-    ctx.clearRect(-radius, -radius, 2 * radius, 2 * radius);
+    ctx.clearRect(-radius / dpr, -radius / dpr, cssSize, cssSize);
 
     ctx.beginPath();
-    ctx.arc(0, 0, r, 0, 2 * Math.PI);
+    ctx.arc(0, 0, r / dpr, 0, 2 * Math.PI);
     ctx.fillStyle = '#181818';
     ctx.fill();
     ctx.lineWidth = r * 0.04;
@@ -238,7 +249,6 @@ function drawClock(hours, minutes, seconds) {
     ctx.fillStyle = '#d4af37';
     ctx.fill();
 }
-
 function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.save();
     ctx.beginPath();
@@ -251,7 +261,6 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.stroke();
     ctx.restore();
 }
-
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
     var lastElem=Object.keys(resarr).length-1; if (isInt(id)) {

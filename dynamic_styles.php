@@ -95,10 +95,13 @@ body {
     font-family: "euro"; font-size: var(--backsize); overflow: hidden;
     text-shadow: var(--text-shadow);
 }
-canvas {
-    background-color: #1e1e1e; border-radius: 50%;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.05);
-    margin-bottom: 24px;
+.clock-wrapper {
+    position: relative; width: 100%;
+    aspect-ratio: 1/1; margin: 0 auto;
+}
+#clockCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; display: block;
 }
 .topBarItem {
     border: none; border-radius: 0px; position: relative;

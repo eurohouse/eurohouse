@@ -7,7 +7,9 @@
     </p>
 </div>
 <div class='customPanel' style="width:100%;height:100px;left:0px;top:0px;">
-    <canvas id="clockCanvas" width="360" height="360"></canvas>
+    <div class="clock-wrapper">
+        <canvas id="clockCanvas"></canvas>
+    </div>
 </div>
 <div class='customPanel' style="width:100%;height:47%;left:0px;top:0px;overflow-y:scroll;">
     <p align='center'>
