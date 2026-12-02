@@ -190,7 +190,7 @@ function drawClock(h,m,s) {
     ctx.translate(radius,radius); var r=radius*0.9;
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
     ctx.fillStyle='#181818'; ctx.fill();
-    ctx.lineWidth=r*0.04; ctx.strokeStyle='#d4af37';
+    ctx.lineWidth=r*0.05; ctx.strokeStyle='#d4af37';
     ctx.stroke(); for (var i=0; i<60; i++) {
         var angle=i*Math.PI/30; var isHourMark=i%5===0;
         ctx.save(); ctx.rotate(angle);
