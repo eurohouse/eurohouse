@@ -429,14 +429,19 @@ function modelsToMarkdown(models, filter='') {
     });
     return lines.join('\n');
 }
+function isModerationsEndpoint(endpoint) {
+    return String(endpoint||'').toLowerCase().indexOf('moderation')!==-1;
+}
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0;
     const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
     const decisionMode=isDecisionEndpoint(aiOptions.endpoint);
-    const embeddingMode=!rerankMode&&!decisionMode
-        &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
-    const proxy=rerankMode?'rerank_proxy.php':(embeddingMode?'embeddings_proxy.php'
-        :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php'));
+    const moderationMode=isModerationsEndpoint(aiOptions.endpoint);
+    const embeddingMode=!rerankMode&&!decisionMode&&!moderationMode
+    &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
+    const proxy=moderationMode?'moderations_proxy.php':(rerankMode?'rerank_proxy.php'
+    :(embeddingMode?'embeddings_proxy.php'
+    :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php')));
     while (retries<maxRetries) {
         try {
             let payload; if (rerankMode) {
@@ -487,6 +492,12 @@ async function callAI(aiOptions,maxRetries=3) {
     		return data.markdown??data.decision??data.state
         	??(data.raw?(data.raw.decision??data.raw.state)
         	:(data.text??JSON.stringify(data)));
+	    } if (moderationMode) {
+    		const flagged=data.flagged??false;
+    		const cats=Object.entries(data.categories??{})
+        	.filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
+    		return flagged?`**Flagged:** yes\n**Categories:** ${cats}`
+        	:'**Flagged:** no';
 	    } return data.reply??'';
         } catch (error) {
             if (String(error?.message??'').startsWith('API Error: 4')
