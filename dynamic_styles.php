@@ -96,11 +96,11 @@ body {
     text-shadow: var(--text-shadow);
 }
 .clock-wrapper {
-    position: relative;
-    width: min(90vw, 420px);   /* часы не шире 420px и не шире экрана */
-    aspect-ratio: 1 / 1;       /* жёсткий квадрат */
-    margin: 20px auto;
-    z-index: 0;
+    position: relative;       /* строго relative, как вы просили */
+    display: inline-block;    /* часы в потоке, в одну строку с соседями */
+    vertical-align: middle;
+    height: 40vh;             /* размер задаётся ВЫСОТОЙ — меняйте на свою */
+    aspect-ratio: 1 / 1;      /* ширина выводится из высоты, квадрат */
 }
 #clockCanvas {
     position: absolute;

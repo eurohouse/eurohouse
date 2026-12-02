@@ -175,14 +175,17 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
+
 function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
     const wrapper = canvas.parentElement;
 
-    let cssSize = Math.min(wrapper.clientWidth, wrapper.clientHeight);
+    // размер от ВЫСОТЫ обёртки; ширина следует за ней через aspect-ratio
+    let cssSize = wrapper.clientHeight;
 
+    // фолбэк, пока обёртка не отрисована или свёрнута
     if (!cssSize || cssSize < 40) {
-        cssSize = Math.max(wrapper.offsetWidth, 300);
+        cssSize = Math.max(wrapper.offsetHeight, 300);
     }
 
     const dpr = window.devicePixelRatio || 1;
@@ -249,6 +252,7 @@ function drawClock(hours, minutes, seconds) {
     ctx.fillStyle = '#d4af37';
     ctx.fill();
 }
+
 function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.save();
     ctx.beginPath();
@@ -261,6 +265,17 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.stroke();
     ctx.restore();
 }
+
+function redrawClock(h, m, s) {
+    const now = new Date();
+    const hours   = (typeof h === 'number') ? h : now.getHours();
+    const minutes = (typeof m === 'number') ? m : now.getMinutes();
+    const seconds = (typeof s === 'number') ? s : now.getSeconds();
+    drawClock(hours, minutes, seconds);
+}
+
+window.addEventListener('resize', () => redrawClock());
+
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
     var lastElem=Object.keys(resarr).length-1; if (isInt(id)) {
