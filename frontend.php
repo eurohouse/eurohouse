@@ -183,11 +183,14 @@ function drawClock(h,m,s) {
     if (typeof m!=='number') m=now.getMinutes();
     if (typeof s!=='number') s=now.getSeconds();
     var hours=h%12, minutes=m, seconds=s;
-    var size=canvas.clientHeight; if (size<10) return;
-    if (canvas.width!==size) { canvas.width=size; canvas.height=size; }
-    var ctx=canvas.getContext('2d'); var radius=size/2;
-    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,size,size);
-    ctx.translate(radius,radius); var r=radius*0.9;
+    var size=Math.min(canvas.clientWidth,canvas.clientHeight);
+    if (size<10) return; var dpr=window.devicePixelRatio||1;
+    var px=Math.round(size*dpr);
+    if (canvas.width!==px) { canvas.width=px; canvas.height=px; }
+    var scale=px/size; var ctx=canvas.getContext('2d');
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,size,size);
+    ctx.translate(size/2,size/2); var r=size*0.45;
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
     ctx.fillStyle='#181818'; ctx.fill();
     ctx.lineWidth=r*0.05; ctx.strokeStyle='#d4af37';
