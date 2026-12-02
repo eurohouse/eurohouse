@@ -7,17 +7,7 @@
     </p>
 </div>
 <div class='customPanel' style="width:100%;height:100px;left:0px;top:0px;">
-    <p align='center' class='block'>
-    <div class="progress" id="hourProgress" style="max-width:100%;">
-        <div class="progressBar" id="hourInd" style="width:<?=100*(date('H')/23);?>%;"></div>
-    </div>
-    <div class="progress" id="minuteProgress" style="max-width:100%;">
-        <div class="progressBar" id="minuteInd" style="width:<?=100*(date('i')/59);?>%;"></div>
-    </div>
-    <div class="progress" id="secondProgress" style="max-width:100%;">
-        <div class="progressBar" id="secondInd" style="width:<?=100*(date('s')/59);?>%;"></div>
-    </div>
-    </p>
+    <canvas id="clockCanvas" width="360" height="360"></canvas>
 </div>
 <div class='customPanel' style="width:100%;height:47%;left:0px;top:0px;overflow-y:scroll;">
     <p align='center'>

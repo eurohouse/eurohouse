@@ -175,6 +175,46 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
+function drawClock(hours,minutes,seconds) {
+      const r=radius*0.9;
+      ctx.clearRect(-radius,-radius,canvas.width,canvas.height);
+      ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
+      ctx.fillStyle='#181818';
+      ctx.fill(); ctx.lineWidth=r*0.04;
+      ctx.strokeStyle='#d4af37'; ctx.stroke();
+      for (let i=0; i<60; i++) {
+        const angle=(i*Math.PI)/30;
+        const isHourMark=i%5===0; ctx.save();
+        ctx.rotate(angle); ctx.beginPath();
+        ctx.moveTo(0,-r*0.92); ctx.lineTo(0,-r*(isHourMark?0.80:0.87));
+        ctx.lineWidth=isHourMark?r*0.025:r*0.01;
+        ctx.strokeStyle=isHourMark?'#ffffff':'#666666';
+        ctx.stroke(); ctx.restore();
+      } ctx.font=`bold ${r * 0.14}px sans-serif`;
+      ctx.fillStyle='#e0e0e0'; ctx.textBaseline='middle';
+      ctx.textAlign='center';
+      for (let num=1; num<=12; num++) {
+        const ang=(num * Math.PI) / 6;
+        const x=Math.sin(ang)*(r*0.67);
+        const y=-Math.cos(ang)*(r*0.67);
+        ctx.fillText(num.toString(),x,y);
+      } const h=hours%12;
+      const hourAngle=((h+minutes/60+seconds/3600)*Math.PI)/6;
+      const minuteAngle=((minutes+seconds/60)*Math.PI)/30;
+      const secondAngle=(seconds*Math.PI)/30;
+      drawHand(hourAngle,r*0.5,r*0.045,'#ffffff');
+      drawHand(minuteAngle,r*0.75,r*0.03,'#ffffff');
+      drawHand(secondAngle,r*0.85,r*0.012,'#e63946',r*0.15);
+      ctx.beginPath(); ctx.arc(0,0,r*0.04,0,2*Math.PI);
+      ctx.fillStyle='#d4af37'; ctx.fill();
+    }
+    function drawHand(angle,length,width,color,tail=0) {
+      ctx.save(); ctx.beginPath();
+      ctx.lineWidth=width; ctx.lineCap='round';
+      ctx.strokeStyle=color; ctx.rotate(angle);
+      ctx.moveTo(0,tail); ctx.lineTo(0,-length);
+      ctx.stroke(); ctx.restore();
+    }
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
     var data={}; var res=''; if (/model|embed|rerank|decision/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);

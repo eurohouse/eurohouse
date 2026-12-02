@@ -19,6 +19,10 @@ window.onload=function() {
         playlistCollectionHTML();
     } else if (requestMode.value=='statistics') {
         populateIpStats(profileCurrentIPSocket.value);
+    } else if (requestMode.value=='date_and_time') {
+	const canvas=document.getElementById('clockCanvas');
+        const ctx=canvas.getContext('2d'); const radius=canvas.height/2;
+        let liveInterval=null; ctx.translate(radius,radius);
     }
 };
 $(document).ready(function() {
@@ -204,9 +208,7 @@ function world_clock() {
                     msgBox.innerHTML='<p>'+messengerHTML(profileMyMessengerData.value)+'</p>';
                 }
             } else if (requestMode.value=='date_and_time') {
-                hourInd.style.width=(100*((pager(data,3)).split(':')[0]/23))+'%';
-                minuteInd.style.width=(100*((pager(data,3)).split(':')[1]/59))+'%';
-                secondInd.style.width=(100*((pager(data,3)).split(':')[2]/59))+'%';
+		drawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2]);
             } else if (requestMode.value=='font_book') {
                 fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:profilePangram.value;
             } else if (requestMode.value=='sticky_notes') {
