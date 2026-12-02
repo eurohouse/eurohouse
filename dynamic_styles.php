@@ -97,7 +97,7 @@ body {
 }
 
 .clock-holder {
-    width: 15vh; height: 15vh;
+    width: 18vh; height: 18vh;
     margin: 10px auto; position: relative;
 }
 
