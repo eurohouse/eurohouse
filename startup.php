@@ -204,7 +204,7 @@ function world_clock() {
                     msgBox.innerHTML='<p>'+messengerHTML(profileMyMessengerData.value)+'</p>';
                 }
             } else if (requestMode.value=='date_and_time') {
-		drawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2]); redrawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2])
+		drawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2]);
             } else if (requestMode.value=='font_book') {
                 fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:profilePangram.value;
             } else if (requestMode.value=='sticky_notes') {
