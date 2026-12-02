@@ -455,7 +455,7 @@ async function callAI(aiOptions,maxRetries=3) {
                     options: aiOptions.options??[],
                 };
             } else {
-                payload={ ...aiOptions, endpoint: 'v1/chat/completions' };
+                payload={ ...aiOptions, endpoint: aiOptions.endpoint };
             } const response=await fetch(proxy, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -498,8 +498,7 @@ async function callAI(aiOptions,maxRetries=3) {
 }
 async function AI(input) {
     try {
-        const endpoint=(profileEndpoint.value).trim();
-	const model=(profileModel.value).trim();
+        const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
         const envInfo=environmentInfo(); if (isModelsEndpoint(endpoint)) {
             return modelsToMarkdown(await listGatewayModels(),String(input??'').trim());
         } if (isRerankEndpoint(endpoint)) {
@@ -592,10 +591,8 @@ function cosineSimilarity(a,b) {
     } return (normA>0&&normB>0)?dot/Math.sqrt(normA*normB):0;
 }
 async function INDEX_TEXT(text) {
-    const endpoint=(profileEndpoint.value).trim();
-    const model=(profileModel.value).trim();
-    let textToEmbed=text;
-    if (textToEmbed.includes('https://github.com/')) {
+    const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
+    let textToEmbed=text; if (textToEmbed.includes('https://github.com/')) {
         const repoUrls=textToEmbed.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
         textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
     } else if (textToEmbed.includes('https://gitlab.com/')) {
@@ -626,8 +623,7 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
     }); return lines.join('\n');
 }
 async function RERANK(query,documents) {
-    const model=(profileModel.value).trim();
-    const endpoint=(profileEndpoint.value).trim();
+    const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
     if (!query||query.length<1) {
         return '**Rerank:** query is empty. Write a query and add documents (one per line).';
     } console.log('[RERANK] -> rerank_proxy.php:',{
@@ -640,8 +636,7 @@ async function RERANK(query,documents) {
     } return rerankToMarkdown(query,documents,results,model);
 }
 async function SEMANTIC_SEARCH(query) {
-    const endpoint=(profileEndpoint.value).trim();
-    const model=(profileModel.value).trim();
+    const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
     const store=loadEmbeddingStore();
     console.log('[SEMANTIC_SEARCH] store size:',store.length);
     if (store.length===0) {
@@ -750,4 +745,8 @@ function attachFiles() {
         browser.value=''; renderAttachmentsPreview();
     });
 }
-
+function buildEndpoint() {
+    const version=(profileEndpointVersion?.value??'').trim().replace(/\/+$/,'');
+    const endpoint=(profileEndpoint.value??'').trim().replace(/^\/+/,'');
+    return version?`${version}/${endpoint}`:endpoint;
+}
