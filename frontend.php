@@ -179,11 +179,12 @@ function delmeta(ent) {
 function drawClock(h,m,s) {
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) return; var now=new Date();
-    if (typeof h!=='number') h=now.getHours();
-    if (typeof m!=='number') m=now.getMinutes();
-    if (typeof s!=='number') s=now.getSeconds();
-    var hours=h%12, minutes=m, seconds=s;
-    var size=Math.min(canvas.clientWidth,canvas.clientHeight);
+    var hv=parseInt(h,10), mv=parseInt(m,10), sv=parseInt(s,10);
+    if (!isFinite(hv)||hv<0||hv>23) hv=now.getHours();
+    if (!isFinite(mv)||mv<0||mv>59) mv=now.getMinutes();
+    if (!isFinite(sv)||sv<0||sv>59) sv=now.getSeconds();
+    var hours=hv%12, minutes=mv, seconds=sv;
+    var size=Math.min(canvas.clientWidth, canvas.clientHeight);
     if (size<10) return; var dpr=window.devicePixelRatio||1;
     var px=Math.round(size*dpr);
     if (canvas.width!==px) { canvas.width=px; canvas.height=px; }
