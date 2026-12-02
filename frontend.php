@@ -207,7 +207,7 @@ function drawClock(h,m,s) {
         ctx.fillText(num.toString(),Math.sin(ang)*r*0.67,-Math.cos(ang)*r*0.67);
     } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,'#ffffff');
     drawHand(ctx,(minutes+seconds/60)*Math.PI/30,r*0.75,r*0.04,'#ffffff');
-    drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.04,'#e63946');
+    drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.035,'#e63946');
     ctx.beginPath(); ctx.arc(0,0,r*0.04,0,2*Math.PI);
     ctx.fillStyle='#d4af37'; ctx.fill();
 }
