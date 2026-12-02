@@ -179,34 +179,39 @@ function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
     const wrapper = canvas.parentElement;
 
-    // пересчитываем размер под актуальную ширину обёртки
-    const cssSize = wrapper.clientWidth; // квадрат: ширина == высота
-    const dpr = window.devicePixelRatio || 1;
+    // размер берём по МЕНЬШЕЙ стороне, чтобы круг гарантированно влез
+    let cssSize = Math.min(wrapper.clientWidth, wrapper.clientHeight);
 
-    if (canvas.width !== cssSize * dpr || canvas.height !== cssSize * dpr) {
-        canvas.width = cssSize * dpr;
-        canvas.height = cssSize * dpr;
+    // защита: если обёртка ещё не отрисована или скрыта — берём её ширину или запасной размер
+    if (!cssSize || cssSize < 40) {
+        cssSize = Math.max(wrapper.offsetWidth, 300);
+    }
+
+    const dpr = window.devicePixelRatio || 1;
+    const bufSize = Math.round(cssSize * dpr);
+
+    if (canvas.width !== bufSize || canvas.height !== bufSize) {
+        canvas.width = bufSize;
+        canvas.height = bufSize;
     }
 
     const ctx = canvas.getContext('2d');
-    const radius = canvas.width / 2; // всё в физических пикселях
-    const r = radius * 0.9;
+    const half = cssSize / 2;
+    const r = cssSize * 0.9 / 2;
 
-    // сбрасываем накопившиеся трансформации, учитываем retina-масштаб
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.translate(radius / dpr, radius / dpr);
+    ctx.translate(half, half);
 
-    ctx.clearRect(-radius / dpr, -radius / dpr, cssSize, cssSize);
+    ctx.clearRect(-half, -half, cssSize, cssSize);
 
     ctx.beginPath();
-    ctx.arc(0, 0, r / dpr, 0, 2 * Math.PI);
+    ctx.arc(0, 0, r, 0, 2 * Math.PI);
     ctx.fillStyle = '#181818';
     ctx.fill();
     ctx.lineWidth = r * 0.04;
     ctx.strokeStyle = '#d4af37';
     ctx.stroke();
 
-    // деления
     for (let i = 0; i < 60; i++) {
         const angle = (i * Math.PI) / 30;
         const isHourMark = i % 5 === 0;
@@ -221,7 +226,6 @@ function drawClock(hours, minutes, seconds) {
         ctx.restore();
     }
 
-    // цифры
     ctx.font = `bold ${r * 0.14}px sans-serif`;
     ctx.fillStyle = '#e0e0e0';
     ctx.textBaseline = 'middle';
@@ -233,7 +237,6 @@ function drawClock(hours, minutes, seconds) {
         ctx.fillText(num.toString(), x, y);
     }
 
-    // углы стрелок
     const h = hours % 12;
     const hourAngle = ((h + minutes / 60 + seconds / 3600) * Math.PI) / 6;
     const minuteAngle = ((minutes + seconds / 60) * Math.PI) / 30;
@@ -243,12 +246,12 @@ function drawClock(hours, minutes, seconds) {
     drawHand(ctx, minuteAngle, r * 0.75, r * 0.03, '#ffffff');
     drawHand(ctx, secondAngle, r * 0.85, r * 0.012, '#e63946', r * 0.15);
 
-    // центр
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.04, 0, 2 * Math.PI);
     ctx.fillStyle = '#d4af37';
     ctx.fill();
 }
+
 function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.save();
     ctx.beginPath();
@@ -261,6 +264,13 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.stroke();
     ctx.restore();
 }
+
+// мгновенная перерисовка при ресайзе, не дожидаясь тика
+window.addEventListener('resize', () => {
+    const now = new Date();
+    drawClock(now.getHours(), now.getMinutes(), now.getSeconds());
+});
+
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
     var lastElem=Object.keys(resarr).length-1; if (isInt(id)) {

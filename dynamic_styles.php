@@ -96,12 +96,18 @@ body {
     text-shadow: var(--text-shadow);
 }
 .clock-wrapper {
-    position: relative; width: 100%;
-    aspect-ratio: 1/1; margin: 0 auto;
+    position: relative;
+    width: min(90vw, 420px);   /* часы не шире 420px и не шире экрана */
+    aspect-ratio: 1 / 1;       /* жёсткий квадрат */
+    margin: 20px auto;
+    z-index: 0;
 }
 #clockCanvas {
-    position: relative; inset: 0;
-    width: 100%; height: 100%; display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 .topBarItem {
     border: none; border-radius: 0px; position: relative;
