@@ -6,7 +6,7 @@
         <input type='button' onmouseover="soundButton();" value="<?=term('Reload Page',$settings,$session)?>" onclick="window.location.reload();">
     </p>
 </div>
-<div class='customPanel' style="width:100%;height:50%;left:0px;top:0px;overflow-y:scroll;">
+<div class='customPanel' style="width:100%;height:64%;left:0px;top:0px;overflow-y:scroll;">
     <p align='center'>
         <label>
         <a href="https://www.php.net/manual/en/datetime.format.php">
