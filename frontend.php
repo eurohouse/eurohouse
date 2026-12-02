@@ -227,7 +227,7 @@ function drawClock() {
     }
 
     // цифры 1–12
-    ctx.font = 'bold ' + (r * 0.14) + 'px sans-serif';
+    ctx.font = 'bold ' + (r * 0.14) + 'px euro';
     ctx.fillStyle = '#e0e0e0';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
