@@ -100,7 +100,7 @@ body {
     aspect-ratio: 1/1; margin: 0 auto;
 }
 #clockCanvas {
-    position: absolute; inset: 0;
+    position: relative; inset: 0;
     width: 100%; height: 100%; display: block;
 }
 .topBarItem {
