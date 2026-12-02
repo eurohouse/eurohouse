@@ -97,12 +97,11 @@ body {
 }
 
 .clock-holder {
-    position: relative;      /* держатель, как у остальных полей */
-    display: inline-block;   /* стоит в строке с полями и кнопками */
-    vertical-align: middle;
-    height: 22vh;            /* размер держателя — меняйте на нужный */
+    position: relative;
+    display: block;          /* блок на своей строке */
+    height: 22vh;
     width: 22vh;
-    margin: 4px;
+    margin: 4px auto;        /* auto слева и справа = центрирование */
     box-sizing: border-box;
 }
 
