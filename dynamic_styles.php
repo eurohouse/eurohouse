@@ -97,15 +97,13 @@ body {
 }
 
 .clock-holder {
-    width: 22vh;      /* относительный размер — меняйте на что хотите */
-    height: 22vh;
-    margin: 10px auto;
+    width: 22vh; height: 22vh;
+    margin: 10px auto; position: relative;
 }
 
 #clockCanvas {
-    display: block;
-    width: 100%;
-    height: 100%;
+    display: block; position: relative;
+    width: 100%; height: 100%;
 }
 
 .topBarItem {
