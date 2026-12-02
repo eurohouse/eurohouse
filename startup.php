@@ -20,7 +20,7 @@ window.onload=function() {
     } else if (requestMode.value=='statistics') {
         populateIpStats(profileCurrentIPSocket.value);
     }
-};
+}; window.addEventListener('resize',drawClock);
 $(document).ready(function() {
     <?php foreach ($settings['intervals'] as $key=>$val) { ?>
         setInterval(<?=$key;?>,<?=$val;?>);
