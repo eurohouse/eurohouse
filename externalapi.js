@@ -459,7 +459,21 @@ async function callAI(aiOptions,maxRetries=3) {
                     input: aiOptions.input??'',
                     options: aiOptions.options??[],
                 };
-            } else {
+            } else if (moderationMode) {
+    		let modInput=aiOptions.input;
+    		if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
+        	    modInput=aiOptions.messages.map(m=>{
+                        const c=m.content;
+                        return (typeof c==='string')?c:(Array.isArray(c)
+                        ?c.filter(p=>p.type==='text').map(p=>p.text??'').join('\n'):'');
+        	    }).filter(t=>t!=='').join('\n');
+    	        } payload={
+        	    endpoint: aiOptions.endpoint,
+        	    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
+		    ||'omni-moderation-latest',
+        	    input: modInput??'',
+    	        };
+	    } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
             } const response=await fetch(proxy, {
                 method: 'POST',
@@ -551,6 +565,8 @@ async function AI(input) {
     	    } const parts=splitDecisionInput(input);
     	    const query=parts[0]??''; const options=parts.slice(1);
     	    return await callAI({ endpoint, model, input: query, options });
+	} if (isModerationsEndpoint(endpoint)) {
+    	    return await callAI({ endpoint, model, input });
 	} let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
