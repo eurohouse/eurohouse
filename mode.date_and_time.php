@@ -6,7 +6,7 @@
         <input type='button' onmouseover="soundButton();" value="<?=term('Reload Page',$settings,$session)?>" onclick="window.location.reload();">
     </p>
 </div>
-<div class='customPanel' style="width:100%;height:100px;left:0px;top:0px;">
+<div class='customPanel' style="width:100%;height:150px;left:0px;top:0px;">
     <div class="clock-holder">
     <canvas id="clockCanvas"></canvas>
     </div>
