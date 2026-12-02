@@ -176,135 +176,67 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 
-(function () {
-    // --- защита от повторного запуска: чистим всё, что уже было ---
-    if (window.__clockTimer) clearInterval(window.__clockTimer);
-    window.removeEventListener('resize', window.__clockResize || function(){});
+function drawClock() {
+    var now = new Date();
+    var hours = now.getHours() % 12;
+    var minutes = now.getMinutes();
+    var seconds = now.getSeconds();
 
-    document.querySelectorAll('.clock-holder, .clock-box, .clock-wrapper')
-        .forEach(el => el.remove());
-    document.querySelectorAll('#clockCanvas').forEach(el => el.remove());
+    var canvas = document.getElementById('clockCanvas');
+    var size = canvas.clientWidth;   // реальный размер на экране
 
-    // --- находим пустой див-держатель; если его нет, ставим перед "ИСО 8601" ---
-    let holder = document.getElementById('clockHolder');
-    if (!holder) {
-        holder = document.createElement('div');
-        const iso = Array.from(document.querySelectorAll('a,div,span,b'))
-            .find(el => el.childElementCount === 0 && /ИСО\s*8601/i.test(el.textContent.trim()));
-        if (iso) {
-            iso.parentElement.insertBefore(holder, iso);
-        } else {
-            document.body.appendChild(holder);
-        }
+    if (size < 10) return;
+
+    // буфер подгоняем под экранный размер — так канвас не размывается
+    if (canvas.width !== size) {
+        canvas.width = size;
+        canvas.height = size;
     }
 
-    // --- стили держателя: обычный элемент в потоке, по центру ---
-    holder.className = '';
-    holder.id = 'clockHolder';
-    holder.style.cssText = [
-        'display: block',
-        'width: 22vh',
-        'height: 22vh',
-        'margin: 10px auto',
-        'position: relative',
-        'box-sizing: border-box'
-    ].join(';');
+    var ctx = canvas.getContext('2d');
+    var radius = size / 2;
 
-    holder.innerHTML = '<canvas id="clockCanvas"></canvas>';
-    const canvas = document.getElementById('clockCanvas');
-    canvas.style.cssText = 'display:block;width:100%;height:100%;';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    ctx.translate(radius, radius);
 
-    // --- рисование ---
-    function drawClock(hours, minutes, seconds) {
-        const cssSize = Math.floor(holder.clientWidth);
-        if (cssSize < 10) return;
+    // циферблат
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.9, 0, 2 * Math.PI);
+    ctx.fillStyle = '#181818';
+    ctx.fill();
+    ctx.lineWidth = radius * 0.04;
+    ctx.strokeStyle = '#d4af37';
+    ctx.stroke();
 
-        if (canvas.width !== cssSize) {
-            canvas.width = cssSize;
-            canvas.height = cssSize;
-        }
+    // стрелки
+    drawHand(ctx, (hours + minutes / 60) * Math.PI / 6, radius * 0.5, radius * 0.045, '#ffffff');
+    drawHand(ctx, (minutes + seconds / 60) * Math.PI / 30, radius * 0.75, radius * 0.03, '#ffffff');
+    drawHand(ctx, seconds * Math.PI / 30, radius * 0.85, radius * 0.012, '#e63946');
 
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, cssSize, cssSize);
-        ctx.translate(cssSize / 2, cssSize / 2);
+    // центр
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.04, 0, 2 * Math.PI);
+    ctx.fillStyle = '#d4af37';
+    ctx.fill();
+}
 
-        const r = cssSize * 0.9 / 2;
+function drawHand(ctx, angle, length, width, color) {
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color;
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -length);
+    ctx.stroke();
+    ctx.restore();
+}
 
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, 2 * Math.PI);
-        ctx.fillStyle = '#181818';
-        ctx.fill();
-        ctx.lineWidth = r * 0.04;
-        ctx.strokeStyle = '#d4af37';
-        ctx.stroke();
-
-        for (let i = 0; i < 60; i++) {
-            const angle = (i * Math.PI) / 30;
-            const isHourMark = i % 5 === 0;
-            ctx.save();
-            ctx.rotate(angle);
-            ctx.beginPath();
-            ctx.moveTo(0, -r * 0.92);
-            ctx.lineTo(0, -r * (isHourMark ? 0.80 : 0.87));
-            ctx.lineWidth = isHourMark ? r * 0.025 : r * 0.01;
-            ctx.strokeStyle = isHourMark ? '#ffffff' : '#666666';
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        ctx.font = `bold ${r * 0.14}px sans-serif`;
-        ctx.fillStyle = '#e0e0e0';
-        ctx.textBaseline = 'middle';
-        ctx.textAlign = 'center';
-        for (let num = 1; num <= 12; num++) {
-            const ang = (num * Math.PI) / 6;
-            ctx.fillText(num.toString(), Math.sin(ang) * r * 0.67, -Math.cos(ang) * r * 0.67);
-        }
-
-        const h = hours % 12;
-        drawHand(ctx, ((h + minutes / 60 + seconds / 3600) * Math.PI) / 6, r * 0.5, r * 0.045, '#ffffff');
-        drawHand(ctx, ((minutes + seconds / 60) * Math.PI) / 30, r * 0.75, r * 0.03, '#ffffff');
-        drawHand(ctx, (seconds * Math.PI) / 30, r * 0.85, r * 0.012, '#e63946', r * 0.15);
-
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.04, 0, 2 * Math.PI);
-        ctx.fillStyle = '#d4af37';
-        ctx.fill();
-    }
-
-    function drawHand(ctx, angle, length, width, color, tail = 0) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.lineWidth = width;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = color;
-        ctx.rotate(angle);
-        ctx.moveTo(0, tail);
-        ctx.lineTo(0, -length);
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    // --- перерисовка: параметры h, m, s; без них — текущее время ---
-    window.redrawClock = function (h, m, s) {
-        const now = new Date();
-        drawClock(
-            typeof h === 'number' ? h : now.getHours(),
-            typeof m === 'number' ? m : now.getMinutes(),
-            typeof s === 'number' ? s : now.getSeconds()
-        );
-    };
-
-    // один тик на страницу, а не один на каждый AJAX-запуск
-    window.__clockTimer = setInterval(() => redrawClock(), 1000);
-
-    window.__clockResize = () => redrawClock();
-    window.addEventListener('resize', window.__clockResize);
-
-    redrawClock();
-})();
-
+drawClock();
+setInterval(drawClock, 1000);
+window.addEventListener('resize', drawClock);
 
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
