@@ -96,20 +96,18 @@ body {
     text-shadow: var(--text-shadow);
 }
 
-.clock-box {
-    display: inline-block;
-    height: 22vh;
-    width: 22vh;
-    background: #fff;
-    border: 2px solid #d4af37;
-    border-radius: 12px;
+.clock-holder {
+    position: relative;      /* держатель, как у остальных полей */
+    display: inline-block;   /* стоит в строке с полями и кнопками */
     vertical-align: middle;
+    height: 22vh;            /* размер держателя — меняйте на нужный */
+    width: 22vh;
     margin: 4px;
     box-sizing: border-box;
 }
 
 #clockCanvas {
-    display: block;
+    display: block;          /* обычный блочный элемент внутри дива, не absolute */
     width: 100%;
     height: 100%;
 }

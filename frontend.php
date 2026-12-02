@@ -178,32 +178,30 @@ function delmeta(ent) {
 
 function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
-    const box = canvas.parentElement;
-    const cssSize = box.clientHeight;
+    if (!canvas) return;
+    const holder = canvas.parentElement;
 
+    // размер держателя — источник истины
+    const cssSize = Math.floor(holder.clientWidth);
     if (cssSize < 10) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const buf = Math.round(cssSize * dpr);
-
-    if (canvas.width !== buf || canvas.height !== buf) {
-        canvas.width = buf;
-        canvas.height = buf;
+    if (canvas.width !== cssSize || canvas.height !== cssSize) {
+        canvas.width = cssSize;
+        canvas.height = cssSize;
     }
 
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.translate(cssSize / 2, cssSize / 2);
 
-    const half = cssSize / 2;
-    const r = half * 0.9;
+    const r = cssSize * 0.9 / 2;
 
-    ctx.clearRect(-half, -half, cssSize, cssSize);
+    ctx.clearRect(-cssSize / 2, -cssSize / 2, cssSize, cssSize);
 
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, 2 * Math.PI);
     ctx.fillStyle = '#181818';
     ctx.fill();
-
     ctx.lineWidth = r * 0.04;
     ctx.strokeStyle = '#d4af37';
     ctx.stroke();
@@ -261,17 +259,18 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.restore();
 }
 
+let lastH = null, lastM = null, lastS = null;
+
 function redrawClock(h, m, s) {
     const now = new Date();
-    const hours = (typeof h === 'number') ? h : now.getHours();
-    const minutes = (typeof m === 'number') ? m : now.getMinutes();
-    const seconds = (typeof s === 'number') ? s : now.getSeconds();
-    drawClock(hours, minutes, seconds);
+    lastH = (typeof h === 'number') ? h : (lastH !== null ? lastH : now.getHours());
+    lastM = (typeof m === 'number') ? m : (lastM !== null ? lastM : now.getMinutes());
+    lastS = (typeof s === 'number') ? s : (lastS !== null ? lastS : now.getSeconds());
+    drawClock(lastH, lastM, lastS);
 }
 
 window.addEventListener('resize', () => redrawClock());
 redrawClock();
-
 
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
