@@ -97,14 +97,15 @@ body {
 }
 
 .clock-box {
-    display: inline-block;          /* стоит в строке, как элемент интерфейса */
-    aspect-ratio: 1 / 1;            /* квадрат */
-    background: rgba(255, 255, 255, 0.95);
+    display: inline-block;
+    height: 22vh;
+    width: 22vh;
+    background: #fff;
     border: 2px solid #d4af37;
-    border-radius: 14px;
-    box-sizing: border-box;
+    border-radius: 12px;
     vertical-align: middle;
     margin: 4px;
+    box-sizing: border-box;
 }
 
 #clockCanvas {

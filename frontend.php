@@ -176,21 +176,12 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 
-// канвас создаётся один раз и вставляется в ваш пустой див
-function initClock() {
-    const holder = document.getElementById('clockHolder');
-    if (!holder || document.getElementById('clockCanvas')) return;
-
-    holder.classList.add('clock-wrapper');
-    holder.innerHTML = '<canvas id="clockCanvas"></canvas>';
-}
-
 function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
-    const box  = canvas.parentElement;
+    const box = canvas.parentElement;
+    const cssSize = box.clientHeight;
 
-    const cssSize = Math.floor(Math.min(box.clientWidth, box.clientHeight));
-    if (cssSize < 20) return;
+    if (cssSize < 10) return;
 
     const dpr = window.devicePixelRatio || 1;
     const buf = Math.round(cssSize * dpr);
@@ -204,7 +195,7 @@ function drawClock(hours, minutes, seconds) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const half = cssSize / 2;
-    const r    = half * 0.9;
+    const r = half * 0.9;
 
     ctx.clearRect(-half, -half, cssSize, cssSize);
 
@@ -270,19 +261,17 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.restore();
 }
 
-let lastH = null, lastM = null, lastS = null;
-
 function redrawClock(h, m, s) {
     const now = new Date();
-    lastH = (typeof h === 'number') ? h : (lastH !== null ? lastH : now.getHours());
-    lastM = (typeof m === 'number') ? m : (lastM !== null ? lastM : now.getMinutes());
-    lastS = (typeof s === 'number') ? s : (lastS !== null ? lastS : now.getSeconds());
-    initClock();       // если див пересоздали после AJAX — канвас вернётся на место
-    drawClock(lastH, lastM, lastS);
+    const hours = (typeof h === 'number') ? h : now.getHours();
+    const minutes = (typeof m === 'number') ? m : now.getMinutes();
+    const seconds = (typeof s === 'number') ? s : now.getSeconds();
+    drawClock(hours, minutes, seconds);
 }
 
 window.addEventListener('resize', () => redrawClock());
 redrawClock();
+
 
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
