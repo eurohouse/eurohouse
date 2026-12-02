@@ -176,6 +176,9 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function drawClock(hours,minutes,seconds) {
+      const canvas=document.getElementById('clockCanvas');
+      const ctx=canvas.getContext('2d'); const radius=canvas.height/2;
+      let liveInterval=null; ctx.translate(radius,radius);
       const r=radius*0.9;
       ctx.clearRect(-radius,-radius,canvas.width,canvas.height);
       ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);

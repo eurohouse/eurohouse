@@ -19,10 +19,6 @@ window.onload=function() {
         playlistCollectionHTML();
     } else if (requestMode.value=='statistics') {
         populateIpStats(profileCurrentIPSocket.value);
-    } else if (requestMode.value=='date_and_time') {
-	const canvas=document.getElementById('clockCanvas');
-        const ctx=canvas.getContext('2d'); const radius=canvas.height/2;
-        let liveInterval=null; ctx.translate(radius,radius);
     }
 };
 $(document).ready(function() {
