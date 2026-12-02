@@ -20,7 +20,7 @@ window.onload=function() {
     } else if (requestMode.value=='statistics') {
         populateIpStats(profileCurrentIPSocket.value);
     }
-}; window.addEventListener('resize',drawClock);
+};
 $(document).ready(function() {
     <?php foreach ($settings['intervals'] as $key=>$val) { ?>
         setInterval(<?=$key;?>,<?=$val;?>);
@@ -204,7 +204,7 @@ function world_clock() {
                     msgBox.innerHTML='<p>'+messengerHTML(profileMyMessengerData.value)+'</p>';
                 }
             } else if (requestMode.value=='date_and_time') {
-		drawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2]);
+		drawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2]); window.addEventListener('resize',drawClock);
             } else if (requestMode.value=='font_book') {
                 fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:profilePangram.value;
             } else if (requestMode.value=='sticky_notes') {
