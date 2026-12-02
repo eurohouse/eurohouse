@@ -197,12 +197,11 @@ function drawClock(h,m,s) {
         ctx.beginPath(); ctx.moveTo(0,-r*0.92);
         ctx.lineTo(0,-r*(isHourMark?0.80:0.87));
         ctx.lineWidth=isHourMark?r*0.025:r*0.025;
-        ctx.strokeStyle=isHourMark?'#ffffff':'#666666';
+        ctx.strokeStyle=isHourMark?'#ffffff':'#ffffff';
         ctx.stroke(); ctx.restore();
-    } ctx.font='bold '+(r*0.15)+'px euro';
+    } ctx.font='bold '+(r*0.20)+'px euro';
     ctx.fillStyle='#e0e0e0'; ctx.textBaseline='middle';
-    ctx.textAlign='center';
-    for (var num=1; num<=12; num++) {
+    ctx.textAlign='center'; for (var num=1; num<=12; num++) {
         var ang=num*Math.PI/6;
         ctx.fillText(num.toString(),Math.sin(ang)*r*0.67,-Math.cos(ang)*r*0.67);
     } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,'#ffffff');
