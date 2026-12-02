@@ -95,20 +95,24 @@ body {
     font-family: "euro"; font-size: var(--backsize); overflow: hidden;
     text-shadow: var(--text-shadow);
 }
+
+#clockHolder,
 .clock-wrapper {
-    position: relative;       /* строго relative, как вы просили */
-    display: inline-block;    /* часы в потоке, в одну строку с соседями */
-    vertical-align: middle;
-    height: 40vh;             /* размер задаётся ВЫСОТОЙ — меняйте на свою */
-    aspect-ratio: 1 / 1;      /* ширина выводится из высоты, квадрат */
+    position: relative;
+    display: inline-block;
+    height: 30vh;          /* размер от высоты */
+    aspect-ratio: 1 / 1;
 }
+
 #clockCanvas {
-    position: absolute;
+    position: relative;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
 }
+
+
 .topBarItem {
     border: none; border-radius: 0px; position: relative;
     background-color: var(--bicolor); color: var(--backtextcolor);

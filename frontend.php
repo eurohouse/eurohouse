@@ -176,16 +176,24 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 
+// канвас создаётся один раз и вставляется в ваш пустой див
+function initClock() {
+    const holder = document.getElementById('clockHolder');
+    if (!holder || document.getElementById('clockCanvas')) return;
+
+    holder.classList.add('clock-wrapper');
+    holder.innerHTML = '<canvas id="clockCanvas"></canvas>';
+}
+
 function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
-    const wrapper = canvas.parentElement;
+    if (!canvas) return;
+    const holder = canvas.parentElement;
 
-    // размер от ВЫСОТЫ обёртки; ширина следует за ней через aspect-ratio
-    let cssSize = wrapper.clientHeight;
-
-    // фолбэк, пока обёртка не отрисована или свёрнута
+    // размер от ВЫСОТИ дива
+    let cssSize = holder.clientHeight;
     if (!cssSize || cssSize < 40) {
-        cssSize = Math.max(wrapper.offsetHeight, 300);
+        cssSize = Math.max(holder.offsetHeight, 300);
     }
 
     const dpr = window.devicePixelRatio || 1;
@@ -202,7 +210,6 @@ function drawClock(hours, minutes, seconds) {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.translate(half, half);
-
     ctx.clearRect(-half, -half, cssSize, cssSize);
 
     ctx.beginPath();
@@ -266,15 +273,20 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.restore();
 }
 
+let lastH = null, lastM = null, lastS = null;
+
 function redrawClock(h, m, s) {
     const now = new Date();
-    const hours   = (typeof h === 'number') ? h : now.getHours();
-    const minutes = (typeof m === 'number') ? m : now.getMinutes();
-    const seconds = (typeof s === 'number') ? s : now.getSeconds();
-    drawClock(hours, minutes, seconds);
+    lastH = (typeof h === 'number') ? h : (lastH !== null ? lastH : now.getHours());
+    lastM = (typeof m === 'number') ? m : (lastM !== null ? lastM : now.getMinutes());
+    lastS = (typeof s === 'number') ? s : (lastS !== null ? lastS : now.getSeconds());
+    initClock();       // если див пересоздали после AJAX — канвас вернётся на место
+    drawClock(lastH, lastM, lastS);
 }
 
 window.addEventListener('resize', () => redrawClock());
+redrawClock();
+
 
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
