@@ -187,35 +187,32 @@ function initClock() {
 
 function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
-    if (!canvas) return;
-    const holder = canvas.parentElement;
+    const box  = canvas.parentElement;
 
-    // размер от ВЫСОТИ дива
-    let cssSize = holder.clientHeight;
-    if (!cssSize || cssSize < 40) {
-        cssSize = Math.max(holder.offsetHeight, 300);
-    }
+    const cssSize = Math.floor(Math.min(box.clientWidth, box.clientHeight));
+    if (cssSize < 20) return;
 
     const dpr = window.devicePixelRatio || 1;
-    const bufSize = Math.round(cssSize * dpr);
+    const buf = Math.round(cssSize * dpr);
 
-    if (canvas.width !== bufSize || canvas.height !== bufSize) {
-        canvas.width = bufSize;
-        canvas.height = bufSize;
+    if (canvas.width !== buf || canvas.height !== buf) {
+        canvas.width = buf;
+        canvas.height = buf;
     }
 
     const ctx = canvas.getContext('2d');
-    const half = cssSize / 2;
-    const r = cssSize * 0.9 / 2;
-
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.translate(half, half);
+
+    const half = cssSize / 2;
+    const r    = half * 0.9;
+
     ctx.clearRect(-half, -half, cssSize, cssSize);
 
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, 2 * Math.PI);
     ctx.fillStyle = '#181818';
     ctx.fill();
+
     ctx.lineWidth = r * 0.04;
     ctx.strokeStyle = '#d4af37';
     ctx.stroke();
@@ -286,7 +283,6 @@ function redrawClock(h, m, s) {
 
 window.addEventListener('resize', () => redrawClock());
 redrawClock();
-
 
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);

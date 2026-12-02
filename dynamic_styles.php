@@ -96,22 +96,22 @@ body {
     text-shadow: var(--text-shadow);
 }
 
-#clockHolder,
-.clock-wrapper {
-    position: relative;
-    display: inline-block;
-    height: 30vh;          /* размер от высоты */
-    aspect-ratio: 1 / 1;
+.clock-box {
+    display: inline-block;          /* стоит в строке, как элемент интерфейса */
+    aspect-ratio: 1 / 1;            /* квадрат */
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #d4af37;
+    border-radius: 14px;
+    box-sizing: border-box;
+    vertical-align: middle;
+    margin: 4px;
 }
 
 #clockCanvas {
-    position: relative;
-    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
 }
-
 
 .topBarItem {
     border: none; border-radius: 0px; position: relative;
