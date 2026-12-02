@@ -177,17 +177,17 @@ function delmeta(ent) {
 }
 
 function drawClock() {
+    var canvas = document.getElementById('clockCanvas');
+    if (!canvas) return;
+
     var now = new Date();
     var hours = now.getHours() % 12;
     var minutes = now.getMinutes();
     var seconds = now.getSeconds();
 
-    var canvas = document.getElementById('clockCanvas');
-    var size = canvas.clientWidth;   // реальный размер на экране
-
+    var size = canvas.clientWidth;
     if (size < 10) return;
 
-    // буфер подгоняем под экранный размер — так канвас не размывается
     if (canvas.width !== size) {
         canvas.width = size;
         canvas.height = size;
@@ -200,23 +200,50 @@ function drawClock() {
     ctx.clearRect(0, 0, size, size);
     ctx.translate(radius, radius);
 
+    var r = radius * 0.9;
+
     // циферблат
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.9, 0, 2 * Math.PI);
+    ctx.arc(0, 0, r, 0, 2 * Math.PI);
     ctx.fillStyle = '#181818';
     ctx.fill();
-    ctx.lineWidth = radius * 0.04;
+    ctx.lineWidth = r * 0.04;
     ctx.strokeStyle = '#d4af37';
     ctx.stroke();
 
+    // деления: 60 штук, каждый пятый — крупнее
+    for (var i = 0; i < 60; i++) {
+        var angle = i * Math.PI / 30;
+        var isHourMark = i % 5 === 0;
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.92);
+        ctx.lineTo(0, -r * (isHourMark ? 0.80 : 0.87));
+        ctx.lineWidth = isHourMark ? r * 0.025 : r * 0.01;
+        ctx.strokeStyle = isHourMark ? '#ffffff' : '#666666';
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // цифры 1–12
+    ctx.font = 'bold ' + (r * 0.14) + 'px sans-serif';
+    ctx.fillStyle = '#e0e0e0';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for (var num = 1; num <= 12; num++) {
+        var ang = num * Math.PI / 6;
+        ctx.fillText(num.toString(), Math.sin(ang) * r * 0.67, -Math.cos(ang) * r * 0.67);
+    }
+
     // стрелки
-    drawHand(ctx, (hours + minutes / 60) * Math.PI / 6, radius * 0.5, radius * 0.045, '#ffffff');
-    drawHand(ctx, (minutes + seconds / 60) * Math.PI / 30, radius * 0.75, radius * 0.03, '#ffffff');
-    drawHand(ctx, seconds * Math.PI / 30, radius * 0.85, radius * 0.012, '#e63946');
+    drawHand(ctx, (hours + minutes / 60) * Math.PI / 6, r * 0.5, r * 0.045, '#ffffff');
+    drawHand(ctx, (minutes + seconds / 60) * Math.PI / 30, r * 0.75, r * 0.03, '#ffffff');
+    drawHand(ctx, seconds * Math.PI / 30, r * 0.85, r * 0.012, '#e63946');
 
     // центр
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.04, 0, 2 * Math.PI);
+    ctx.arc(0, 0, r * 0.04, 0, 2 * Math.PI);
     ctx.fillStyle = '#d4af37';
     ctx.fill();
 }
