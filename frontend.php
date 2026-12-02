@@ -179,10 +179,9 @@ function delmeta(ent) {
 function drawClock(h, m, s) {
     var canvas=document.getElementById('clockCanvas'); if (!canvas) return;
     var now=new Date();
-    if (typeof h!=='number') h=now.getHours();
-    if (typeof m!=='number') m=now.getMinutes();
-    if (typeof s!=='number') s=now.getSeconds();
-    var hours=h%12, minutes=m, seconds=s;
+    var hours=(typeof h==='number'?h:now.getHours())%12;
+    var minutes=(typeof m==='number'?m:now.getMinutes());
+    var seconds=(typeof s==='number'?s:now.getSeconds());
     var size=canvas.clientWidth; if (size<10) return;
     if (canvas.width!==size) { canvas.width=size; canvas.height=size; }
     var ctx=canvas.getContext('2d'); var radius=size/2;
@@ -190,22 +189,24 @@ function drawClock(h, m, s) {
     ctx.translate(radius,radius); var r=radius*0.9;
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
     ctx.fillStyle='#181818'; ctx.fill();
-    ctx.lineWidth=r*0.04; ctx.strokeStyle='#d4af37';
-    ctx.stroke(); for (var i=0; i<60; i++) {
+    ctx.lineWidth=r*0.04; ctx.strokeStyle='#d4af37'; ctx.stroke();
+    for (var i=0; i<60; i++) {
         var angle=i*Math.PI/30; var isHourMark=i%5===0;
+        var isSecondMark=i===seconds;
         ctx.save(); ctx.rotate(angle);
         ctx.beginPath(); ctx.moveTo(0,-r*0.92);
-        ctx.lineTo(0,-r*(isHourMark?0.80:0.87));
-        ctx.lineWidth=isHourMark?r*0.025:r*0.01;
-        ctx.strokeStyle=isHourMark?'#ffffff':'#666666';
+        ctx.lineTo(0,-r*(isHourMark?0.80:isSecondMark?0.85:0.87));
+        ctx.lineWidth=isHourMark?r*0.025:(isSecondMark?r*0.035:r*0.01);
+        ctx.strokeStyle=isHourMark?'#ffffff':(isSecondMark?'#e63946':'#666666');
         ctx.stroke(); ctx.restore();
-    } ctx.font='bold '+(r*0.15)+'px euro';
-    ctx.fillStyle='#e0e0e0'; ctx.textBaseline='middle';
-    ctx.textAlign='center';
+    }
+    ctx.font='bold '+(r*0.15)+'px euro'; ctx.fillStyle='#e0e0e0';
+    ctx.textBaseline='middle'; ctx.textAlign='center';
     for (var num=1; num<=12; num++) {
         var ang=num*Math.PI/6;
         ctx.fillText(num.toString(),Math.sin(ang)*r*0.67,-Math.cos(ang)*r*0.67);
-    } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,'#ffffff');
+    }
+    drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,'#ffffff');
     drawHand(ctx,(minutes+seconds/60)*Math.PI/30,r*0.75,r*0.03,'#ffffff');
     drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.012,'#e63946');
     ctx.beginPath(); ctx.arc(0,0,r*0.04,0,2*Math.PI);
@@ -217,6 +218,7 @@ function drawHand(ctx,angle,length,width,color) {
     ctx.strokeStyle=color; ctx.moveTo(0,0);
     ctx.lineTo(0,-length); ctx.stroke(); ctx.restore();
 }
+
 
 
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
