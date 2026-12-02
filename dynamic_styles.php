@@ -95,17 +95,6 @@ body {
     font-family: "euro"; font-size: var(--backsize); overflow: hidden;
     text-shadow: var(--text-shadow);
 }
-
-.clock-holder {
-    width: 18vh; height: 18vh;
-    margin: 10px auto; position: relative;
-}
-
-#clockCanvas {
-    display: block; position: relative;
-    width: 100%; height: 100%;
-}
-
 .topBarItem {
     border: none; border-radius: 0px; position: relative;
     background-color: var(--bicolor); color: var(--backtextcolor);

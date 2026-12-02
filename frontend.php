@@ -217,7 +217,6 @@ function drawHand(ctx,angle,length,width,color) {
     ctx.lineTo(0,-length); ctx.stroke(); ctx.restore();
 }
 
-
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
     var data={}; var res=''; if (/model|embed|rerank|decision/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);
