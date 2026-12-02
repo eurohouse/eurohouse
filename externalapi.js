@@ -507,11 +507,13 @@ async function callAI(aiOptions,maxRetries=3) {
         	??(data.raw?(data.raw.decision??data.raw.state)
         	:(data.text??JSON.stringify(data)));
 	    } if (moderationMode) {
-    		const flagged=data.flagged??false;
-    		const cats=Object.entries(data.categories??{})
-        	.filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
-    		return flagged?`**Flagged:** yes\n**Categories:** ${cats}`
-        	:'**Flagged:** no';
+    		if (data.error) {
+        	    throw new Error(`Moderation error: ${data.error?.message??data.error}`);
+    	        } const first=(data.results??[])[0]??{}; return {
+        	    flagged: first.flagged===true,
+        	    categories: first.categories??{},
+        	    category_scores: first.category_scores??{},
+    	        };
 	    } return data.reply??'';
         } catch (error) {
             if (String(error?.message??'').startsWith('API Error: 4')
@@ -566,7 +568,20 @@ async function AI(input) {
     	    const query=parts[0]??''; const options=parts.slice(1);
     	    return await callAI({ endpoint, model, input: query, options });
 	} if (isModerationsEndpoint(endpoint)) {
-    	    return await callAI({ endpoint, model, input });
+    	    if (!input||!String(input).trim()) {
+                return '**Moderations:** input is empty.';
+    	    } try {
+        	const verdict=await callAI({ endpoint, model, input });
+        	const cats=Object.entries(verdict.categories??{})
+            	.filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
+        	const scores=Object.entries(verdict.category_scores??{})
+            .sort((a,b)=>b[1]-a[1]).slice(0,3)
+            .map(([k,v])=>`${k}: ${Number(v).toFixed(3)}`).join(' | ');
+        	return `**Flagged:** ${verdict.flagged?'yes':'no'}\n**Categories:** ${cats}\n**Top scores:** ${scores||'N/A'}`;
+    	    } catch (error) {
+        	console.error('[MODERATIONS]',error.message);
+        	return `**Moderations:** request failed — ${error.message}`;
+    	    }
 	} let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
