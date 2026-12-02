@@ -175,58 +175,83 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-function drawClock(hours,minutes,seconds) {
-      const canvas=document.getElementById('clockCanvas');
-      const ctx=canvas.getContext('2d'); const radius=canvas.height/2;
-      let liveInterval=null; ctx.translate(radius,radius);
-      const r=radius*0.9;
-      ctx.clearRect(-radius,-radius,canvas.width,canvas.height);
-      ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
-      ctx.fillStyle='#181818';
-      ctx.fill(); ctx.lineWidth=r*0.04;
-      ctx.strokeStyle='#d4af37'; ctx.stroke();
-      for (let i=0; i<60; i++) {
-        const angle=(i*Math.PI)/30;
-        const isHourMark=i%5===0; ctx.save();
-        ctx.rotate(angle); ctx.beginPath();
-        ctx.moveTo(0,-r*0.92); ctx.lineTo(0,-r*(isHourMark?0.80:0.87));
-        ctx.lineWidth=isHourMark?r*0.025:r*0.01;
-        ctx.strokeStyle=isHourMark?'#ffffff':'#666666';
-        ctx.stroke(); ctx.restore();
-      } ctx.font=`bold ${r * 0.14}px sans-serif`;
-      ctx.fillStyle='#e0e0e0'; ctx.textBaseline='middle';
-      ctx.textAlign='center';
-      for (let num=1; num<=12; num++) {
-        const ang=(num * Math.PI) / 6;
-        const x=Math.sin(ang)*(r*0.67);
-        const y=-Math.cos(ang)*(r*0.67);
-        ctx.fillText(num.toString(),x,y);
-      } const h=hours%12;
-      const hourAngle=((h+minutes/60+seconds/3600)*Math.PI)/6;
-      const minuteAngle=((minutes+seconds/60)*Math.PI)/30;
-      const secondAngle=(seconds*Math.PI)/30;
-      drawHand(hourAngle,r*0.5,r*0.045,'#ffffff');
-      drawHand(minuteAngle,r*0.75,r*0.03,'#ffffff');
-      drawHand(secondAngle,r*0.85,r*0.012,'#e63946',r*0.15);
-      ctx.beginPath(); ctx.arc(0,0,r*0.04,0,2*Math.PI);
-      ctx.fillStyle='#d4af37'; ctx.fill();
+function drawClock(hours, minutes, seconds) {
+    const canvas = document.getElementById('clockCanvas');
+    const ctx = canvas.getContext('2d');
+    const radius = canvas.height / 2;
+    const r = radius * 0.9;
+
+    // сбрасываем накопившиеся трансформации и переводим начало координат в центр
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.translate(radius, radius);
+
+    ctx.clearRect(-radius, -radius, 2 * radius, 2 * radius);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, 2 * Math.PI);
+    ctx.fillStyle = '#181818';
+    ctx.fill();
+    ctx.lineWidth = r * 0.04;
+    ctx.strokeStyle = '#d4af37';
+    ctx.stroke();
+
+    // деления
+    for (let i = 0; i < 60; i++) {
+        const angle = (i * Math.PI) / 30;
+        const isHourMark = i % 5 === 0;
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.92);
+        ctx.lineTo(0, -r * (isHourMark ? 0.80 : 0.87));
+        ctx.lineWidth = isHourMark ? r * 0.025 : r * 0.01;
+        ctx.strokeStyle = isHourMark ? '#ffffff' : '#666666';
+        ctx.stroke();
+        ctx.restore();
     }
-    function drawHand(angle,length,width,color,tail=0) {
-      ctx.save(); ctx.beginPath();
-      ctx.lineWidth=width; ctx.lineCap='round';
-      ctx.strokeStyle=color; ctx.rotate(angle);
-      ctx.moveTo(0,tail); ctx.lineTo(0,-length);
-      ctx.stroke(); ctx.restore();
+
+    // цифры
+    ctx.font = `bold ${r * 0.14}px sans-serif`;
+    ctx.fillStyle = '#e0e0e0';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    for (let num = 1; num <= 12; num++) {
+        const ang = (num * Math.PI) / 6;
+        const x = Math.sin(ang) * (r * 0.67);
+        const y = -Math.cos(ang) * (r * 0.67);
+        ctx.fillText(num.toString(), x, y);
     }
-function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
-    var data={}; var res=''; if (/model|embed|rerank|decision/.test(endpoint)) {
-	data=jsonarr(profileUserEmbedData.value);
-        res=((notNull(data[id]))&&(notNull(data[id]['text']))&&(isObject(data[id]['text'])))?arrjson(data[id]['text']):(((notNull(data[id]))&&(notNull(data[id]['text']))&&(isLine(data[id]['text'])))?data[id]['text']:'');
-    } else {
-	data=jsonarr(profileUserAIData.value);
-        res=((notNull(data[id]))&&(notNull(data[id]['content']))&&(isObject(data[id]['content'])))?arrjson(data[id]['content']):(((notNull(data[id]))&&(notNull(data[id]['content']))&&(isLine(data[id]['content'])))?data[id]['content']:'');
-    } return res;
+
+    // углы стрелок
+    const h = hours % 12;
+    const hourAngle = ((h + minutes / 60 + seconds / 3600) * Math.PI) / 6;
+    const minuteAngle = ((minutes + seconds / 60) * Math.PI) / 30;
+    const secondAngle = (seconds * Math.PI) / 30;
+
+    drawHand(ctx, hourAngle, r * 0.5, r * 0.045, '#ffffff');
+    drawHand(ctx, minuteAngle, r * 0.75, r * 0.03, '#ffffff');
+    drawHand(ctx, secondAngle, r * 0.85, r * 0.012, '#e63946', r * 0.15);
+
+    // центр
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.04, 0, 2 * Math.PI);
+    ctx.fillStyle = '#d4af37';
+    ctx.fill();
 }
+
+function drawHand(ctx, angle, length, width, color, tail = 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color;
+    ctx.rotate(angle);
+    ctx.moveTo(0, tail);
+    ctx.lineTo(0, -length);
+    ctx.stroke();
+    ctx.restore();
+}
+
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
     var lastElem=Object.keys(resarr).length-1; if (isInt(id)) {
