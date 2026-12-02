@@ -177,13 +177,13 @@ function delmeta(ent) {
 }
 
 function drawClock(h,m,s) {
-    var canvas=document.getElementById('clockCanvas'); if (!canvas) return;
-    var now=new Date();
+    var canvas=document.getElementById('clockCanvas');
+    if (!canvas) return; var now=new Date();
     if (typeof h!=='number') h=now.getHours();
     if (typeof m!=='number') m=now.getMinutes();
     if (typeof s!=='number') s=now.getSeconds();
     var hours=h%12, minutes=m, seconds=s;
-    var size=canvas.clientWidth; if (size<10) return;
+    var size=canvas.clientHeight; if (size<10) return;
     if (canvas.width!==size) { canvas.width=size; canvas.height=size; }
     var ctx=canvas.getContext('2d'); var radius=size/2;
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,size,size);
