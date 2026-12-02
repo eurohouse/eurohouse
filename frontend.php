@@ -270,7 +270,6 @@ function redrawClock(h, m, s) {
 }
 
 window.addEventListener('resize', () => redrawClock());
-redrawClock();
 
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
