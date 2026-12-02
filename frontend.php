@@ -179,10 +179,8 @@ function drawClock(hours, minutes, seconds) {
     const canvas = document.getElementById('clockCanvas');
     const wrapper = canvas.parentElement;
 
-    // размер берём по МЕНЬШЕЙ стороне, чтобы круг гарантированно влез
     let cssSize = Math.min(wrapper.clientWidth, wrapper.clientHeight);
 
-    // защита: если обёртка ещё не отрисована или скрыта — берём её ширину или запасной размер
     if (!cssSize || cssSize < 40) {
         cssSize = Math.max(wrapper.offsetWidth, 300);
     }
@@ -251,7 +249,6 @@ function drawClock(hours, minutes, seconds) {
     ctx.fillStyle = '#d4af37';
     ctx.fill();
 }
-
 function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.save();
     ctx.beginPath();
@@ -264,13 +261,6 @@ function drawHand(ctx, angle, length, width, color, tail = 0) {
     ctx.stroke();
     ctx.restore();
 }
-
-// мгновенная перерисовка при ресайзе, не дожидаясь тика
-window.addEventListener('resize', () => {
-    const now = new Date();
-    drawClock(now.getHours(), now.getMinutes(), now.getSeconds());
-});
-
 function clearJournal(id,obj,name) {
     var resarr=(isObject(obj))?jsonarr(obj.value):jsonarr(obj);
     var lastElem=Object.keys(resarr).length-1; if (isInt(id)) {
