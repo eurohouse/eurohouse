@@ -42,7 +42,6 @@ if (/embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
         </select>
         <select id="endpointPicker" style="width:<?=(isAuthorized())?43:70;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);
 if (/model/.test(profileEndpoint.value)) {
-    setAIModel.value=profileModel.value;
 } else if (/embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
     setAIModel.value=document.getElementById('profileRedirect'+
 snakeToCamel((profileEndpoint.value).trim().replaceAll('/','_'))).value;
