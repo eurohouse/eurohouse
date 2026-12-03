@@ -19,7 +19,7 @@
             handleInput(this.value);
         }" oninput="handleInput(this.value,true);">
 	<input type="image" class="power" id="buttonFormEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);">
-	<input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value);"><br>
+	<input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value); promptGPT.value='';"><br>
 	<input id="buttonSwitchContext" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['context']!=0)?'menu.webp':'list.webp');?>" title="<?=term('Switch Data Input Context',$settings,$session);?>" onclick="soundClick(true); setdata('context',flip(profileContext.value));">
 	<select id="endpointVersionPicker" style="width:15%;" onchange="setdata('endpoint_version',endpointVersionPicker.options[endpointVersionPicker.selectedIndex].id);">
         <?php foreach ($settings['endpoint_versions'] as $val) { ?>
