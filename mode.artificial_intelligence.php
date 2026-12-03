@@ -29,10 +29,10 @@
 setdata('model',setAIModel.value);
 if (/embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
     setdata('redirect_'+(profileEndpoint.value)
-.trim().replaceAll('/','_'),this.value);
+.trim().replaceAll('/','_'),setAIModel.value);
 } else if (/model/.test(profileEndpoint.value)) {
 } else {
-    setdata('redirect_chat',this.value);
+    setdata('redirect_chat',setAIModel.value);
 }">
 	<input type="image" class="power" id="buttonParamBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value);"><br>
 	<input id="buttonSwitchContext" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['context']!=0)?'menu.webp':'list.webp');?>" title="<?=term('Switch Data Input Context',$settings,$session);?>" onclick="soundClick(true); setdata('context',flip(profileContext.value));">
