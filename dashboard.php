@@ -21,7 +21,7 @@
         } else if (event.keyCode==46) { handleInput(this.value);
         }" oninput="handleInput(this.value,true);">
         <input type="image" onmouseover="soundButton();" id="buttonEnter" class="power" onclick="soundClick(); omniEnter();" src="<?=$prefix[3].'return.webp';?>" title="<?=term('Execute Command',$settings,$session);?>">
-        <input type="image" onmouseover="soundButton();" id="buttonBackspace" class="power" onclick="soundClick(); omniBox.value=''; omniBox.focus();" src="<?=$prefix[3].'backspace.webp';?>" title="<?=term('Clear Console',$settings,$session);?>">
+        <input type="image" onmouseover="soundButton();" id="buttonBackspace" class="power" onclick="soundClick(); omniBox.value='';" src="<?=$prefix[3].'backspace.webp';?>" title="<?=term('Clear Console',$settings,$session);?>">
     <?php } else { ?>
         <input type='text' id="omniBoxAuthLogin" style="width:35%;" placeholder="<?=term('Username',$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
             omniBoxAuthPass.value=''; omniBoxAuthPass.focus();
