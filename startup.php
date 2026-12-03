@@ -164,7 +164,7 @@ function world_clock() {
 	    $('#buttonFormKeyboard').attr('src',profilePrefix.value+'keyboard.webp');
             $('#buttonBackspace').attr('src',profilePrefix.value+'backspace.webp');
 	    $('#buttonFormBackspace').attr('src',profilePrefix.value+'backspace.webp');
-	    $('#buttonTrashBackspace').attr('src',profilePrefix.value+((authstate())?'trash.webp':'backspace.webp'));
+	    $('#buttonParamBackspace').attr('src',profilePrefix.value+'backspace.webp');
             $('#buttonEscape').attr('src',profilePrefix.value+((profileIsModeNull.value!=0)?'forward.webp':'escape.webp'));
             $('#buttonBackward').attr('src',profilePrefix.value+'escape.webp');
 	    $('#buttonForward').attr('src',profilePrefix.value+'forward.webp');
