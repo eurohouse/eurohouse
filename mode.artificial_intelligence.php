@@ -45,9 +45,12 @@ if (/model/.test(profileEndpoint.value)) {
 } else if (/embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
     setAIModel.value=document.getElementById('profileRedirect'+
 snakeToCamel((profileEndpoint.value).trim().replaceAll('/','_'))).value;
+    setdata('model',document.getElementById('profileRedirect'+
+snakeToCamel((profileEndpoint.value).trim().replaceAll('/','_'))).value);
 } else {
     setAIModel.value=profileRedirectChat.value;
-} setdata('model',setAIModel.value);">
+    setdata('model',profileRedirectChat.value);
+}">
         <?php foreach ($settings['endpoints'] as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
