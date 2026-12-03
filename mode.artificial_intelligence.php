@@ -47,7 +47,7 @@ if (/model/.test(profileEndpoint.value)) {
 snakeToCamel((profileEndpoint.value).trim().replaceAll('/','_'))).value;
 } else {
     setAIModel.value=profileRedirectChat.value;
-}">
+} setdata('model',setAIModel.value);">
         <?php foreach ($settings['endpoints'] as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
