@@ -86,11 +86,6 @@ if (/model|embed|rerank|decision/.test(profileEndpoint.value)) {
         }).catch(error=>{ console.error(error); });
     } else if (event.keyCode==27) {
 	this.value=''; markdown_disp.innerHTML='';
-	if (authstate()) {
- 	    set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
-	    set(profileSessionID.value+'_files/embeddings.json','[]','rw');
- 	    profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
-	}
     } else if (event.keyCode==8) { handleInput(this.value);
     } else if (event.keyCode==46) { handleInput(this.value);
     }" oninput="handleInput(this.value,true);">
