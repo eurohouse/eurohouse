@@ -18,8 +18,8 @@
         } else if (event.keyCode==46) {
             handleInput(this.value);
         }" oninput="handleInput(this.value,true);">
-	<input type="image" class="power" id="buttonFormEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);">
-	<input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value); promptGPT.value='';"><br>
+	<input type="image" class="power" id="buttonParamEnter" onmouseover="soundButton();" src="<?=$prefix[3].'return.webp';?>" onclick="soundClick(); setdata('model',setAIModel.value);">
+	<input type="image" class="power" id="buttonParamBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value);"><br>
 	<input id="buttonSwitchContext" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['context']!=0)?'menu.webp':'list.webp');?>" title="<?=term('Switch Data Input Context',$settings,$session);?>" onclick="soundClick(true); setdata('context',flip(profileContext.value));">
 	<select id="endpointVersionPicker" style="width:15%;" onchange="setdata('endpoint_version',endpointVersionPicker.options[endpointVersionPicker.selectedIndex].id);">
         <?php foreach ($settings['endpoint_versions'] as $val) { ?>
@@ -60,7 +60,7 @@ if (/model|embed|rerank|decision/.test(profileEndpoint.value)) {
 }">
     <?php } ?><br>
     <input id="buttonAIFileForm" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'open.webp';?>" title="<?=term('Upload File For AI',$settings,$session);?>" onclick="soundClick(); pickContextFiles();">
-    <input type="text" id="promptGPT" style="width:67%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
+    <input type="text" id="promptGPT" style="width:<?=(isAuthorized())?60:67;?>%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
         AI((this.value).trim()).then(reply=>{
             if (notNull(reply)) {
                 markdown_disp.innerHTML=marked.parse(reply);
@@ -89,7 +89,7 @@ if (/model|embed|rerank|decision/.test(profileEndpoint.value)) {
     } else if (event.keyCode==8) { handleInput(this.value);
     } else if (event.keyCode==46) { handleInput(this.value);
     }" oninput="handleInput(this.value,true);">
-    <input type="image" class="power" id="buttonKeyboard" onmouseover="soundButton();" src="<?=$prefix[3].'keyboard.webp';?>" onclick="soundClick(); AI((promptGPT.value).trim()).then(reply=>{
+    <input type="image" class="power" id="buttonFormKeyboard" onmouseover="soundButton();" src="<?=$prefix[3].'keyboard.webp';?>" onclick="soundClick(); AI((promptGPT.value).trim()).then(reply=>{
     if (notNull(reply)) {
             markdown_disp.innerHTML=marked.parse(reply);
 	    if (authstate()) {
@@ -107,11 +107,13 @@ if (/model|embed|rerank|decision/.test(profileEndpoint.value)) {
 	    }
         }
     }).catch(error=>{ console.error(error); });">
-    <input type="image" class="power" id="buttonTrashBackspace" onmouseover="soundButton();" src="<?=$prefix[3].((isAuthorized())?'trash.webp':'backspace.webp');?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML=''; if (authstate()) {
+    <input type="image" class="power" id="buttonFormBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML='';">
+    <?php if (isAuthorized()) { ?>
+    <input type="image" class="power" id="buttonTrash" onmouseover="soundButton();" src="<?=$prefix[3].'trash.webp';?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML=''; if (authstate()) {
         set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
         set(profileSessionID.value+'_files/embeddings.json','[]','rw');
         profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
-    }"></p>
+    }"></p><?php } ?>
 </div>
 <div id='markdown_disp' class='customPanel' style="width:100%;height:60%;left:0px;top:0px;overflow-y:scroll;">
 </div>

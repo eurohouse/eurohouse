@@ -160,8 +160,10 @@ function world_clock() {
             $('#buttonSave').attr('src',profilePrefix.value+'save.webp');
             $('#buttonEnter').attr('src',profilePrefix.value+'return.webp');
 	    $('#buttonFormEnter').attr('src',profilePrefix.value+'return.webp');
+	    $('#buttonParamEnter').attr('src',profilePrefix.value+'return.webp');
             $('#buttonKeyboard').attr('src',profilePrefix.value+'keyboard.webp');
 	    $('#buttonFormKeyboard').attr('src',profilePrefix.value+'keyboard.webp');
+	    $('#buttonParamKeyboard').attr('src',profilePrefix.value+'keyboard.webp');
             $('#buttonBackspace').attr('src',profilePrefix.value+'backspace.webp');
 	    $('#buttonFormBackspace').attr('src',profilePrefix.value+'backspace.webp');
 	    $('#buttonParamBackspace').attr('src',profilePrefix.value+'backspace.webp');
