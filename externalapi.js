@@ -734,15 +734,7 @@ encodeURIComponent(JSON.stringify(store)),'rw');
     } catch (error) {
         console.error('failed to save embeddings index:',error);
     }
-} let pendingAttachments=[];
-function takePendingAttachments(kinds) {
-    if (!kinds) {
-        const all=pendingAttachments; pendingAttachments=[]; return all;
-    } const taken=[], left=[];
-    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
-    pendingAttachments=left; return taken;
 }
-function drainPendingAttachments() { return takePendingAttachments(); }
 function pickContextFiles() {
     let b=document.getElementById('contextFileBrowser');
     if (!b) {
@@ -784,18 +776,18 @@ function buildFilesContextBlock(attachments=[]) {
         out+=`\n\n[Files that cannot be inlined: ${skipped.map(a=>a.name).join(', ')}]`;
     } return out;
 }
-function drainPendingAttachments() {
-    const taken=pendingAttachments; pendingAttachments=[]; return taken;
-}
 function attachFiles() {
     const browser=document.getElementById('contextFileBrowser');
     if (!browser||!browser.files||browser.files.length===0) return;
     processSelectedFiles(browser.files).then(()=>{
         browser.value=''; renderAttachmentsPreview();
     });
-}
-function takePendingAttachments(kinds=[]) {
-    const taken=[], left=[];
+} let pendingAttachments=[];
+function takePendingAttachments(kinds) {
+    if (!kinds) {
+        const all=pendingAttachments; pendingAttachments=[]; return all;
+    } const taken=[], left=[];
     pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
     pendingAttachments=left; return taken;
 }
+function drainPendingAttachments() { return takePendingAttachments(); }
