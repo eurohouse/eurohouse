@@ -253,6 +253,64 @@ async function getAudioFromPlayerAsBase64(playerId='audioPlayer') {
         return null;
     }
 }
+function pickContextFiles() {
+    let b=document.getElementById('contextFileBrowser');
+    if (!b) {
+        b=document.createElement('input');
+        b.type='file'; b.id='contextFileBrowser';
+        b.multiple=true; b.style.display='none';
+        b.onchange=async function() {
+            for (const f of this.files) {
+                const isText=/^text\//.test(f.type)
+                    ||/\.(txt|md|json|csv|log|xml|html?|css|js|ts|tsx|py|php|sh|yml|yaml|ini|sql)$/i.test(f.name);
+                const isImage=/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp)$/i.test(f.name);
+                try {
+                    if (isText) {
+                        pendingAttachments.push({ kind:'text', name:f.name, blob:f, mime:f.type||'text/plain' });
+                    } else if (isImage||/\.pdf$/i.test(f.name)) {
+                        pendingAttachments.push({
+                            kind: isImage?'image':'pdf', name:f.name, blob:f,
+                            mime: f.type||(isImage?'image/jpeg':'application/pdf')
+                        });
+                    } else {
+                        pendingAttachments.push({ kind:'unsupported', name:f.name, mime:f.type||'unknown' });
+                    }
+                } catch (error) { console.error(`[attachments] ${f.name}:`,error); }
+            } this.value='';
+        }; document.body.appendChild(b);
+    } b.click();
+}
+function buildFilesContextBlock(attachments=[]) {
+    let out='';
+    (attachments??[]).filter(a=>a.kind==='text').forEach(a=>{
+        out+=`\n\n--- Attached file: ${a.name} (${a.mime||'text'}) ---\n`;
+    });
+    (attachments??[]).filter(a=>a.kind==='image').forEach(a=>{
+        out+=`\n--- Attached image: ${a.name} (${a.mime}) ---\n`;
+    });
+    (attachments??[]).filter(a=>a.kind==='pdf').forEach(a=>{
+        out+=`\n--- Attached PDF: ${a.name} (${a.mime||'application/pdf'}) ---\n`;
+    });
+    const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
+    if (skipped.length>0) {
+        out+=`\n\n[Files that cannot be attached: ${skipped.map(a=>a.name).join(', ')}]`;
+    } return out;
+}
+function attachFiles() {
+    const browser=document.getElementById('contextFileBrowser');
+    if (!browser||!browser.files||browser.files.length===0) return;
+    processSelectedFiles(browser.files).then(()=>{
+        browser.value=''; renderAttachmentsPreview();
+    });
+} let pendingAttachments=[];
+function takePendingAttachments(kinds) {
+    if (!kinds) {
+        const all=pendingAttachments; pendingAttachments=[]; return all;
+    } const taken=[], left=[];
+    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
+    pendingAttachments=left; return taken;
+}
+function drainPendingAttachments() { return takePendingAttachments(); }
 function convertBlobToBase64(blob) {
     return new Promise((resolve,reject)=>{
         const reader=new FileReader();
@@ -262,6 +320,33 @@ function convertBlobToBase64(blob) {
         }; reader.onerror=()=>reject(reader.error);
         reader.readAsDataURL(blob);
     });
+}
+async function blobToBase64(blob) {
+    return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result.split(',')[1]);
+        reader.onerror=()=>reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+}
+async function buildMultipartRequest(payload) {
+    const formData=new FormData();
+    let attIndex=0;
+    payload.messages=payload.messages.map(m=>{
+        if (!Array.isArray(m.content)) return m;
+        return { ...m, content: m.content.map(part=>{
+            const blob=part?.file?.blob??part?.image?.blob;
+            if (!blob) return part;
+            const key=`attachment_${attIndex++}`;
+            formData.append(key,blob,part.file?.filename??part.image?.filename??'file');
+            return {
+                type: part.type,
+                [part.type==='image'?'image':'file']: { attachment_ref: key, mime: (part.file??part.image).mime }
+            };
+        }) };
+    });
+    formData.append('payload',JSON.stringify(payload));
+    return { method: 'POST', body: formData };
 }
 async function collectContextData() {
     try {
@@ -291,13 +376,18 @@ function createUserMessage(input,options={}) {
     } (options.attachments??[]).forEach(att=>{
         if (att.kind==='image') {
             content.push({
-                type: 'image_url',
-                image_url: { url: att.dataUrl }
+                type: 'image',
+                image: { blob: att.blob, filename: att.name, mime: att.mime }
             });
         } else if (att.kind==='pdf') {
             content.push({
                 type: 'file',
-                file: { filename: att.name, file_data: att.dataUrl }
+                file: { blob: att.blob, filename: att.name, mime: att.mime }
+            });
+        } else if (att.kind==='text') {
+            content.push({
+                type: 'text_file',
+                file: { blob: att.blob, filename: att.name, mime: att.mime }
             });
         }
     }); return { role: 'user', content };
@@ -345,27 +435,22 @@ function isRerankEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('rerank')!==-1;
 }
 function buildRerankOptions(aiOptions) {
-    const docs = (aiOptions.documents ?? []).map(d => (typeof d === 'string') ? d : (d?.text ?? String(d)));
-    const query = String(aiOptions.query ?? '').trim() || '.';
-    const options = {
+    const docs=(aiOptions.documents??[]).map(d=>(typeof d==='string')
+	?d:(d?.text??String(d)));
+    const query=String(aiOptions.query??'').trim()||'.';
+    const options={
         endpoint: aiOptions.endpoint,
         model: aiOptions.model,
-        query: query,
-        documents: docs,
-        return_documents: aiOptions.return_documents ?? false
-    };
-    if (aiOptions.top_n) options.top_n = aiOptions.top_n;
-    return options;
+        query: query, documents: docs,
+        return_documents: aiOptions.return_documents??false
+    }; if (aiOptions.top_n) options.top_n=aiOptions.top_n; return options;
 }
 function rerankToMarkdown(query,docs,results,model) {
-    const lines=[];
-    lines.push(`**Rerank via \`${model}\`**`);
+    const lines=[]; lines.push(`**Rerank via \`${model}\`**`);
     lines.push(`**Query:** ${query}`);
     lines.push(`**Candidates:** ${docs.length}`);
-    lines.push('');
-    lines.push('| Rank | Score | Document |');
-    lines.push('|---|---|---|');
-    results.forEach((r,i)=>{
+    lines.push(''); lines.push('| Rank | Score | Document |');
+    lines.push('|---|---|---|'); results.forEach((r,i)=>{
         const doc=(r.document??docs[r.index]??'')
             .replace(/\|/g,'\\|').replace(/\s+/g,' ').slice(0,120);
         lines.push(`| ${i+1} | ${(r.score??0).toFixed(4)} | ${doc}${doc.length>=120?'…':''} |`);
@@ -375,14 +460,11 @@ function isDecisionEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().includes('decision');
 }
 function splitDecisionInput(text) {
-    return String(text ?? '')
-        // any line separator -> \n (CRLF, CR, NEL, LS, PS, FF, VT)
-        .replace(/\r\n?|[\u2028\u2029\u0085\f\v]/g, '\n')
-        // two or more spaces/tabs also count as a line break
-        .replace(/[ \t]{2,}/g, '\n')
-        .split('\n')
-        .map(line => line.trim())
-        .filter(line => line !== '');
+    return String(text??'')
+        .replace(/\r\n?|[\u2028\u2029\u0085\f\v]/g,'\n')
+        .replace(/[ \t]{2,}/g,'\n')
+        .split('\n').map(line=>line.trim())
+        .filter(line=>line!=='');
 }
 function isModelsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('models')!==-1;
@@ -406,28 +488,23 @@ async function listGatewayModels() {
         console.error('Network or parsing error:',error); return null;
     }
 }
-function modelsToMarkdown(models, filter='') {
-    if (!Array.isArray(models) || models.length === 0) {
+function modelsToMarkdown(models,filter='') {
+    if (!Array.isArray(models)||models.length===0) {
         return '**Models:** list is empty or gateway is unreachable.';
-    }
-    const q = String(filter ?? '').toLowerCase();
-    const shown = models.filter(m => {
-        const label = m.owner ? `${m.owner}/${m.id}` : String(m.id || '');
+    } const q=String(filter??'').toLowerCase();
+    const shown=models.filter(m=>{
+        const label=m.owner?`${m.owner}/${m.id}`:String(m.id||'');
         return String(label).toLowerCase().includes(q);
-    });
-    shown.sort((a,b)=>(b.created??0)-(a.created??0));
-    const lines = [];
+    }); shown.sort((a,b)=>(b.created??0)-(a.created??0));
+    const lines=[];
     lines.push(`**Available models via \`${(profileEndpoint.value).trim()}\`** (${shown.length}/${models.length})`);
-    lines.push('');
-    lines.push('| Model | Created |');
-    lines.push('|---|---|');
-    shown.forEach(m => {
-        const label = escapeHtml(m.owner ? `${m.owner}/${m.id}` : String(m.id || ''));
-        const created = (m.created===null||m.created===undefined||isNaN(Number(m.created))) ? 'N/A'
-            : new Date(Number(m.created)*1000).toISOString().slice(0,10);
+    lines.push(''); lines.push('| Model | Created |');
+    lines.push('|---|---|'); shown.forEach(m=>{
+        const label=escapeHtml(m.owner?`${m.owner}/${m.id}`:String(m.id||''));
+        const created=(m.created===null||m.created===undefined||isNaN(Number(m.created)))
+?'N/A':new Date(Number(m.created)*1000).toISOString().slice(0,10);
         lines.push(`| <a href="javascript:void(0)" onclick='clip("${label}")'>${label}</a> | ${created} |`);
-    });
-    return lines.join('\n');
+    }); return lines.join('\n');
 }
 function isModerationsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('moderation')!==-1;
@@ -439,10 +516,9 @@ async function callAI(aiOptions,maxRetries=3) {
     const moderationMode=isModerationsEndpoint(aiOptions.endpoint);
     const embeddingMode=!rerankMode && !decisionMode&&!moderationMode
         &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
-    const proxy=rerankMode?'rerank_proxy.php'
-        :(moderationMode?'moderations_proxy.php'
-            :(embeddingMode?'embeddings_proxy.php'
-                :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php')));
+    const proxy=rerankMode?'rerank_proxy.php':(moderationMode?'moderations_proxy.php'
+        :(embeddingMode?'embeddings_proxy.php':(decisionMode?'decisions_proxy.php'
+	:'artificial_intelligence.php')));
     while (retries<maxRetries) {
         try {
             let payload; if (rerankMode) {
@@ -451,9 +527,10 @@ async function callAI(aiOptions,maxRetries=3) {
                 let modInput=aiOptions.input;
                 if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
                     modInput=aiOptions.messages.map(m=>{
-                        const c=m.content;
-                        return (typeof c==='string')?c
-                            :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>p.text??'').join('\n'):'');
+                        const c=m.content; return (typeof c==='string')?c
+                        :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>
+			    p.text??''
+			).join('\n'):'');
                     }).filter(t=>t!=='').join('\n');
                 } payload={
                     endpoint: aiOptions.endpoint,
@@ -475,7 +552,14 @@ async function callAI(aiOptions,maxRetries=3) {
                 };
             } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
-            } const response=await fetch(proxy, {
+            } const hasBlobs=Array.isArray(payload.messages)
+	    &&payload.messages.some(m=>
+                Array.isArray(m.content)&&m.content.some(p=>p?.file?.blob||p?.image?.blob)
+	    ); const requestInit=hasBlobs?await buildMultipartRequest(payload):{
+		method: 'POST', headers: { 'Content-Type': 'application/json' },
+	        body: JSON.stringify(payload)
+	    }; const response=await fetch(proxy,requestInit);
+ const response=await fetch(proxy,{
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -505,8 +589,8 @@ async function callAI(aiOptions,maxRetries=3) {
                 return (typeof input==='string'&&vectors.length===1)?vectors:vectors;
             } if (decisionMode) {
                 return data.markdown??data.decision??data.state
-                    ??(data.raw?(data.raw.decision??data.raw.state)
-		    :(data.text??JSON.stringify(data)));
+                ??(data.raw?(data.raw.decision??data.raw.state)
+		:(data.text??JSON.stringify(data)));
             } return data.reply??'';
         } catch (error) {
             if (String(error.message??'').startsWith('API Error')||retries>=maxRetries-1) {
@@ -518,13 +602,11 @@ async function callAI(aiOptions,maxRetries=3) {
 async function AI(input) {
     try {
         const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
-        const envInfo=environmentInfo();
-        if (isModelsEndpoint(endpoint)) {
+        const envInfo=environmentInfo(); if (isModelsEndpoint(endpoint)) {
             return modelsToMarkdown(await listGatewayModels(),String(input??'').trim());
         } if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            let query, docs;
-            if (input.startsWith('search: ')) {
+            let query, docs; if (input.startsWith('search: ')) {
                 query=input.slice(8).trim(); const store=loadEmbeddingStore();
                 if (store.length===0) {
                     return '**Semantic search:** index is empty. Index it first with an embeddings endpoint.';
@@ -535,8 +617,7 @@ async function AI(input) {
                 const store=loadEmbeddingStore(); if (store.length===0) {
                     return '**Rerank:** index is empty. First line = query, the rest = documents.';
                 } query=input.trim(); docs=store.slice(0,50).map(d=>d.text??'');
-            }
-            return await RERANK(query,docs);
+            } return await RERANK(query,docs);
         } if (isEmbeddingsEndpoint(endpoint)) {
             const textAttachments=takePendingAttachments(['text']);
             let textToEmbed=await enrichWithRepoCrawler(input);
@@ -684,7 +765,7 @@ async function RERANK(query,documents) {
 async function SEMANTIC_SEARCH(query) {
     const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
     const store=loadEmbeddingStore();
-    console.log('[SEMANTIC_SEARCH] store size:',store.length);
+    console.log('[SEMANTIC_SEARCH] store size: ',store.length);
     if (store.length===0) {
         return `**Semantic search:** index is empty. Run \`index: ...\` first.`;
     } const queryVector=await callAI({
@@ -735,59 +816,4 @@ encodeURIComponent(JSON.stringify(store)),'rw');
         console.error('failed to save embeddings index:',error);
     }
 }
-function pickContextFiles() {
-    let b=document.getElementById('contextFileBrowser');
-    if (!b) {
-        b=document.createElement('input');
-        b.type='file'; b.id='contextFileBrowser';
-        b.multiple=true; b.style.display='none';
-        b.onchange=async function() {
-            for (const f of this.files) {
-                const isText=/^text\//.test(f.type)
-                    ||/\.(txt|md|json|csv|log|xml|html?|css|js|ts|tsx|py|php|sh|yml|yaml|ini|sql)$/i.test(f.name);
-                const isImage=/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp)$/i.test(f.name);
-                try {
-                    if (isText) {
-                        pendingAttachments.push({ kind:'text', name:f.name, text:await f.text() });
-                    } else if (isImage||/\.pdf$/i.test(f.name)) {
-                        pendingAttachments.push({
-                            kind: isImage?'image':'pdf', name:f.name,
-                            dataUrl: await new Promise((resolve,reject)=>{
-                                const r=new FileReader();
-                                r.onload=()=>resolve(r.result); r.onerror=()=>reject(r.error);
-                                r.readAsDataURL(f);
-                            }),
-                        });
-                    } else {
-                        pendingAttachments.push({ kind:'unsupported', name:f.name, mime:f.type||'unknown' });
-                    }
-                } catch (error) { console.error(`[attachments] ${f.name}:`,error); }
-            } this.value='';
-        }; document.body.appendChild(b);
-    } b.click();
-}
-function buildFilesContextBlock(attachments=[]) {
-    let out=''; (attachments??[]).filter(a=>a.kind==='text').forEach(a=>{
-        let t=a.text??'';
-        if (t.length>20000) { t=t.slice(0,20000)+'\n...[truncated]'; }
-        out+=`\n\n--- Attached file: ${a.name} ---\n${t}`;
-    }); const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
-    if (skipped.length>0) {
-        out+=`\n\n[Files that cannot be inlined: ${skipped.map(a=>a.name).join(', ')}]`;
-    } return out;
-}
-function attachFiles() {
-    const browser=document.getElementById('contextFileBrowser');
-    if (!browser||!browser.files||browser.files.length===0) return;
-    processSelectedFiles(browser.files).then(()=>{
-        browser.value=''; renderAttachmentsPreview();
-    });
-} let pendingAttachments=[];
-function takePendingAttachments(kinds) {
-    if (!kinds) {
-        const all=pendingAttachments; pendingAttachments=[]; return all;
-    } const taken=[], left=[];
-    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
-    pendingAttachments=left; return taken;
-}
-function drainPendingAttachments() { return takePendingAttachments(); }
+
