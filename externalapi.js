@@ -279,7 +279,15 @@ function pickContextFiles() {
             } this.value='';
         }; document.body.appendChild(b);
     } b.click();
+} let pendingAttachments=[];
+function takePendingAttachments(kinds) {
+    if (!kinds) {
+        const all=pendingAttachments; pendingAttachments=[]; return all;
+    } const taken=[], left=[];
+    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
+    pendingAttachments=left; return taken;
 }
+function drainPendingAttachments() { return takePendingAttachments(); }
 function buildFilesContextBlock(attachments=[]) {
     let out='';
     (attachments??[]).filter(a=>a.kind==='text').forEach(a=>{
@@ -299,18 +307,8 @@ function buildFilesContextBlock(attachments=[]) {
 function attachFiles() {
     const browser=document.getElementById('contextFileBrowser');
     if (!browser||!browser.files||browser.files.length===0) return;
-    processSelectedFiles(browser.files).then(()=>{
-        browser.value=''; renderAttachmentsPreview();
-    });
-} let pendingAttachments=[];
-function takePendingAttachments(kinds) {
-    if (!kinds) {
-        const all=pendingAttachments; pendingAttachments=[]; return all;
-    } const taken=[], left=[];
-    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
-    pendingAttachments=left; return taken;
+    renderAttachmentsPreview();
 }
-function drainPendingAttachments() { return takePendingAttachments(); }
 function convertBlobToBase64(blob) {
     return new Promise((resolve,reject)=>{
         const reader=new FileReader();
@@ -328,38 +326,6 @@ async function blobToBase64(blob) {
         reader.onerror=()=>reject(reader.error);
         reader.readAsDataURL(blob);
     });
-}
-async function buildMultipartRequest(payload) {
-    const formData=new FormData();
-    let attIndex=0;
-    payload.messages=payload.messages.map(m=>{
-        if (!Array.isArray(m.content)) return m;
-        return { ...m, content: m.content.map(part=>{
-            const blob=part?.file?.blob??part?.image?.blob;
-            if (!blob) return part;
-            const key=`attachment_${attIndex++}`;
-            formData.append(key,blob,part.file?.filename??part.image?.filename??'file');
-            return {
-                type: part.type,
-                [part.type==='image'?'image':'file']: { attachment_ref: key, mime: (part.file??part.image).mime }
-            };
-        }) };
-    });
-    formData.append('payload',JSON.stringify(payload));
-    return { method: 'POST', body: formData };
-}
-async function collectContextData() {
-    try {
-        const context={ imgUrl: '', audioUrl: '' };
-        const imageBase64=await getBackgroundImageAsBase64();
-        if (imageBase64) { context.imgUrl=(profileBase64.value!=0)?`data:image/png;base64,${imageBase64}`:imageBase64; }
-        const audioBase64=await getAudioFromPlayerAsBase64();
-        if (audioBase64) { context.audioUrl=(profileBase64.value!=0)?`data:audio/ogg;base64,${audioBase64}`:audioBase64; }
-        return context;
-    } catch (error) {
-        console.error('Error in collectContextData:',error);
-        return { imgUrl: '', audioUrl: '' };
-    }
 }
 function createUserMessage(input,options={}) {
     const content=[{ type: 'text', text: input }];
@@ -391,6 +357,60 @@ function createUserMessage(input,options={}) {
             });
         }
     }); return { role: 'user', content };
+}
+async function buildMultipartRequest(payload) {
+    const formData=new FormData(); let attIndex=0;
+    payload.messages=payload.messages.map(m=>{
+        if (!Array.isArray(m.content)) return m;
+        return { ...m, content: m.content.map(part=>{
+            const blob=part?.file?.blob??part?.image?.blob;
+            if (!blob) return part;
+            const key=`attachment_${attIndex++}`;
+            formData.append(key,blob,part.file?.filename??part.image?.filename??'file');
+            return {
+                type: part.type,
+                [part.type==='image'?'image':'file']: { attachment_ref: key, mime: (part.file??part.image).mime }
+            };
+        }) };
+    });
+    formData.append('payload',JSON.stringify(payload));
+    return { method: 'POST', body: formData };
+}
+async function collectContextData() {
+    try {
+        const context={ imgUrl: '', audioUrl: '' };
+        const imageBase64=await getBackgroundImageAsBase64();
+        if (imageBase64) { context.imgUrl=(profileBase64.value!=0)?`data:image/png;base64,${imageBase64}`:imageBase64; }
+        const audioBase64=await getAudioFromPlayerAsBase64();
+        if (audioBase64) { context.audioUrl=(profileBase64.value!=0)?`data:audio/ogg;base64,${audioBase64}`:audioBase64; }
+        return context;
+    } catch (error) {
+        console.error('Error in collectContextData:',error);
+        return { imgUrl: '', audioUrl: '' };
+    }
+}
+function loadEmbeddingStore() {
+    try {
+        const raw=(authstate())
+            ?jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json'))
+            :[];
+        return Array.isArray(raw)?raw:[];
+    } catch (error) {
+        console.warn('embeddings store is unreadable, treating as empty:',error);
+        return [];
+    }
+}
+function saveEmbeddingStore(store) {
+    if (!Array.isArray(store)) {
+        console.warn('saveEmbeddingStore: expected an array, got', typeof store);
+        return;
+    } if (!authstate()) { return; }
+    try {
+        set(profileSessionID.value+'_files/embeddings.json',
+encodeURIComponent(JSON.stringify(store)),'rw');
+    } catch (error) {
+        console.error('failed to save embeddings index:',error);
+    }
 }
 function isEmbeddingsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('embeddings')!==-1;
@@ -514,7 +534,7 @@ async function callAI(aiOptions,maxRetries=3) {
 	&&Array.isArray(aiOptions.documents);
     const decisionMode=isDecisionEndpoint(aiOptions.endpoint);
     const moderationMode=isModerationsEndpoint(aiOptions.endpoint);
-    const embeddingMode=!rerankMode && !decisionMode&&!moderationMode
+    const embeddingMode=!rerankMode&&!decisionMode&&!moderationMode
         &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
     const proxy=rerankMode?'rerank_proxy.php':(moderationMode?'moderations_proxy.php'
         :(embeddingMode?'embeddings_proxy.php':(decisionMode?'decisions_proxy.php'
@@ -552,18 +572,12 @@ async function callAI(aiOptions,maxRetries=3) {
                 };
             } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
-            } const hasBlobs=Array.isArray(payload.messages)
-	    &&payload.messages.some(m=>
-                Array.isArray(m.content)&&m.content.some(p=>p?.file?.blob||p?.image?.blob)
-	    ); const requestInit=hasBlobs?await buildMultipartRequest(payload):{
-		method: 'POST', headers: { 'Content-Type': 'application/json' },
-	        body: JSON.stringify(payload)
-	    }; const response=await fetch(proxy,requestInit);
- const response=await fetch(proxy,{
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }); if (!response.ok) {
+            } const hasBlobs=Array.isArray(payload.messages)&&payload.messages.some(m=>
+                Array.isArray(m.content)&&m.content.some(p=>p?.file?.blob||p?.image?.blob));
+            const requestInit=hasBlobs?await buildMultipartRequest(payload)
+                :{ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+            const response=await fetch(proxy,requestInit);
+            if (!response.ok) {
                 if (response.status===429&&retries<maxRetries-1) {
                     retries++;
 		    const retryAfter=parseInt(response.headers.get('Retry-After'))
@@ -792,28 +806,4 @@ async function SEMANTIC_SEARCH(query) {
     } catch (error) {
         console.warn('[SEMANTIC_SEARCH] rerank stage failed, falling back to cosine ranking:',error);
     } return searchResultsToMarkdown(query,store,scored,model,null);
-}
-function loadEmbeddingStore() {
-    try {
-        const raw=(authstate())
-            ?jsonarr(loadFile(profileSessionID.value+'_files/embeddings.json'))
-            :[];
-        return Array.isArray(raw)?raw:[];
-    } catch (error) {
-        console.warn('embeddings store is unreadable, treating as empty:',error);
-        return [];
-    }
-}
-function saveEmbeddingStore(store) {
-    if (!Array.isArray(store)) {
-        console.warn('saveEmbeddingStore: expected an array, got', typeof store);
-        return;
-    } if (!authstate()) { return; }
-    try {
-        set(profileSessionID.value+'_files/embeddings.json',
-encodeURIComponent(JSON.stringify(store)),'rw');
-    } catch (error) {
-        console.error('failed to save embeddings index:',error);
-    }
-}
-
+} window.AI=AI; window.RERANK=RERANK; window.SEMANTIC_SEARCH=SEMANTIC_SEARCH;
