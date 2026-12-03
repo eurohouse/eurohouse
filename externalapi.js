@@ -433,104 +433,98 @@ function isModerationsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('moderation')!==-1;
 }
 async function callAI(aiOptions,maxRetries=3) {
-    let retries=0;
-    const rerankMode=isRerankEndpoint(aiOptions.endpoint)&&Array.isArray(aiOptions.documents);
+    let retries=0; const rerankMode=isRerankEndpoint(aiOptions.endpoint)
+	&&Array.isArray(aiOptions.documents);
     const decisionMode=isDecisionEndpoint(aiOptions.endpoint);
     const moderationMode=isModerationsEndpoint(aiOptions.endpoint);
-    const embeddingMode=!rerankMode&&!decisionMode&&!moderationMode
-    &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
-    const proxy=moderationMode?'moderations_proxy.php':(rerankMode?'rerank_proxy.php'
-    :(embeddingMode?'embeddings_proxy.php'
-    :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php')));
+    const embeddingMode=!rerankMode && !decisionMode&&!moderationMode
+        &&(aiOptions.input!==undefined||isEmbeddingsEndpoint(aiOptions.endpoint));
+    const proxy=rerankMode?'rerank_proxy.php'
+        :(moderationMode?'moderations_proxy.php'
+            :(embeddingMode?'embeddings_proxy.php'
+                :(decisionMode?'decisions_proxy.php':'artificial_intelligence.php')));
     while (retries<maxRetries) {
         try {
             let payload; if (rerankMode) {
                 payload=buildRerankOptions(aiOptions);
+            } else if (moderationMode) {
+                let modInput=aiOptions.input;
+                if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
+                    modInput=aiOptions.messages.map(m=>{
+                        const c=m.content;
+                        return (typeof c==='string')?c
+                            :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>p.text??'').join('\n'):'');
+                    }).filter(t=>t!=='').join('\n');
+                } payload={
+                    endpoint: aiOptions.endpoint,
+                    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
+		    ||'omni-moderation-latest', input: modInput??''
+                };
             } else if (embeddingMode) {
                 payload={
-		    ...buildEmbeddingsOptions(aiOptions),
-		    endpoint: aiOptions.endpoint,
-		    query: (aiOptions.query??'').trim()||'.',
-		};
+                    ...buildEmbeddingsOptions(aiOptions),
+                    endpoint: aiOptions.endpoint,
+                    query: (aiOptions.query??'').trim()||'.'
+                };
             } else if (decisionMode) {
                 payload={
                     endpoint: aiOptions.endpoint,
                     model: aiOptions.model,
                     input: aiOptions.input??'',
-                    options: aiOptions.options??[],
+                    options: aiOptions.options??[]
                 };
-            } else if (moderationMode) {
-    		let modInput=aiOptions.input;
-    		if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
-        	    modInput=aiOptions.messages.map(m=>{
-                        const c=m.content;
-                        return (typeof c==='string')?c:(Array.isArray(c)
-                        ?c.filter(p=>p.type==='text').map(p=>p.text??'').join('\n'):'');
-        	    }).filter(t=>t!=='').join('\n');
-    	        } payload={
-        	    endpoint: aiOptions.endpoint,
-        	    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
-		    ||'omni-moderation-latest',
-        	    input: modInput??'',
-    	        };
-	    } else {
+            } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
             } const response=await fetch(proxy, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             }); if (!response.ok) {
-    		const errorText=await response.text();
-    		let upstreamMsg=''; try {
-        	    const parsed=JSON.parse(errorText);
-        	    upstreamMsg=parsed?.error?.message
-            		??parsed?.error??parsed?.message??'';
-    		} catch (e) {  }
-    		if (response.status===429&&retries<maxRetries-1) {
-        	    retries++;
-        	    const retryAfter=parseInt(response.headers.get('Retry-After'))
-			||1000*retries;
-        	    await sleep(retryAfter); continue;
-    		} const compact=`API Error ${response.status}: 						${upstreamMsg||response.statusText}`;
-    		console.warn(compact); throw new Error(compact);
-	    } const data=await response.json();
+                if (response.status===429&&retries<maxRetries-1) {
+                    retries++;
+		    const retryAfter=parseInt(response.headers.get('Retry-After'))
+		    ||1000*retries; await sleep(retryAfter); continue;
+                } const text=await response.text();
+                throw new Error(`API Error ${response.status}`);
+            } const data=await response.json();
             if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
             } if (rerankMode) {
-                return (data.results??[]).map(r=>({ index: r.index, score: r.score, document: r.document }));
+                return (data.results??[]).map(r=>({
+		    index: r.index, score: r.score, document: r.document
+		}));
+            } if (moderationMode) {
+                const first=(data.results??[])[0]??{};
+                return {
+                    flagged: first.flagged===true,
+                    categories: first.categories??{},
+                    category_scores: first.category_scores??{}
+                };
             } if (embeddingMode) {
-                const vectors=data.embeddings??[];
-                const input=aiOptions.input??[];
+                const vectors=data.embeddings??[]; const input=aiOptions.input??[];
                 return (typeof input==='string'&&vectors.length===1)?vectors:vectors;
             } if (decisionMode) {
-    		return data.markdown??data.decision??data.state
-        	??(data.raw?(data.raw.decision??data.raw.state)
-        	:(data.text??JSON.stringify(data)));
-	    } if (moderationMode) {
-    		if (data.error) {
-        	    throw new Error(`Moderation error: ${data.error?.message??data.error}`);
-    	        } const first=(data.results??[])[0]??{}; return {
-        	    flagged: first.flagged===true,
-        	    categories: first.categories??{},
-        	    category_scores: first.category_scores??{},
-    	        };
-	    } return data.reply??'';
+                return data.markdown??data.decision??data.state
+                    ??(data.raw?(data.raw.decision??data.raw.state)
+		    :(data.text??JSON.stringify(data)));
+            } return data.reply??'';
         } catch (error) {
-            if (String(error?.message??'').startsWith('API Error: 4')
-	    ||retries>=maxRetries-1) {
-        	throw error;
-    	    } await sleep(2000); retries++;
+            if (String(error.message??'').startsWith('API Error')||retries>=maxRetries-1) {
+                throw error;
+            } await sleep(2000); retries++;
         }
     } throw new Error('Max retries exceeded');
 }
 async function AI(input) {
     try {
         const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
-        const envInfo=environmentInfo(); if (isModelsEndpoint(endpoint)) {
+        const envInfo=environmentInfo();
+        if (isModelsEndpoint(endpoint)) {
             return modelsToMarkdown(await listGatewayModels(),String(input??'').trim());
         } if (isRerankEndpoint(endpoint)) {
             const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            let query, docs; if (input.startsWith('search: ')) {
+            let query, docs;
+            if (input.startsWith('search: ')) {
                 query=input.slice(8).trim(); const store=loadEmbeddingStore();
                 if (store.length===0) {
                     return '**Semantic search:** index is empty. Index it first with an embeddings endpoint.';
@@ -541,19 +535,14 @@ async function AI(input) {
                 const store=loadEmbeddingStore(); if (store.length===0) {
                     return '**Rerank:** index is empty. First line = query, the rest = documents.';
                 } query=input.trim(); docs=store.slice(0,50).map(d=>d.text??'');
-            } return await RERANK(query,docs);
-        } if (isEmbeddingsEndpoint(endpoint)) {
-            let textToEmbed=input; if (input.includes('https://github.com/')) {
-                const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
-                textToEmbed=`${input}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
-            } else if (input.includes('https://gitlab.com/')) {
-                const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
-                textToEmbed=`${input}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
             }
-            const filesText=buildFilesContextBlock(
-                pendingAttachments.filter(a=>a.kind==='text')
-            ); textToEmbed=`${textToEmbed}${filesText}`;
-            const texts=chunkText(textToEmbed); const vectors=await callAI({
+            return await RERANK(query,docs);
+        } if (isEmbeddingsEndpoint(endpoint)) {
+            const textAttachments=takePendingAttachments(['text']);
+            let textToEmbed=await enrichWithRepoCrawler(input);
+            textToEmbed=`${textToEmbed}${buildFilesContextBlock(textAttachments)}`;
+            const texts=chunkText(textToEmbed);
+            const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
                 const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
@@ -562,27 +551,31 @@ async function AI(input) {
                 }); saveEmbeddingStore(store);
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
-    	    if (!input||!String(input).trim()) {
-        	return '**Decisions:** input is empty. Provide a state (and optionally options, one per line).';
-    	    } const parts=splitDecisionInput(input);
-    	    const query=parts[0]??''; const options=parts.slice(1);
-    	    return await callAI({ endpoint, model, input: query, options });
-	} if (isModerationsEndpoint(endpoint)) {
-    	    if (!input||!String(input).trim()) {
+            if (!input||!String(input).trim()) {
+                return '**Decisions:** input is empty. Provide a state (and optionally options, one per line).';
+            } const parts=splitDecisionInput(input);
+            const query=await enrichWithRepoCrawler(parts[0]??'');
+            const options=parts.slice(1);
+            return await callAI({ endpoint, model, input: query, options });
+        } if (isModerationsEndpoint(endpoint)) {
+            if (!input||!String(input).trim()) {
                 return '**Moderations:** input is empty.';
-    	    } try {
-        	const verdict=await callAI({ endpoint, model, input });
-        	const cats=Object.entries(verdict.categories??{})
-            	.filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
-        	const scores=Object.entries(verdict.category_scores??{})
-            .sort((a,b)=>b[1]-a[1]).slice(0,3)
-            .map(([k,v])=>`${k}: ${Number(v).toFixed(3)}`).join(' | ');
-        	return `**Flagged:** ${verdict.flagged?'yes':'no'}\n**Categories:** ${cats}\n**Top scores:** ${scores||'N/A'}`;
-    	    } catch (error) {
-        	console.error('[MODERATIONS]',error.message);
-        	return `**Moderations:** request failed — ${error.message}`;
-    	    }
-	} let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
+            } try {
+                const textAttachments=takePendingAttachments(['text']);
+                let modText=await enrichWithRepoCrawler(String(input).trim());
+                modText=`${modText}${buildFilesContextBlock(textAttachments)}`;
+                const verdict=await callAI({ endpoint, model, input: modText });
+                const cats=Object.entries(verdict.categories??{})
+                    .filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
+                const scores=Object.entries(verdict.category_scores??{})
+                    .sort((a,b)=>b[1]-a[1]).slice(0,3)
+                    .map(([k,v])=>`${k}: ${Number(v).toFixed(3)}`).join(' | ');
+                return `**Flagged:** ${verdict.flagged?'yes':'no'}\n**Categories:** ${cats}\n**Top scores:** ${scores||'N/A'}`;
+            } catch (error) {
+                console.error('[MODERATIONS]',error.message);
+                return `**Moderations:** request failed — ${error.message}`;
+            }
+        } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
                 const found=await SEMANTIC_SEARCH(input);
@@ -594,28 +587,23 @@ async function AI(input) {
             const indexed=await INDEX_TEXT(input);
             console.log('[AI] auto-indexed:',indexed??0,'chunks');
         } catch (error) { console.warn('auto-indexing skipped:',error); }
-        let userContext=await collectContextData();
+        const userContext=await collectContextData();
         const attachments=drainPendingAttachments();
         const filesBlock=buildFilesContextBlock(attachments);
-        let userContent;
-        if (input.includes('https://github.com/')) {
-            const repoUrls=input.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
-            const allReposInfo=await analyzeMultipleGitHubRepositories(repoUrls);
-            userContent=createUserMessage(`${input}${contextBlock}${filesBlock}\n${allReposInfo}\n${envInfo}`,{...userContext,attachments:attachments});
-        } else if (input.includes('https://gitlab.com/')) {
-            const repoUrls=input.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
-            const allReposInfo=await analyzeMultipleGitLabRepositories(repoUrls);
-            userContent=createUserMessage(`${input}${contextBlock}${filesBlock}\n${allReposInfo}\n${envInfo}`,{...userContext,attachments:attachments});
-        } else {
-            userContent=createUserMessage(`${input}${contextBlock}${filesBlock}\n${envInfo}`,{...userContext,attachments:attachments});
-        } historyArr.push(userContent); const aiOptions={
-            endpoint: endpoint, model: model, messages: historyArr,
-        }; let reply; try {
+        const enrichedInput=await enrichWithRepoCrawler(input);
+        const userContent=createUserMessage(
+            `${enrichedInput}${contextBlock}${filesBlock}\n${envInfo}`,
+            {...userContext, attachments:attachments}
+        ); historyArr.push(userContent);
+        const aiOptions={ endpoint: endpoint, model: model, messages: historyArr };
+        let reply; try {
             reply=await callAI(aiOptions);
         } catch (error) {
             if (String(error?.message??'').includes('image input')) {
                 console.warn('Model does not support image input, retrying without attachments');
-                historyArr[historyArr.length-1]=createUserMessage(`${input}${contextBlock}${filesBlock}\n${envInfo}`,{});
+                historyArr[historyArr.length-1]=createUserMessage(
+                    `${enrichedInput}${contextBlock}${filesBlock}\n${envInfo}`,{}
+                );
                 reply=await callAI(aiOptions);
             } else { throw error; }
         } historyArr.push({ role: 'assistant', content: escapeHtml(reply) });
@@ -625,10 +613,27 @@ async function AI(input) {
         } return reply;
     } catch (error) { console.error('AI() failed:',error.message); return input; }
 }
+function buildEndpoint() {
+    const version=(profileEndpointVersion?.value??'').trim().replace(/\/+$/,'');
+    const endpoint=(profileEndpoint.value??'').trim().replace(/^\/+/,'');
+    return version?`${version}/${endpoint}`:endpoint;
+}
+async function enrichWithRepoCrawler(text) {
+    let out=String(text??''); if (out.includes('https://github.com/')) {
+        const repoUrls=out.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
+        if (repoUrls.length>0) {
+            out=`${out}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
+        }
+    } else if (out.includes('https://gitlab.com/')) {
+        const repoUrls=out.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
+        if (repoUrls.length>0) {
+            out=`${out}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
+        }
+    } return out;
+}
 function cosineSimilarity(a,b) {
     if (!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length||a.length===0) return 0;
-    let dot=0,normA=0,normB=0;
-    for (let i=0; i<a.length; i++) {
+    let dot=0,normA=0,normB=0; for (let i=0; i<a.length; i++) {
         dot+=a[i]*b[i]; normA+=a[i]*a[i]; normB+=b[i]*b[i];
     } return (normA>0&&normB>0)?dot/Math.sqrt(normA*normB):0;
 }
@@ -651,8 +656,7 @@ async function INDEX_TEXT(text) {
     }); saveEmbeddingStore(store); return texts.length;
 }
 function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
-    const lines=[];
-    lines.push(`**Semantic search via \`${model}\`**`);
+    const lines=[]; lines.push(`**Semantic search via \`${model}\`**`);
     lines.push(`**Query:** ${query}`);
     lines.push(`**Indexed documents:** ${store.length}`);
     lines.push(''); if (rerankResults) {
@@ -730,8 +734,12 @@ encodeURIComponent(JSON.stringify(store)),'rw');
     } catch (error) {
         console.error('failed to save embeddings index:',error);
     }
+} let pendingAttachments=[];
+function takePendingAttachments(kinds=[]) {
+    const taken=[], left=[];
+    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
+    pendingAttachments=left; return taken;
 }
-let pendingAttachments=[];
 function pickContextFiles() {
     let b=document.getElementById('contextFileBrowser');
     if (!b) {
@@ -760,19 +768,15 @@ function pickContextFiles() {
                     }
                 } catch (error) { console.error(`[attachments] ${f.name}:`,error); }
             } this.value='';
-        };
-        document.body.appendChild(b);
-    }
-    b.click();
+        }; document.body.appendChild(b);
+    } b.click();
 }
 function buildFilesContextBlock(attachments=[]) {
-    let out='';
-    (attachments??[]).filter(a=>a.kind==='text').forEach(a=>{
+    let out=''; (attachments??[]).filter(a=>a.kind==='text').forEach(a=>{
         let t=a.text??'';
         if (t.length>20000) { t=t.slice(0,20000)+'\n...[truncated]'; }
         out+=`\n\n--- Attached file: ${a.name} ---\n${t}`;
-    });
-    const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
+    }); const skipped=(attachments??[]).filter(a=>a.kind==='unsupported');
     if (skipped.length>0) {
         out+=`\n\n[Files that cannot be inlined: ${skipped.map(a=>a.name).join(', ')}]`;
     } return out;
@@ -787,8 +791,8 @@ function attachFiles() {
         browser.value=''; renderAttachmentsPreview();
     });
 }
-function buildEndpoint() {
-    const version=(profileEndpointVersion?.value??'').trim().replace(/\/+$/,'');
-    const endpoint=(profileEndpoint.value??'').trim().replace(/^\/+/,'');
-    return version?`${version}/${endpoint}`:endpoint;
+function takePendingAttachments(kinds=[]) {
+    const taken=[], left=[];
+    pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
+    pendingAttachments=left; return taken;
 }
