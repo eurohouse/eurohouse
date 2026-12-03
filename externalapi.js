@@ -735,11 +735,14 @@ encodeURIComponent(JSON.stringify(store)),'rw');
         console.error('failed to save embeddings index:',error);
     }
 } let pendingAttachments=[];
-function takePendingAttachments(kinds=[]) {
-    const taken=[], left=[];
+function takePendingAttachments(kinds) {
+    if (!kinds) {
+        const all=pendingAttachments; pendingAttachments=[]; return all;
+    } const taken=[], left=[];
     pendingAttachments.forEach(a=>(kinds.includes(a.kind)?taken:left).push(a));
     pendingAttachments=left; return taken;
 }
+function drainPendingAttachments() { return takePendingAttachments(); }
 function pickContextFiles() {
     let b=document.getElementById('contextFileBrowser');
     if (!b) {
