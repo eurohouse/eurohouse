@@ -25,7 +25,7 @@
         <?php foreach ($settings['endpoint_versions'] as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint_version']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
-        <select id="endpointPicker" style="width:<?=(isAuthorized())?42:70;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
+        <select id="endpointPicker" style="width:<?=(isAuthorized())?43:70;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);">
         <?php foreach ($settings['endpoints'] as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
