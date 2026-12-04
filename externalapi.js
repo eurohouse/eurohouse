@@ -376,13 +376,16 @@ async function buildMultipartRequest(payload) {
     formData.append('payload',JSON.stringify(payload));
     return { method: 'POST', body: formData };
 }
-async function buildRequestContext(rawInput,withEnv=true) {
+async function buildRequestContext(rawInput,withEnv=true,withMedia=true) {
     const textAttachments=takePendingAttachments(['text']);
     let text=await enrichWithRepoCrawler(String(rawInput??'').trim());
     text=`${text}${buildFilesContextBlock(textAttachments)}`;
     if (withEnv) { text=`${text}\n${environmentInfo()}`; }
-    const userContext=await collectContextData();
-    return { text: text, attachments: textAttachments, imgUrl: userContext.imgUrl, audioUrl: userContext.audioUrl };
+    if (withMedia) {
+        const userContext=await collectContextData();
+        return { text: text, attachments: textAttachments,
+            imgUrl: userContext.imgUrl, audioUrl: userContext.audioUrl };
+    } return { text: text, attachments: textAttachments, imgUrl: '', audioUrl: '' };
 }
 async function collectContextData() {
     try {
@@ -541,6 +544,15 @@ function modelsToMarkdown(models,filter='') {
 function isModerationsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('moderation')!==-1;
 }
+function moderationsToMarkdown(verdict) {
+    const flagged=verdict?.flagged===true;
+    const cats=Object.entries(verdict?.categories??{})
+        .filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
+    const scores=Object.entries(verdict?.category_scores??{})
+        .sort((a,b)=>b[1]-a[1]).slice(0,3)
+        .map(([k,v])=>`${k}: ${Number(v).toFixed(3)}`).join(' | ');
+    return `**Flagged:** ${flagged?'yes':'no'}\n**Categories:** ${cats}\n**Top scores:** ${scores||'N/A'}`;
+}
 async function callAI(aiOptions,maxRetries=3) {
     let retries=0; const rerankMode=isRerankEndpoint(aiOptions.endpoint)
 	&&Array.isArray(aiOptions.documents);
@@ -570,7 +582,7 @@ async function callAI(aiOptions,maxRetries=3) {
     		    ||'omni-moderation-latest', input: modInput??'',
     		    image_url: aiOptions.imgUrl||undefined,
     		    audio_url: aiOptions.audioUrl||undefined
-		}; console.log('[MOD] payload:', JSON.stringify(payload));
+		};
             } else if (embeddingMode) {
                 payload={
                     ...buildEmbeddingsOptions(aiOptions),
@@ -600,7 +612,7 @@ async function callAI(aiOptions,maxRetries=3) {
 		    ||1000*retries; await sleep(retryAfter); continue;
                 } const text=await response.text();
                 throw new Error(`API Error ${response.status}`);
-            } const data=await response.json(); console.log('[MOD] raw response:', JSON.stringify(data));
+            } const data=await response.json();
             if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
             } if (rerankMode) {
@@ -630,10 +642,10 @@ async function callAI(aiOptions,maxRetries=3) {
     } throw new Error('Max retries exceeded');
 }
 async function AI(input) {
-    try {
-        const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
-	const normalized=normalizeInputText(String(input??'')).trim();
-        const envInfo=environmentInfo(); if (isModelsEndpoint(endpoint)) {
+    const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
+    const normalized=normalizeInputText(String(input??'')).trim();
+    const envInfo=environmentInfo(); try {
+        if (isModelsEndpoint(endpoint)) {
             return modelsToMarkdown(await listGatewayModels(),String(normalized??'').trim());
         } if (isRerankEndpoint(endpoint)) {
             const lines=normalized.split('\n').map(l=>l.trim()).filter(l=>l!=='');
@@ -650,7 +662,7 @@ async function AI(input) {
                 } query=normalized.trim(); docs=store.slice(0,50).map(d=>d.text??'');
             } return await RERANK(query,docs);
         } if (isEmbeddingsEndpoint(endpoint)) {
-            const ctx=await buildRequestContext(input,false);
+            const ctx=await buildRequestContext(normalized,false,false);
 	    const texts=chunkText(ctx.text); const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
@@ -660,9 +672,7 @@ async function AI(input) {
                 }); saveEmbeddingStore(store);
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
-            if (!normalized||!String(normalized).trim()) {
-                return '**Decisions:** input is empty. Provide a state (and optionally options, one per line).';
-            } const parts=splitDecisionInput(normalized);
+            const parts=splitDecisionInput(normalized);
             const ctx=await buildRequestContext(parts[0]??'');
 	    const options=parts.slice(1); return await callAI({
     		endpoint: endpoint, model: model,
@@ -670,19 +680,12 @@ async function AI(input) {
     		imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
 	    });
         } if (isModerationsEndpoint(endpoint)) {
-            if (!normalized||!String(normalized).trim()) {
-                return '**Moderations:** input is empty.';
-            } try {
-                const ctx=await buildRequestContext(input);
+            try {
+                const ctx=await buildRequestContext(normalized);
 		const verdict=await callAI({
     		    endpoint: endpoint, model: model,
     		    input: ctx.text, imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
-		}); const cats=Object.entries(verdict.categories??{})
-                    .filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
-                const scores=Object.entries(verdict.category_scores??{})
-                    .sort((a,b)=>b[1]-a[1]).slice(0,3)
-                    .map(([k,v])=>`${k}: ${Number(v).toFixed(3)}`).join(' | ');
-                return `**Flagged:** ${verdict.flagged?'yes':'no'}\n**Categories:** ${cats}\n**Top scores:** ${scores||'N/A'}`;
+		}); return moderationsToMarkdown(verdict);
             } catch (error) {
                 console.error('[MODERATIONS]',error.message);
                 return `**Moderations:** request failed — ${error.message}`;
@@ -782,13 +785,10 @@ function searchResultsToMarkdown(query,store,scored,model,rerankResults) {
 }
 async function RERANK(query,documents) {
     const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
-    if (!query||query.length<1) {
-        return '**Rerank:** query is empty. Write a query and add documents (one per line).';
-    } console.log('[RERANK] -> rerank_proxy.php:',{
+    console.log('[RERANK] -> rerank_proxy.php:',{
         endpoint: endpoint, model: model, docs: documents.length, query: query.slice(0,80),
     }); const results=await callAI({
-        endpoint: endpoint, model: model,
-        query: `${query}\n${environmentInfo()}`,
+        endpoint: endpoint, model: model, query: query,
         documents: documents, top_n: documents.length,
     }); if (!Array.isArray(results)||results.length===0) {
         throw new Error(`rerank failed: proxy returned ${results===null?'error':'empty results'}`);
