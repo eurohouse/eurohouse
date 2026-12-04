@@ -570,7 +570,7 @@ async function callAI(aiOptions,maxRetries=3) {
     		    ||'omni-moderation-latest', input: modInput??'',
     		    image_url: aiOptions.imgUrl||undefined,
     		    audio_url: aiOptions.audioUrl||undefined
-		};
+		}; console.log('[MOD] payload:', JSON.stringify(payload));
             } else if (embeddingMode) {
                 payload={
                     ...buildEmbeddingsOptions(aiOptions),
@@ -600,7 +600,7 @@ async function callAI(aiOptions,maxRetries=3) {
 		    ||1000*retries; await sleep(retryAfter); continue;
                 } const text=await response.text();
                 throw new Error(`API Error ${response.status}`);
-            } const data=await response.json();
+            } const data=await response.json(); console.log('[MOD] raw response:', JSON.stringify(data));
             if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
             } if (rerankMode) {
