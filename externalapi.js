@@ -376,6 +376,14 @@ async function buildMultipartRequest(payload) {
     formData.append('payload',JSON.stringify(payload));
     return { method: 'POST', body: formData };
 }
+async function buildRequestContext(rawInput,withEnv=true) {
+    const textAttachments=takePendingAttachments(['text']);
+    let text=await enrichWithRepoCrawler(String(rawInput??'').trim());
+    text=`${text}${buildFilesContextBlock(textAttachments)}`;
+    if (withEnv) { text=`${text}\n${environmentInfo()}`; }
+    const userContext=await collectContextData();
+    return { text: text, attachments: textAttachments, imgUrl: userContext.imgUrl, audioUrl: userContext.audioUrl };
+}
 async function collectContextData() {
     try {
         const context={ imgUrl: '', audioUrl: '' };
@@ -411,6 +419,10 @@ encodeURIComponent(JSON.stringify(store)),'rw');
     } catch (error) {
         console.error('failed to save embeddings index:',error);
     }
+}
+function normalizeInputText(text) {
+    if (typeof text!=='string') return text;
+    return text.replace(/[ \t]{2,}/g,'\n');
 }
 function isEmbeddingsEndpoint(endpoint) {
     return String(endpoint||'').toLowerCase().indexOf('embeddings')!==-1;
@@ -553,10 +565,12 @@ async function callAI(aiOptions,maxRetries=3) {
 			).join('\n'):'');
                     }).filter(t=>t!=='').join('\n');
                 } payload={
-                    endpoint: aiOptions.endpoint,
-                    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
-		    ||'omni-moderation-latest', input: modInput??''
-                };
+    		    endpoint: aiOptions.endpoint,
+    		    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
+    		    ||'omni-moderation-latest', input: modInput??'',
+    		    image_url: aiOptions.imgUrl||undefined,
+    		    audio_url: aiOptions.audioUrl||undefined
+		};
             } else if (embeddingMode) {
                 payload={
                     ...buildEmbeddingsOptions(aiOptions),
@@ -565,11 +579,13 @@ async function callAI(aiOptions,maxRetries=3) {
                 };
             } else if (decisionMode) {
                 payload={
-                    endpoint: aiOptions.endpoint,
-                    model: aiOptions.model,
-                    input: aiOptions.input??'',
-                    options: aiOptions.options??[]
-                };
+    		    endpoint: aiOptions.endpoint,
+    		    model: aiOptions.model,
+    		    input: aiOptions.input??'',
+    		    options: aiOptions.options??[],
+    		    image_url: aiOptions.imgUrl||undefined,
+    		    audio_url: aiOptions.audioUrl||undefined
+		};
             } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
             } const hasBlobs=Array.isArray(payload.messages)&&payload.messages.some(m=>
@@ -616,12 +632,13 @@ async function callAI(aiOptions,maxRetries=3) {
 async function AI(input) {
     try {
         const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
+	const normalized=normalizeInputText(String(input??'')).trim();
         const envInfo=environmentInfo(); if (isModelsEndpoint(endpoint)) {
-            return modelsToMarkdown(await listGatewayModels(),String(input??'').trim());
+            return modelsToMarkdown(await listGatewayModels(),String(normalized??'').trim());
         } if (isRerankEndpoint(endpoint)) {
-            const lines=input.split('\n').map(l=>l.trim()).filter(l=>l!=='');
-            let query, docs; if (input.startsWith('search: ')) {
-                query=input.slice(8).trim(); const store=loadEmbeddingStore();
+            const lines=normalized.split('\n').map(l=>l.trim()).filter(l=>l!=='');
+            let query, docs; if (normalized.startsWith('search: ')) {
+                query=normalized.slice(8).trim(); const store=loadEmbeddingStore();
                 if (store.length===0) {
                     return '**Semantic search:** index is empty. Index it first with an embeddings endpoint.';
                 } docs=store.slice(0,100).map(d=>d.text??'');
@@ -630,14 +647,11 @@ async function AI(input) {
             } else {
                 const store=loadEmbeddingStore(); if (store.length===0) {
                     return '**Rerank:** index is empty. First line = query, the rest = documents.';
-                } query=input.trim(); docs=store.slice(0,50).map(d=>d.text??'');
+                } query=normalized.trim(); docs=store.slice(0,50).map(d=>d.text??'');
             } return await RERANK(query,docs);
         } if (isEmbeddingsEndpoint(endpoint)) {
-            const textAttachments=takePendingAttachments(['text']);
-            let textToEmbed=await enrichWithRepoCrawler(input);
-            textToEmbed=`${textToEmbed}${buildFilesContextBlock(textAttachments)}`;
-            const texts=chunkText(textToEmbed);
-            const vectors=await callAI({
+            const ctx=await buildRequestContext(input,false);
+	    const texts=chunkText(ctx.text); const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
                 const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
@@ -646,21 +660,24 @@ async function AI(input) {
                 }); saveEmbeddingStore(store);
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
-            if (!input||!String(input).trim()) {
+            if (!normalized||!String(normalized).trim()) {
                 return '**Decisions:** input is empty. Provide a state (and optionally options, one per line).';
-            } const parts=splitDecisionInput(input);
-            const query=await enrichWithRepoCrawler(parts[0]??'');
-            const options=parts.slice(1);
-            return await callAI({ endpoint, model, input: query, options });
+            } const parts=splitDecisionInput(normalized);
+            const ctx=await buildRequestContext(parts[0]??'');
+	    const options=parts.slice(1); return await callAI({
+    		endpoint: endpoint, model: model,
+    		input: ctx.text, options: options,
+    		imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
+	    });
         } if (isModerationsEndpoint(endpoint)) {
-            if (!input||!String(input).trim()) {
+            if (!normalized||!String(normalized).trim()) {
                 return '**Moderations:** input is empty.';
             } try {
-                const textAttachments=takePendingAttachments(['text']);
-                let modText=await enrichWithRepoCrawler(String(input).trim());
-                modText=`${modText}${buildFilesContextBlock(textAttachments)}`;
-                const verdict=await callAI({ endpoint, model, input: modText });
-                const cats=Object.entries(verdict.categories??{})
+                const ctx=await buildRequestContext(input);
+		const verdict=await callAI({
+    		    endpoint: endpoint, model: model,
+    		    input: ctx.text, imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
+		}); const cats=Object.entries(verdict.categories??{})
                     .filter(([,v])=>v).map(([k])=>k).join(', ')||'none';
                 const scores=Object.entries(verdict.category_scores??{})
                     .sort((a,b)=>b[1]-a[1]).slice(0,3)
@@ -673,19 +690,19 @@ async function AI(input) {
         } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
         let contextBlock=''; if (loadEmbeddingStore().length>0) {
             try {
-                const found=await SEMANTIC_SEARCH(input);
+                const found=await SEMANTIC_SEARCH(normalized);
                 if (typeof found==='string'&&found!=='') {
                     contextBlock=`\n\nRelevant context from your index:\n${found}`;
                 }
             } catch (error) { console.warn('semantic retrieval skipped:',error); }
         } try {
-            const indexed=await INDEX_TEXT(input);
+            const indexed=await INDEX_TEXT(normalized);
             console.log('[AI] auto-indexed:',indexed??0,'chunks');
         } catch (error) { console.warn('auto-indexing skipped:',error); }
         const userContext=await collectContextData();
         const attachments=drainPendingAttachments();
         const filesBlock=buildFilesContextBlock(attachments);
-        const enrichedInput=await enrichWithRepoCrawler(input);
+        const enrichedInput=await enrichWithRepoCrawler(normalized);
         const userContent=createUserMessage(
             `${enrichedInput}${contextBlock}${filesBlock}\n${envInfo}`,
             {...userContext, attachments:attachments}
@@ -706,7 +723,7 @@ async function AI(input) {
             set(profileSessionID.value+'_files/artificial_intelligence.json',
                 encodeURIComponent(JSON.stringify(historyArr)),'rw');
         } return reply;
-    } catch (error) { console.error('AI() failed:',error.message); return input; }
+    } catch (error) { console.error('AI() failed:',error.message); return normalized; }
 }
 function buildEndpoint() {
     const version=(profileEndpointVersion?.value??'').trim().replace(/\/+$/,'');
@@ -771,7 +788,8 @@ async function RERANK(query,documents) {
         endpoint: endpoint, model: model, docs: documents.length, query: query.slice(0,80),
     }); const results=await callAI({
         endpoint: endpoint, model: model,
-        query: query, documents: documents, top_n: documents.length,
+        query: `${query}\n${environmentInfo()}`,
+        documents: documents, top_n: documents.length,
     }); if (!Array.isArray(results)||results.length===0) {
         throw new Error(`rerank failed: proxy returned ${results===null?'error':'empty results'}`);
     } return rerankToMarkdown(query,documents,results,model);
