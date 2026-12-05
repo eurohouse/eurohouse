@@ -376,25 +376,27 @@ async function buildMultipartRequest(payload) {
     formData.append('payload',JSON.stringify(payload));
     return { method: 'POST', body: formData };
 }
-async function buildRequestContext(rawInput,withEnv=true,withMedia=true) {
+async function buildRequestContext(rawInput,withEnv=true,withMedia=true,contextBlock='') {
     const textAttachments=takePendingAttachments(['text']);
-    let text=await enrichWithRepoCrawler(String(rawInput??'').trim());
-    text=`${text}${buildFilesContextBlock(textAttachments)}`;
+    let text=await enrichWithRepoCrawler(String(rawInput ?? '').trim());
+    text=`${text}${contextBlock}${buildFilesContextBlock(textAttachments)}`;
     if (withEnv) { text=`${text}\n${environmentInfo()}`; }
     if (withMedia) {
         const userContext=await collectContextData();
-        return { text: text, attachments: textAttachments,
-            imgUrl: userContext.imgUrl, audioUrl: userContext.audioUrl };
-    } return { text: text, attachments: textAttachments, imgUrl: '', audioUrl: '' };
+        return { text, attachments: textAttachments,
+	imgUrl: userContext.imgUrl, audioUrl: userContext.audioUrl };
+    } return { text, attachments: textAttachments, imgUrl: '', audioUrl: '' };
 }
 async function collectContextData() {
     try {
         const context={ imgUrl: '', audioUrl: '' };
         const imageBase64=await getBackgroundImageAsBase64();
-        if (imageBase64) { context.imgUrl=(profileBase64.value!=0)?`data:image/png;base64,${imageBase64}`:imageBase64; }
-        const audioBase64=await getAudioFromPlayerAsBase64();
-        if (audioBase64) { context.audioUrl=(profileBase64.value!=0)?`data:audio/ogg;base64,${audioBase64}`:audioBase64; }
-        return context;
+        if (imageBase64) {
+	    context.imgUrl=(profileBase64.value!=0)?`data:image/png;base64,${imageBase64}`:imageBase64;
+	} const audioBase64=await getAudioFromPlayerAsBase64();
+        if (audioBase64) {
+	    context.audioUrl=(profileBase64.value!=0)?`data:audio/ogg;base64,${audioBase64}`:audioBase64;
+	} return context;
     } catch (error) {
         console.error('Error in collectContextData:',error);
         return { imgUrl: '', audioUrl: '' };
@@ -673,7 +675,7 @@ async function AI(input) {
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
             const parts=splitDecisionInput(normalized);
-            const ctx=await buildRequestContext(parts[0]??'');
+            const ctx=await buildRequestContext((parts[0]??''),false,true);
 	    const options=parts.slice(1); return await callAI({
     		endpoint: endpoint, model: model,
     		input: ctx.text, options: options,
@@ -681,7 +683,7 @@ async function AI(input) {
 	    });
         } if (isModerationsEndpoint(endpoint)) {
             try {
-                const ctx=await buildRequestContext(normalized);
+                const ctx=await buildRequestContext(normalized,false,true);
 		const verdict=await callAI({
     		    endpoint: endpoint, model: model,
     		    input: ctx.text, imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
@@ -698,17 +700,14 @@ async function AI(input) {
                     contextBlock=`\n\nRelevant context from your index:\n${found}`;
                 }
             } catch (error) { console.warn('semantic retrieval skipped:',error); }
-        } try {
-            const indexed=await INDEX_TEXT(normalized);
-            console.log('[AI] auto-indexed:',indexed??0,'chunks');
+        } const ctx=await buildRequestContext(normalized,false,true,contextBlock);
+        const enrichedInput=ctx.text; try {
+            const indexed=await INDEX_TEXT(enrichedInput, true);
+            console.log('[AI] auto-indexed:', indexed ?? 0, 'chunks');
         } catch (error) { console.warn('auto-indexing skipped:',error); }
-        const userContext=await collectContextData();
-        const attachments=drainPendingAttachments();
-        const filesBlock=buildFilesContextBlock(attachments);
-        const enrichedInput=await enrichWithRepoCrawler(normalized);
         const userContent=createUserMessage(
-            `${enrichedInput}${contextBlock}${filesBlock}\n${envInfo}`,
-            {...userContext, attachments:attachments}
+            `${enrichedInput}\n${envInfo}`,
+            { imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl, attachments: drainPendingAttachments() }
         ); historyArr.push(userContent);
         const aiOptions={ endpoint: endpoint, model: model, messages: historyArr };
         let reply; try {
@@ -752,14 +751,11 @@ function cosineSimilarity(a,b) {
         dot+=a[i]*b[i]; normA+=a[i]*a[i]; normB+=b[i]*b[i];
     } return (normA>0&&normB>0)?dot/Math.sqrt(normA*normB):0;
 }
-async function INDEX_TEXT(text) {
+async function INDEX_TEXT(text,alreadyEnriched=false) {
     const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
-    let textToEmbed=text; if (textToEmbed.includes('https://github.com/')) {
-        const repoUrls=textToEmbed.match(/https:\/\/github\.com\/[^\s,.<>;"']+/g)||[];
-        textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitHubRepositories(repoUrls)}`;
-    } else if (textToEmbed.includes('https://gitlab.com/')) {
-        const repoUrls=textToEmbed.match(/https:\/\/gitlab\.com\/[^\s,.<>;"']+/g)||[];
-        textToEmbed=`${textToEmbed}\n${await analyzeMultipleGitLabRepositories(repoUrls)}`;
+    let textToEmbed=text;
+    if (!alreadyEnriched) {
+        textToEmbed=await enrichWithRepoCrawler(text);
     } const texts=chunkText(textToEmbed);
     const vectors=await callAI({
         endpoint: endpoint.trim(), model: model,
