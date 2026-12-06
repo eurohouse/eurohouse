@@ -570,22 +570,20 @@ async function callAI(aiOptions,maxRetries=3) {
             let payload; if (rerankMode) {
                 payload=buildRerankOptions(aiOptions);
             } else if (moderationMode) {
-                let modInput=aiOptions.input;
-                if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
-                    modInput=aiOptions.messages.map(m=>{
+        	let modInputCheck=aiOptions.input;
+        	if (modInputCheck===undefined&&Array.isArray(aiOptions.messages)) {
+            	    modInputCheck=aiOptions.messages.map(m=>{
                         const c=m.content; return (typeof c==='string')?c
-                        :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>
-			    p.text??''
-			).join('\n'):'');
-                    }).filter(t=>t!=='').join('\n');
-                } payload={
-    		    endpoint: aiOptions.endpoint,
-    		    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
-    		    ||'omni-moderation-latest', input: modInput??'',
-    		    image_url: aiOptions.imgUrl||undefined,
-    		    audio_url: aiOptions.audioUrl||undefined
-		};
-            } else if (embeddingMode) {
+                	:(Array.isArray(c)?c.filter(p=>p.type==='text').map
+			(p=>p.text??'').join('\n'):'');
+            	    }).filter(t=>t!=='').join('\n');
+        	} const emptyRequest=String(modInputCheck??'').trim()===''
+                &&!aiOptions.imgUrl&&!aiOptions.audioUrl;
+        	if (emptyRequest) {
+            	    console.warn('[MODERATIONS] empty request, returning neutral verdict');
+            	    return { flagged:false, categories:{}, category_scores:{} };
+        	}
+    	    } else if (embeddingMode) {
                 payload={
                     ...buildEmbeddingsOptions(aiOptions),
                     endpoint: aiOptions.endpoint,
@@ -685,7 +683,11 @@ async function AI(input) {
             try {
                 const withContext=(profileContext.value!=0);
                 const ctx=await buildRequestContext(normalized,false,withContext);
-                const verdict=await callAI({
+                const hasMedia=notBlank(ctx.imgUrl)||notBlank(ctx.audioUrl);
+                if ((ctx.text??'').trim()===''&&!hasMedia) {
+                    console.warn('[MODERATIONS] empty request skipped');
+                    return '**Moderations:** nothing to moderate (input, image and audio are empty).';
+                } const verdict=await callAI({
                     endpoint: endpoint, model: model,
                     input: ctx.text, imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
                 }); return moderationsToMarkdown(verdict);
