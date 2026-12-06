@@ -578,29 +578,29 @@ async function callAI(aiOptions,maxRetries=3) {
 			    p.text??''
 			).join('\n'):'');
                     }).filter(t=>t!=='').join('\n');
-                }
-                const parts=[];
-                if (String(modInput??'').trim()!=='') {
+                } const parts=[]; if (String(modInput??'').trim()!=='') {
                     parts.push({ type: 'text', text: modInput });
-                }
-                if (aiOptions.imgUrl) {
+                } if (aiOptions.imgUrl) {
                     parts.push({ type: 'image_url', image_url: { url: aiOptions.imgUrl } });
-                }
-                if (aiOptions.audioUrl) {
+                } if (aiOptions.audioUrl) {
                     parts.push({ type: 'audio_url', audio_url: { url: aiOptions.audioUrl } });
-                }
-                if (parts.length===0) {
+                } if (parts.length===0) {
                     console.warn('[MODERATIONS] empty request, returning neutral verdict');
                     return { flagged:false, categories:{}, category_scores:{} };
-                }
-                payload={
+                } payload={
     		    endpoint: aiOptions.endpoint,
     		    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
     		    ||'omni-moderation-latest',
     		    input: parts
 		};
             } else if (embeddingMode) {
-                payload={
+                const rawItems=aiOptions.input??aiOptions.messages??'';
+                const isEmpty=Array.isArray(rawItems)?rawItems.length===0
+                    :String(rawItems??'').trim()==='';
+                if (isEmpty) {
+                    console.warn('[EMBEDDINGS] empty input, returning empty vectors');
+                    return [];
+                } payload={
                     ...buildEmbeddingsOptions(aiOptions),
                     endpoint: aiOptions.endpoint,
                     query: (aiOptions.query??'').trim()||'.'
@@ -616,8 +616,7 @@ async function callAI(aiOptions,maxRetries=3) {
 		};
             } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
-            }
-            const hasBlobs=Array.isArray(payload?.messages)&&payload.messages.some(m=>
+            } const hasBlobs=Array.isArray(payload?.messages)&&payload.messages.some(m=>
                 Array.isArray(m.content)&&m.content.some(p=>p?.file?.blob||p?.image?.blob));
             const requestInit=hasBlobs?await buildMultipartRequest(payload)
                 :{ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
@@ -680,7 +679,10 @@ async function AI(input) {
             } return await RERANK(query,docs);
         } if (isEmbeddingsEndpoint(endpoint)) {
             const ctx=await buildRequestContext(normalized,false,false);
-	    const texts=chunkText(ctx.text); const vectors=await callAI({
+            if ((ctx.text??'').trim()==='') {
+                console.warn('[EMBEDDINGS] empty input skipped');
+                return '**Embeddings:** input is empty, nothing to embed.';
+            } const texts=chunkText(ctx.text); const vectors=await callAI({
                 endpoint: endpoint, model: model, input: texts, input_type: 'document',
             }); if (Array.isArray(vectors)) {
                 const store=loadEmbeddingStore(); const stamp=new Date().toISOString();
@@ -778,9 +780,10 @@ function cosineSimilarity(a,b) {
 }
 async function INDEX_TEXT(text,alreadyEnriched=false) {
     const endpoint=buildEndpoint(); const model=(profileModel.value).trim();
-    let textToEmbed=text;
-    if (!alreadyEnriched) {
+    let textToEmbed=text; if (!alreadyEnriched) {
         textToEmbed=await enrichWithRepoCrawler(text);
+    } if (String(textToEmbed??'').trim()==='') {
+        console.warn('[INDEX_TEXT] empty input skipped'); return 0;
     } const texts=chunkText(textToEmbed);
     const vectors=await callAI({
         endpoint: endpoint.trim(), model: model,
