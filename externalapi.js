@@ -690,24 +690,29 @@ async function AI(input) {
 		}); return moderationsToMarkdown(verdict);
             } catch (error) {
                 console.error('[MODERATIONS]',error.message);
-                return `**Moderations:** request failed — ${error.message}`;
+                return `**Moderations:** request failed - ${error.message}`;
             }
         } let historyArr=(authstate())?jsonarr(loadFile(profileSessionID.value+'_files/artificial_intelligence.json')):[];
-        let contextBlock=''; if (loadEmbeddingStore().length>0) {
+        let contextBlock='';
+        const withContext=(profileContext.value!=0);
+        if (withContext&&loadEmbeddingStore().length>0) {
             try {
                 const found=await SEMANTIC_SEARCH(normalized);
                 if (typeof found==='string'&&found!=='') {
                     contextBlock=`\n\nRelevant context from your index:\n${found}`;
                 }
             } catch (error) { console.warn('semantic retrieval skipped:',error); }
-        } const ctx=await buildRequestContext(normalized,false,true,contextBlock);
-        const enrichedInput=ctx.text; try {
-            const indexed=await INDEX_TEXT(enrichedInput, true);
-            console.log('[AI] auto-indexed:', indexed ?? 0, 'chunks');
+        } const ctx=await buildRequestContext(normalized,false,withContext,contextBlock);
+        const enrichedInput=ctx.text;
+        try {
+            const indexed=await INDEX_TEXT(enrichedInput,true);
+            console.log('[AI] auto-indexed:',indexed??0,'chunks');
         } catch (error) { console.warn('auto-indexing skipped:',error); }
+        const finalText=withContext?`${enrichedInput}\n${environmentInfo()}`:enrichedInput;
         const userContent=createUserMessage(
-            `${enrichedInput}\n${envInfo}`,
-            { imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl, attachments: drainPendingAttachments() }
+            finalText,withContext
+                ?{ imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl, attachments: drainPendingAttachments() }
+                :{ attachments: drainPendingAttachments() }
         ); historyArr.push(userContent);
         const aiOptions={ endpoint: endpoint, model: model, messages: historyArr };
         let reply; try {
@@ -716,7 +721,7 @@ async function AI(input) {
             if (String(error?.message??'').includes('image input')) {
                 console.warn('Model does not support image input, retrying without attachments');
                 historyArr[historyArr.length-1]=createUserMessage(
-                    `${enrichedInput}${contextBlock}${filesBlock}\n${envInfo}`,{}
+                    withContext?`${enrichedInput}\n${environmentInfo()}`:enrichedInput, {}
                 );
                 reply=await callAI(aiOptions);
             } else { throw error; }
