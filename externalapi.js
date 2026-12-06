@@ -570,20 +570,27 @@ async function callAI(aiOptions,maxRetries=3) {
             let payload; if (rerankMode) {
                 payload=buildRerankOptions(aiOptions);
             } else if (moderationMode) {
-        	let modInputCheck=aiOptions.input;
-        	if (modInputCheck===undefined&&Array.isArray(aiOptions.messages)) {
-            	    modInputCheck=aiOptions.messages.map(m=>{
+                let modInput=aiOptions.input;
+                if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
+                    modInput=aiOptions.messages.map(m=>{
                         const c=m.content; return (typeof c==='string')?c
-                	:(Array.isArray(c)?c.filter(p=>p.type==='text').map
-			(p=>p.text??'').join('\n'):'');
-            	    }).filter(t=>t!=='').join('\n');
-        	} const emptyRequest=String(modInputCheck??'').trim()===''
-                &&!aiOptions.imgUrl&&!aiOptions.audioUrl;
-        	if (emptyRequest) {
-            	    console.warn('[MODERATIONS] empty request, returning neutral verdict');
-            	    return { flagged:false, categories:{}, category_scores:{} };
-        	}
-    	    } else if (embeddingMode) {
+                        :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>
+			    p.text??''
+			).join('\n'):'');
+                    }).filter(t=>t!=='').join('\n');
+                } const emptyRequest=String(modInput??'').trim()===''
+                    &&!aiOptions.imgUrl&&!aiOptions.audioUrl;
+                if (emptyRequest) {
+                    console.warn('[MODERATIONS] empty request, returning neutral verdict');
+                    return { flagged:false, categories:{}, category_scores:{} };
+                } payload={
+    		    endpoint: aiOptions.endpoint,
+    		    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
+    		    ||'omni-moderation-latest', input: modInput??'',
+    		    image_url: aiOptions.imgUrl||undefined,
+    		    audio_url: aiOptions.audioUrl||undefined
+		};
+            } else if (embeddingMode) {
                 payload={
                     ...buildEmbeddingsOptions(aiOptions),
                     endpoint: aiOptions.endpoint,
@@ -600,7 +607,7 @@ async function callAI(aiOptions,maxRetries=3) {
 		};
             } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
-            } const hasBlobs=Array.isArray(payload.messages)&&payload.messages.some(m=>
+            } const hasBlobs=Array.isArray(payload?.messages)&&payload.messages.some(m=>
                 Array.isArray(m.content)&&m.content.some(p=>p?.file?.blob||p?.image?.blob));
             const requestInit=hasBlobs?await buildMultipartRequest(payload)
                 :{ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
