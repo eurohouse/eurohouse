@@ -570,17 +570,34 @@ async function callAI(aiOptions,maxRetries=3) {
             let payload; if (rerankMode) {
                 payload=buildRerankOptions(aiOptions);
             } else if (moderationMode) {
-                const parts=[]; if (String(modInput??'').trim()!=='') {
+                let modInput=aiOptions.input;
+                if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
+                    modInput=aiOptions.messages.map(m=>{
+                        const c=m.content; return (typeof c==='string')?c
+                        :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>
+			    p.text??''
+			).join('\n'):'');
+                    }).filter(t=>t!=='').join('\n');
+                }
+                const parts=[];
+                if (String(modInput??'').trim()!=='') {
                     parts.push({ type: 'text', text: modInput });
-                } if (aiOptions.imgUrl) {
+                }
+                if (aiOptions.imgUrl) {
                     parts.push({ type: 'image_url', image_url: { url: aiOptions.imgUrl } });
-                } if (aiOptions.audioUrl) {
+                }
+                if (aiOptions.audioUrl) {
                     parts.push({ type: 'audio_url', audio_url: { url: aiOptions.audioUrl } });
-                } payload={
+                }
+                if (parts.length===0) {
+                    console.warn('[MODERATIONS] empty request, returning neutral verdict');
+                    return { flagged:false, categories:{}, category_scores:{} };
+                }
+                payload={
     		    endpoint: aiOptions.endpoint,
     		    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
     		    ||'omni-moderation-latest',
-    		    input: parts.length>0?parts:''
+    		    input: parts
 		};
             } else if (embeddingMode) {
                 payload={
@@ -599,7 +616,8 @@ async function callAI(aiOptions,maxRetries=3) {
 		};
             } else {
                 payload={ ...aiOptions, endpoint: aiOptions.endpoint };
-            } const hasBlobs=Array.isArray(payload?.messages)&&payload.messages.some(m=>
+            }
+            const hasBlobs=Array.isArray(payload?.messages)&&payload.messages.some(m=>
                 Array.isArray(m.content)&&m.content.some(p=>p?.file?.blob||p?.image?.blob));
             const requestInit=hasBlobs?await buildMultipartRequest(payload)
                 :{ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
