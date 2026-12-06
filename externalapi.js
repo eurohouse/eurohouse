@@ -570,25 +570,17 @@ async function callAI(aiOptions,maxRetries=3) {
             let payload; if (rerankMode) {
                 payload=buildRerankOptions(aiOptions);
             } else if (moderationMode) {
-                let modInput=aiOptions.input;
-                if (modInput===undefined&&Array.isArray(aiOptions.messages)) {
-                    modInput=aiOptions.messages.map(m=>{
-                        const c=m.content; return (typeof c==='string')?c
-                        :(Array.isArray(c)?c.filter(p=>p.type==='text').map(p=>
-			    p.text??''
-			).join('\n'):'');
-                    }).filter(t=>t!=='').join('\n');
-                } const emptyRequest=String(modInput??'').trim()===''
-                    &&!aiOptions.imgUrl&&!aiOptions.audioUrl;
-                if (emptyRequest) {
-                    console.warn('[MODERATIONS] empty request, returning neutral verdict');
-                    return { flagged:false, categories:{}, category_scores:{} };
+                const parts=[]; if (String(modInput??'').trim()!=='') {
+                    parts.push({ type: 'text', text: modInput });
+                } if (aiOptions.imgUrl) {
+                    parts.push({ type: 'image_url', image_url: { url: aiOptions.imgUrl } });
+                } if (aiOptions.audioUrl) {
+                    parts.push({ type: 'audio_url', audio_url: { url: aiOptions.audioUrl } });
                 } payload={
     		    endpoint: aiOptions.endpoint,
     		    model: String(aiOptions.model??'').replace(/^[^/]+\//,'')
-    		    ||'omni-moderation-latest', input: modInput??'',
-    		    image_url: aiOptions.imgUrl||undefined,
-    		    audio_url: aiOptions.audioUrl||undefined
+    		    ||'omni-moderation-latest',
+    		    input: parts.length>0?parts:''
 		};
             } else if (embeddingMode) {
                 payload={
@@ -618,7 +610,7 @@ async function callAI(aiOptions,maxRetries=3) {
 		    const retryAfter=parseInt(response.headers.get('Retry-After'))
 		    ||1000*retries; await sleep(retryAfter); continue;
                 } const text=await response.text();
-                throw new Error(`API Error ${response.status}`);
+                throw new Error(`API Error ${response.status}: ${text.slice(0,300)}`);
             } const data=await response.json();
             if (data&&data.error) {
                 console.error('API Error:',data.error); return null;
