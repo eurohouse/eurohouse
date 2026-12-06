@@ -683,11 +683,12 @@ async function AI(input) {
 	    });
         } if (isModerationsEndpoint(endpoint)) {
             try {
-                const ctx=await buildRequestContext(normalized,false,true);
-		const verdict=await callAI({
-    		    endpoint: endpoint, model: model,
-    		    input: ctx.text, imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
-		}); return moderationsToMarkdown(verdict);
+                const withContext=(profileContext.value!=0);
+                const ctx=await buildRequestContext(normalized,false,withContext);
+                const verdict=await callAI({
+                    endpoint: endpoint, model: model,
+                    input: ctx.text, imgUrl: ctx.imgUrl, audioUrl: ctx.audioUrl
+                }); return moderationsToMarkdown(verdict);
             } catch (error) {
                 console.error('[MODERATIONS]',error.message);
                 return `**Moderations:** request failed - ${error.message}`;
