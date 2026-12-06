@@ -84,10 +84,14 @@ if (/model|embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
 .parse(getAIRecordContent(profileUserAICurNum.value,profileEndpoint.value)));
 }">
     <input type="image" class="power" id="buttonTrash" onmouseover="soundButton();" src="<?=$prefix[3].'trash.webp';?>" onclick="soundClick(); promptGPT.value=''; markdown_disp.innerHTML=''; if (authstate()) {
-        set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
+    if (/model|embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
         set(profileSessionID.value+'_files/embeddings.json','[]','rw');
-        profileUserAICurNum.value=0; profileUserEmbedCurNum.value=0;
-    }">
+	profileUserEmbedCurNum.value=0;
+    } else {
+	set(profileSessionID.value+'_files/artificial_intelligence.json','[]','rw');
+	profileUserAICurNum.value=0;
+    }
+}">
     <?php } ?><br>
     <input id="buttonAIFileForm" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].'open.webp';?>" title="<?=term('Upload File For AI',$settings,$session);?>" onclick="soundClick(); pickContextFiles();">
     <input type="text" id="promptGPT" style="width:67%;" placeholder="<?=term("Ask artificial intelligence anything",$settings,$session);?>" value="" onkeydown="if (event.keyCode==13) {
