@@ -692,7 +692,10 @@ async function AI(input) {
             } return embeddingsToMarkdown(texts,vectors,model);
         } if (isDecisionEndpoint(endpoint)) {
             const parts=splitDecisionInput(normalized);
-            const ctx=await buildRequestContext((parts[0]??''),false,true);
+            if (parts.length===0) {
+                console.warn('[DECISIONS] empty request skipped');
+                return '**Decisions:** nothing to decide (input and options are empty).';
+            } const ctx=await buildRequestContext((parts[0]??''),false,true);
 	    const options=parts.slice(1); return await callAI({
     		endpoint: endpoint, model: model,
     		input: ctx.text, options: options,
