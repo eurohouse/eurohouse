@@ -175,7 +175,6 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-
 function drawClock(h,m,s) {
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) return; var now=new Date();
@@ -221,7 +220,6 @@ function drawHand(ctx,angle,length,width,color) {
     ctx.strokeStyle=color; ctx.moveTo(0,0);
     ctx.lineTo(0,-length); ctx.stroke(); ctx.restore();
 }
-
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
     var data={}; var res=''; if (/model|embed|rerank|decision|moderation/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);
