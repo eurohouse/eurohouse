@@ -184,7 +184,7 @@ function drawClock(h,m,s) {
     if (!isFinite(mv)||mv<0||mv>59) mv=now.getMinutes();
     if (!isFinite(sv)||sv<0||sv>59) sv=now.getSeconds();
     var hours=hv%12, minutes=mv, seconds=sv;
-    var size=Math.min(canvas.clientWidth, canvas.clientHeight);
+    var size=Math.min(canvas.clientWidth,canvas.clientHeight);
     if (size<10) return; var dpr=window.devicePixelRatio||1;
     var px=Math.round(size*dpr);
     if (canvas.width!==px) { canvas.width=px; canvas.height=px; }
@@ -193,26 +193,27 @@ function drawClock(h,m,s) {
     ctx.clearRect(0,0,size,size);
     ctx.translate(size/2,size/2); var r=size*0.45;
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
-    ctx.fillStyle='#181818'; ctx.fill();
-    ctx.lineWidth=r*0.05; ctx.strokeStyle='#d4af37';
+    ctx.fillStyle=profileClockBackColor.value; ctx.fill();
+    ctx.lineWidth=r*0.05; ctx.strokeStyle=profileClockStrokeColor.value;
     ctx.stroke(); for (var i=0; i<60; i++) {
         var angle=i*Math.PI/30; var isHourMark=i%5===0;
         ctx.save(); ctx.rotate(angle);
         ctx.beginPath(); ctx.moveTo(0,-r*0.92);
         ctx.lineTo(0,-r*(isHourMark?0.80:0.87));
         ctx.lineWidth=isHourMark?r*0.025:r*0.025;
-        ctx.strokeStyle=isHourMark?'#ffffff':'#ffffff';
+        ctx.strokeStyle=isHourMark?profileClockHourMarkColor.value
+:profileClockMinuteMarkColor.value;
         ctx.stroke(); ctx.restore();
     } ctx.font='bold '+(r*0.20)+'px euro';
-    ctx.fillStyle='#e0e0e0'; ctx.textBaseline='middle';
+    ctx.fillStyle=profileClockTextColor.value; ctx.textBaseline='middle';
     ctx.textAlign='center'; for (var num=1; num<=12; num++) {
         var ang=num*Math.PI/6;
         ctx.fillText(num.toString(),Math.sin(ang)*r*0.67,-Math.cos(ang)*r*0.67);
-    } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,'#ffffff');
-    drawHand(ctx,(minutes+seconds/60)*Math.PI/30,r*0.75,r*0.04,'#ffffff');
-    drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.035,'#e63946');
+    } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,profileClockHourHandColor.value);
+    drawHand(ctx,(minutes+seconds/60)*Math.PI/30,r*0.75,r*0.04,profileClockMinuteHandColor.value);
+    drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.035,profileClockSecondHandColor.value);
     ctx.beginPath(); ctx.arc(0,0,r*0.04,0,2*Math.PI);
-    ctx.fillStyle='#d4af37'; ctx.fill();
+    ctx.fillStyle=profileClockOuterColor.value; ctx.fill();
 }
 function drawHand(ctx,angle,length,width,color) {
     ctx.save(); ctx.rotate(angle); ctx.beginPath();
