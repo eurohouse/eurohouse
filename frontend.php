@@ -175,27 +175,6 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-
-function hexToRgb(hex) {
-    let h=String(hex??'').trim().replace('#','');
-    if (h.length===3) h=h.split('').map(c=>c+c).join('');
-    const n=parseInt(h,16);
-    if (!isFinite(n)) return { r:128, g:128, b:128 };
-    return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
-}
-function shadeColor(hex,percent) {
-    const {r,g,b}=hexToRgb(hex);
-    const f=(v)=>Math.round(Math.max(0,Math.min(255,
-        percent>0?v+(255-v)*percent:v*(1+percent))));
-    return `rgb(${f(r)},${f(g)},${f(b)})`;
-}
-function makeGradient(ctx,x0,y0,x1,y1,color) {
-    const g=ctx.createLinearGradient(x0,y0,x1,y1);
-    g.addColorStop(0,shadeColor(color,0.4));
-    g.addColorStop(1,shadeColor(color,-0.4));
-    return g;
-}
-
 function drawClock(h,m,s) {
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) return; var now=new Date();
@@ -212,47 +191,38 @@ function drawClock(h,m,s) {
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,size,size);
     ctx.translate(size/2,size/2); var r=size*0.45;
+    var grad=ctx.createRadialGradient(0,-r*0.25,r*0.15, 0,0,r);
+    grad.addColorStop(0,profileClockBackColor.value);
+    grad.addColorStop(1,profileClockArcBackColor.value);
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
-    var faceGrad=ctx.createRadialGradient(0,-r*0.35,r*0.1,0,0,r);
-    faceGrad.addColorStop(0,shadeColor(profileClockBackColor.value,0.3));
-    faceGrad.addColorStop(1,shadeColor(profileClockBackColor.value,-0.15));
-    ctx.fillStyle=faceGrad; ctx.fill();
-    ctx.lineWidth=r*0.05;
-    ctx.strokeStyle=makeGradient(ctx,-r,-r,r,r,profileClockStrokeColor.value);
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.lineWidth=r*0.05; ctx.strokeStyle=profileClockStrokeColor.value;
     ctx.stroke(); for (var i=0; i<60; i++) {
         var angle=i*Math.PI/30; var isHourMark=i%5===0;
-        var markColor=isHourMark?profileClockHourMarkColor.value
-            :profileClockMinuteMarkColor.value;
         ctx.save(); ctx.rotate(angle);
-        var inner=-r*(isHourMark?0.80:0.87);
-        var tickGrad=makeGradient(ctx,0,-r*0.92,0,inner,markColor);
         ctx.beginPath(); ctx.moveTo(0,-r*0.92);
-        ctx.lineTo(0,inner);
-        ctx.lineWidth=r*0.025; ctx.strokeStyle=tickGrad;
+        ctx.lineTo(0,-r*(isHourMark?0.80:0.87));
+        ctx.lineWidth=isHourMark?r*0.025:r*0.025;
+        ctx.strokeStyle=isHourMark?profileClockHourMarkColor.value
+:profileClockMinuteMarkColor.value;
         ctx.stroke(); ctx.restore();
     } ctx.font=(r*0.20)+'px euro';
-    ctx.textBaseline='middle';
+    ctx.fillStyle=profileClockTextColor.value; ctx.textBaseline='middle';
     ctx.textAlign='center'; for (var num=1; num<=12; num++) {
         var ang=num*Math.PI/6;
-        var x=Math.sin(ang)*r*0.67, y=-Math.cos(ang)*r*0.67;
-        ctx.fillStyle=makeGradient(ctx,x,y-r*0.12,x,y+r*0.12,profileClockTextColor.value);
-        ctx.fillText(num.toString(),x,y);
+        ctx.fillText(num.toString(),Math.sin(ang)*r*0.67,-Math.cos(ang)*r*0.67);
     } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,profileClockHourHandColor.value);
     drawHand(ctx,(minutes+seconds/60)*Math.PI/30,r*0.75,r*0.04,profileClockMinuteHandColor.value);
     drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.035,profileClockSecondHandColor.value);
     ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
-    var hubGrad=ctx.createRadialGradient(-r*0.015,-r*0.015,0,0,0,r*0.05);
-    hubGrad.addColorStop(0,shadeColor(profileClockCenterColor.value,0.5));
-    hubGrad.addColorStop(1,profileClockCenterColor.value);
-    ctx.fillStyle=hubGrad; ctx.fill();
+    ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
 function drawHand(ctx,angle,length,width,color) {
     ctx.save(); ctx.rotate(angle); ctx.beginPath();
     ctx.lineWidth=width; ctx.lineCap='round';
-    ctx.strokeStyle=makeGradient(ctx,0,0,0,-length,color);
-    ctx.moveTo(0,0); ctx.lineTo(0,-length); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle=color; ctx.moveTo(0,0);
+    ctx.lineTo(0,-length); ctx.stroke(); ctx.restore();
 }
-
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
     var data={}; var res=''; if (/model|embed|rerank|decision|moderation/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);
