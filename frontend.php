@@ -212,8 +212,8 @@ function drawClock(h,m,s) {
     } drawHand(ctx,(hours+minutes/60+seconds/3600)*Math.PI/6,r*0.5,r*0.045,profileClockHourHandColor.value);
     drawHand(ctx,(minutes+seconds/60)*Math.PI/30,r*0.75,r*0.04,profileClockMinuteHandColor.value);
     drawHand(ctx,seconds*Math.PI/30,r*0.85,r*0.035,profileClockSecondHandColor.value);
-    ctx.beginPath(); ctx.arc(0,0,r*0.04,0,2*Math.PI);
-    ctx.fillStyle=profileClockOuterColor.value; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
+    ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
 function drawHand(ctx,angle,length,width,color) {
     ctx.save(); ctx.rotate(angle); ctx.beginPath();
