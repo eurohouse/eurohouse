@@ -3,5 +3,9 @@
 <div class='customPanel' style="width:100%;height:240px;left:0px;top:0px;">
     <div class="clock-holder" style="height:calc(100% - 20px);aspect-ratio:1/1;margin:10px auto;position:relative;">
         <canvas id="clockCanvas" style="display:block;position:absolute;inset:0;width:100%;height:100%;"></canvas>
+	<label class="custom-checkbox-wrapper">
+    <input type="checkbox" id="enableTickerTumblr" class="custom-checkbox-input" value="<?=$session['ticker'];?>" <?=($session['ticker']!=0)?'checked':'';?> onchange="setdata('ticker',flip(profileTicker.value));">
+    <span class="custom-checkbox-box"></span>
+    <span class="custom-checkbox-label"><?=term('Clock Tick Sound',$settings,$session);?></span> 
     </div>
 </div>
