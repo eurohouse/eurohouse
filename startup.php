@@ -22,7 +22,16 @@ window.onload=function() {
     }
 };
 $(document).ready(function() {
-    <?php foreach ($settings['runtime']['intervals'] as $key=>$val) { ?>
+    <?php $settings['runtime']['intervals']=[
+	"subscriptions"=>3000,
+        "repository"=>3000,
+        "messenger"=>3000,
+        "sticky_notes"=>2000,
+        "world_clock"=>1000,
+        "visual_effects"=>2000,
+        "wallpaper_engine"=>2000
+    ];
+    foreach ($settings['runtime']['intervals'] as $key=>$val) { ?>
         setInterval(<?=$key;?>,<?=$val;?>);
     <?php } ?>
 });
