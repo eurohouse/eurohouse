@@ -15,7 +15,7 @@ function valarr(string $str,$y='; ',$x=': '): array {
 function getConstants() {
     $files=str_replace('./','',(glob('./constant_*.json')));
     $settings=[]; foreach ($files as $file) {
-	$settings[str_replace('./constant_','',(str_replace('.json','',$file)))]=fileopen($file);
+	$settings[str_replace('constant_','',(str_replace('.json','',$file)))]=fileopen($file);
     } return $settings;
 }
 function getCurrentWebAddr($mode='socket',$output='address',$proto='any') {
