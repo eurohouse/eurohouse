@@ -1,5 +1,8 @@
 <?php error_reporting(0); $websiteID=basename(__DIR__);
-include 'functions.php'; $settings=getConstants();
+include 'functions.php'; $constantFiles=str_replace('./','',(glob('./constant_*.json')));
+    $settings=[]; foreach ($constantFiles as $constantFile) {
+	$settings[str_replace('./constant_','',(str_replace('.json','',$constantFile)))]=fileopen($constantFile);
+    }
 include 'autoload.php'; if (!file_exists('.tmp')) {
     mkdir('.tmp'); chmod('.tmp',0777);
 } foreach ($settings['runtime']['viewport'] as $key=>$val) { $viewportStr.=$key.'='.$val.', '; } $viewportParam=substr($viewportStr,0,-2);

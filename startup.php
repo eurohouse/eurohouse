@@ -22,9 +22,9 @@ window.onload=function() {
     }
 };
 $(document).ready(function() {
-    <?php /*foreach ($settings['runtime']['intervals'] as $key=>$val) { ?>
+    <?php foreach ($settings['runtime']['intervals'] as $key=>$val) { ?>
         setInterval(<?=$key;?>,<?=$val;?>);
-    <?php }*/ ?>
+    <?php } ?>
 });
 function subscriptions() {
     $.ajax({
