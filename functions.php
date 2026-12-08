@@ -829,8 +829,8 @@ function wordfx($word,$super,array $voc,array $ses) {
                 $res=(isset($voc['locale']['quarter'][$uni][$quarter]))?$voc['locale']['quarter'][$uni][$quarter]:$voc['locale']['quarter']['default'][$quarter]; break;
             case '[semester]':
                 $whichMonth=date('n')-1;
-                $quarter1=(($whichMonth>1)&&($whichMonth<8))?1:2;
-                $quarter2=(($whichMonth>1)&&($whichMonth<8))?3:0;
+                $quarter1=(($whichMonth>1)&&($whichMonth<8))?1:3;
+                $quarter2=(($whichMonth>1)&&($whichMonth<8))?2:0;
                 $res1=(isset($voc['locale']['quarter'][$uni][$quarter1]))?$voc['locale']['quarter'][$uni][$quarter1]:$voc['locale']['quarter']['default'][$quarter1];
                 $res2=(isset($voc['locale']['quarter'][$uni][$quarter2]))?$voc['locale']['quarter'][$uni][$quarter2]:$voc['locale']['quarter']['default'][$quarter2];
                 $res=$res1.((in_array($uni,$voc['locale']['exceptions']['quarter_pair_hyphen']))?'-':'/').$res2; break;
