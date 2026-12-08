@@ -20,7 +20,6 @@
         "playing": 0,
         "shuffle": 1,
         "morse": 0,
-	"ticker": 0,
         "separator": " ",
         "numeric": "0123456789ABCDEF",
         "autoplay": 1,
