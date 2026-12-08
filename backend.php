@@ -1,7 +1,7 @@
 <?php error_reporting(0); $websiteID=basename(__DIR__);
 include 'functions.php'; $constantFiles=str_replace('./','',(glob('./constant_*.json')));
     $settings=[]; foreach ($constantFiles as $constantFile) {
-	$settings[str_replace('./constant_','',(str_replace('.json','',$constantFile)))]=fileopen($constantFile);
+	$settings[str_replace('constant_','',(str_replace('.json','',$constantFile)))]=fileopen($constantFile);
     }
 include 'autoload.php'; if (!file_exists('.tmp')) {
     mkdir('.tmp'); chmod('.tmp',0777);
