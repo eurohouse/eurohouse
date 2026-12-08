@@ -12,6 +12,12 @@ function valarr(string $str,$y='; ',$x=': '): array {
         $newArr[$newStr[0]]=$newStr[1];
     } return $newArr;
 }
+function getConstants() {
+    $files=str_replace('./','',(glob('./constant_*.json')));
+    $settings=[]; foreach ($files as $file) {
+	$settings[str_replace('./constant_','',(str_replace('.json','',$file)))]=fileopen($file);
+    } return $settings;
+}
 function getCurrentWebAddr($mode='socket',$output='address',$proto='any') {
     $defaultAddr=($proto==='ipv4')?'127.0.0.1':'::1';
     $defaultPort='80';

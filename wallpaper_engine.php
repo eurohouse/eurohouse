@@ -1,5 +1,4 @@
-<?php include 'functions.php';
-$userSettings=fileopen('settings.json');
+<?php include 'functions.php'; $userSettings=getConstants();
 $requestMode=(isset($_REQUEST['mode']))?$_REQUEST['mode']:'';
 $appTitle=fileopen('eurohouse.package.json')['title'];
 $cookie=whichCookie($userSettings['reserve']['unauthorized']);

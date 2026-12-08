@@ -23,10 +23,10 @@ $indexUsers=str_replace('_files','',str_replace('./','',(glob('./*_files',GLOB_O
 <?php
 foreach ($indexUsers as $value) {
     if (file_exists($value.'_files/profile.json')) {
-        $profData=fileopen($value.'_files/profile.json',$settings['defaults']);
-        $profIcon=(file_exists($prefix[0].$profData['avatar'].'.webp'))?$prefix[0].$profData['avatar'].'.webp':$prefix[0].$settings['defaults']['avatar'].'.webp';
+        $profData=fileopen($value.'_files/profile.json',$settings['defaults']['profile']);
+        $profIcon=(file_exists($prefix[0].$profData['avatar'].'.webp'))?$prefix[0].$profData['avatar'].'.webp':$prefix[0].$settings['defaults']['profile']['avatar'].'.webp';
     } else {
-        $profData=$settings['defaults'];
+        $profData=$settings['defaults']['profile'];
         $profIcon=$profData['avatar'].'.webp';
     }
     ?>

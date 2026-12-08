@@ -37,7 +37,7 @@ if (/embed|rerank|decision|moderation/.test(profileEndpoint.value)) {
 	<input type="image" class="power" id="buttonParamBackspace" onmouseover="soundButton();" src="<?=$prefix[3].'backspace.webp';?>" onclick="soundClick(); setAIModel.value=''; setdata('model',setAIModel.value);"><br>
 	<input id="buttonSwitchContext" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['context']!=0)?'menu.webp':'list.webp');?>" title="<?=term('Switch Data Input Context',$settings,$session);?>" onclick="soundClick(true); setdata('context',flip(profileContext.value));">
 	<select id="endpointVersionPicker" style="width:13%;" onchange="setdata('endpoint_version',endpointVersionPicker.options[endpointVersionPicker.selectedIndex].id);">
-        <?php foreach ($settings['endpoint_versions'] as $val) { ?>
+        <?php foreach ($settings['endpoints']['versions'] as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint_version']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
         <select id="endpointPicker" style="width:<?=(isAuthorized())?43:70;?>%;" onchange="setdata('endpoint',endpointPicker.options[endpointPicker.selectedIndex].id);
@@ -51,7 +51,7 @@ snakeToCamel((profileEndpoint.value).trim().replaceAll('/','_'))).value);
     setAIModel.value=profileRedirectChat.value;
     setdata('model',profileRedirectChat.value);
 }">
-        <?php foreach ($settings['endpoints'] as $val) { ?>
+        <?php foreach ($settings['endpoints']['functions'] as $val) { ?>
             <option id="<?=$val;?>" <?php if ($session['endpoint']==$val) { ?> selected <?php } ?>><?=$val;?></option><?php } ?>
         </select>
     <?php if (isAuthorized()) { ?>

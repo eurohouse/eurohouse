@@ -44,10 +44,10 @@
         foreach ($postRequest as $key=>$value) { ?>
             <input type='hidden' id="<?='postRequest'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
-	foreach ($settings['defaults'] as $key=>$value) { ?>
+	foreach ($settings['defaults']['profile'] as $key=>$value) { ?>
             <input type='hidden' id="<?='profileSetup'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
-	foreach ($settings['subscriptions'] as $key=>$value) { ?>
+	foreach ($settings['defaults']['subscription'] as $key=>$value) { ?>
             <input type='hidden' id="<?='profileSetupSubscr'.snakeToCamel($key);?>" value="<?=$value;?>">
         <?php }
         foreach ($session as $key=>$value) { ?>
@@ -62,7 +62,7 @@
         foreach ($downloadChannel as $key=>$value) { ?>
             <input type='hidden' id='<?='downloadChannel'.md5($key);?>' value="<?=$value;?>">
         <?php } ?>
-        <input type='hidden' id='profilePangram' value="<?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>">
+        <input type='hidden' id='profilePangram' value="<?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>">
         <input type='hidden' id='profileLocalizedPageName' value="<?=$curModeLangName;?>">
 	<input type='hidden' id='profileCurrentIPSocket' value="<?=getCurrentWebAddr('socket','socket');?>">
         <input type='hidden' id='profileEffects' value="">

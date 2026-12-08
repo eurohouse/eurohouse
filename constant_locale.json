@@ -1,0 +1,3364 @@
+{
+    "angle": {
+        "FR": {
+            "coefficient": 0.2777777777777778,
+            "sign": {
+                "pre": "",
+                "post": "%"
+            }
+        },
+        "GB": {
+            "coefficient": 0.2777777777777778,
+            "sign": {
+                "pre": "",
+                "post": "%"
+            }
+        },
+        "LR": {
+            "coefficient": 0.01746031746031746,
+            "sign": {
+                "pre": "",
+                "post": ""
+            }
+        },
+        "MM": {
+            "coefficient": 0.01746031746031746,
+            "sign": {
+                "pre": "",
+                "post": ""
+            }
+        },
+        "US": {
+            "coefficient": 0.01746031746031746,
+            "sign": {
+                "pre": "",
+                "post": ""
+            }
+        },
+        "default": {
+            "coefficient": 1,
+            "sign": {
+                "pre": "",
+                "post": "°"
+            }
+        }
+    },
+    "anno": {
+        "AD": "Años",
+        "AE": "سنين",
+        "AL": "vjet",
+        "AM": "տարի",
+        "AR": "Años",
+        "AT": "Jahre",
+        "AZ": "illər",
+        "BE": "Années",
+        "BG": "години",
+        "BR": "Anos",
+        "BY": "гадоў",
+        "CH": "Anno",
+        "CL": "Años",
+        "CN": "岁",
+        "CY": "έτη",
+        "CZ": "let",
+        "DD": "Jahre",
+        "DE": "Jahre",
+        "DK": "år",
+        "DR": "Jahre",
+        "EE": "aastat",
+        "ES": "Años",
+        "FI": "vuotta",
+        "FR": "Années",
+        "GE": "წლები",
+        "GR": "έτη",
+        "HE": "Jahre",
+        "HR": "godina",
+        "HU": "évre",
+        "ID": "tahun",
+        "IE": "blianta",
+        "IL": "שנים",
+        "IN": "साल",
+        "IQ": "سنين",
+        "IR": "سنين",
+        "IS": "ár",
+        "IT": "Anni",
+        "JP": "岁",
+        "KG": "жыл",
+        "KH": "ឆ្នាំ",
+        "KP": "나이",
+        "KR": "나이",
+        "KW": "سنين",
+        "KZ": "жылдар",
+        "LA": "ປີ",
+        "LI": "Jahre",
+        "LK": "वर्षाः",
+        "LT": "metų",
+        "LU": "Joer",
+        "LV": "gadiem",
+        "MC": "Années",
+        "MD": "Ani",
+        "MG": "taona",
+        "MK": "години",
+        "MM": "နှစ်များ",
+        "MN": "жил",
+        "MX": "Años",
+        "MY": "tahun",
+        "NL": "jaar",
+        "NO": "år",
+        "NP": "ལོ",
+        "PH": "taon",
+        "PL": "lata",
+        "PT": "Anos",
+        "QA": "سنين",
+        "RO": "Ani",
+        "RR": "летъ",
+        "RS": "године",
+        "RU": "лет",
+        "SA": "سنين",
+        "SE": "år",
+        "SI": "leta",
+        "SK": "rokov",
+        "SM": "Anni",
+        "SP": "Anno",
+        "TH": "ปี",
+        "TJ": "сол",
+        "TM": "ýyllar",
+        "TR": "yıllar",
+        "TW": "歲",
+        "UA": "років",
+        "UZ": "yillar",
+        "VA": "Anno",
+        "VN": "năm",
+        "ZA": "Jare",
+        "default": "Age"
+    },
+    "body_sizes": {
+        "AE": {
+            "coefficient": 1,
+            "sign": "سم"
+        },
+        "BG": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "BY": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "CN": {
+            "coefficient": 1,
+            "sign": "厘米"
+        },
+        "CY": {
+            "coefficient": 1,
+            "sign": "εκ"
+        },
+        "GB": {
+            "coefficient": 0.393701,
+            "inch": "true",
+            "sign": "in"
+        },
+        "GR": {
+            "coefficient": 1,
+            "sign": "εκ"
+        },
+        "IQ": {
+            "coefficient": 1,
+            "sign": "سم"
+        },
+        "IR": {
+            "coefficient": 1,
+            "sign": "سم"
+        },
+        "JP": {
+            "coefficient": 1,
+            "sign": "厘米"
+        },
+        "KP": {
+            "coefficient": 1,
+            "sign": "센티"
+        },
+        "KR": {
+            "coefficient": 1,
+            "sign": "센티"
+        },
+        "KW": {
+            "coefficient": 1,
+            "sign": "سم"
+        },
+        "LR": {
+            "coefficient": 0.393701,
+            "inch": "true",
+            "sign": "in"
+        },
+        "MK": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "MM": {
+            "coefficient": 0.393701,
+            "inch": "true",
+            "sign": "in"
+        },
+        "QA": {
+            "coefficient": 1,
+            "sign": "سم"
+        },
+        "RR": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "RS": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "RU": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "SA": {
+            "coefficient": 1,
+            "sign": "سم"
+        },
+        "TW": {
+            "coefficient": 1,
+            "sign": "公分"
+        },
+        "UA": {
+            "coefficient": 1,
+            "sign": "см"
+        },
+        "US": {
+            "coefficient": 0.393701,
+            "inch": "true",
+            "sign": "in"
+        },
+        "default": {
+            "coefficient": 1,
+            "sign": "cm"
+        }
+    },
+    "continent": {
+        "CH": {
+            "Africa": "Terra Africa",
+            "America": "Terra Americae",
+            "Antarctica": "Terra Antarctica",
+            "Asia": "Terra Asiae",
+            "Europe": "Terra Europa",
+            "Oceania": "Terra Australis",
+            "Worldwide": "Orbis Terrarum"
+        },
+        "CN": {
+            "Africa": "非洲",
+            "America": "美洲",
+            "Antarctica": "南极洲",
+            "Asia": "亚洲",
+            "Europe": "欧洲",
+            "Oceania": "大洋洲",
+            "Worldwide": "全世界"
+        },
+        "CY": {
+            "Africa": "Αφρική",
+            "America": "Αμερική",
+            "Antarctica": "Ανταρκτική",
+            "Asia": "Ασία",
+            "Europe": "Ευρώπη",
+            "Oceania": "Αυστραλία και Ωκεανία",
+            "Worldwide": "Παγκόσμιος"
+        },
+        "GR": {
+            "Africa": "Αφρική",
+            "America": "Αμερική",
+            "Antarctica": "Ανταρκτική",
+            "Asia": "Ασία",
+            "Europe": "Ευρώπη",
+            "Oceania": "Αυστραλία και Ωκεανία",
+            "Worldwide": "Παγκόσμιος"
+        },
+        "JP": {
+            "Africa": "アフリカ",
+            "America": "アメリカ",
+            "Antarctica": "南極大陸",
+            "Asia": "アジア",
+            "Europe": "ヨーロッパ",
+            "Oceania": "オセアニア",
+            "Worldwide": "全世界"
+        },
+        "KP": {
+            "Africa": "아프리카",
+            "America": "아메리카",
+            "Antarctica": "남극대륙",
+            "Asia": "아시아",
+            "Europe": "유럽",
+            "Oceania": "오세아니아",
+            "Worldwide": "세계적인"
+        },
+        "KR": {
+            "Africa": "아프리카",
+            "America": "아메리카",
+            "Antarctica": "남극대륙",
+            "Asia": "아시아",
+            "Europe": "유럽",
+            "Oceania": "오세아니아",
+            "Worldwide": "세계적인"
+        },
+        "RU": {
+            "Africa": "Африка",
+            "America": "Америка",
+            "Antarctica": "Антарктида",
+            "Asia": "Азия",
+            "Europe": "Европа",
+            "Oceania": "Австралия и Океания",
+            "Worldwide": "Международный"
+        },
+        "SP": {
+            "Africa": "Terra Africa",
+            "America": "Terra Americae",
+            "Antarctica": "Terra Antarctica",
+            "Asia": "Terra Asiae",
+            "Europe": "Terra Europa",
+            "Oceania": "Terra Australis",
+            "Worldwide": "Orbis Terrarum"
+        },
+        "TW": {
+            "Africa": "非洲",
+            "America": "美洲",
+            "Antarctica": "南極洲",
+            "Asia": "亞洲",
+            "Europe": "歐洲",
+            "Oceania": "大洋洲",
+            "Worldwide": "全世界"
+        },
+        "UA": {
+            "Africa": "Африка",
+            "America": "Америка",
+            "Antarctica": "Антарктида",
+            "Asia": "Азії",
+            "Europe": "Європа",
+            "Oceania": "Австралії та Океанії",
+            "Worldwide": "По всьому світу"
+        },
+        "VA": {
+            "Africa": "Terra Africa",
+            "America": "Terra Americae",
+            "Antarctica": "Terra Antarctica",
+            "Asia": "Terra Asiae",
+            "Europe": "Terra Europa",
+            "Oceania": "Terra Australis",
+            "Worldwide": "Orbis Terrarum"
+        }
+    },
+    "days": {
+        "AD": "días",
+        "AE": "أيام",
+        "AL": "ditë",
+        "AM": "օրեր",
+        "AR": "días",
+        "AT": "Tage",
+        "AZ": "günlər",
+        "BE": "jours",
+        "BG": "дни",
+        "BR": "dias",
+        "BY": "дні",
+        "CH": "dies",
+        "CL": "días",
+        "CN": "天",
+        "CY": "ημέρες",
+        "CZ": "dny",
+        "DD": "Tage",
+        "DE": "Tage",
+        "DK": "dage",
+        "DR": "Tage",
+        "EE": "päevad",
+        "ES": "días",
+        "FI": "päivää",
+        "FR": "jours",
+        "GE": "დღეები",
+        "GR": "ημέρες",
+        "HE": "Tage",
+        "HR": "dana",
+        "HU": "napok",
+        "ID": "hari",
+        "IE": "laethanta",
+        "IL": "ימים",
+        "IN": "दिन",
+        "IQ": "أيام",
+        "IR": "أيام",
+        "IS": "dagar",
+        "IT": "giorni",
+        "JP": "日",
+        "KG": "күндөр",
+        "KH": "ថ្ងៃ",
+        "KP": "날",
+        "KR": "날",
+        "KW": "أيام",
+        "KZ": "күндер",
+        "LA": "ມື້",
+        "LI": "Tage",
+        "LK": "दिवसाः",
+        "LT": "dienos",
+        "LU": "Deeg",
+        "LV": "dienas",
+        "MC": "jours",
+        "MD": "zile",
+        "MG": "andro",
+        "MK": "денови",
+        "MM": "ရက်များ",
+        "MN": "өдрүүд",
+        "MX": "días",
+        "MY": "hari",
+        "NL": "dagen",
+        "NO": "dager",
+        "NP": "ཉིན།",
+        "PH": "mga araw",
+        "PL": "dni",
+        "PT": "dias",
+        "QA": "أيام",
+        "RO": "zile",
+        "RR": "дней",
+        "RS": "дана",
+        "RU": "дней",
+        "SA": "أيام",
+        "SE": "dagar",
+        "SI": "dni",
+        "SK": "dni",
+        "SM": "giorni",
+        "SP": "dies",
+        "TH": "วัน",
+        "TJ": "рӯзҳо",
+        "TM": "günler",
+        "TR": "günler",
+        "TW": "天",
+        "UA": "дні",
+        "UZ": "kunlar",
+        "VA": "dies",
+        "VN": "ngày",
+        "ZA": "dae",
+        "default": "days"
+    },
+    "exceptions": {
+        "colon_reverse": [
+            "AE",
+            "SA",
+            "IQ",
+            "IR",
+            "KW",
+            "QA"
+        ],
+        "days_concatenate_reverse": [
+            "CN",
+            "JP",
+            "KR",
+            "KP",
+            "AE",
+            "SA",
+            "IQ",
+            "IR",
+            "KW",
+            "QA",
+            "LA",
+            "MM",
+            "KH"
+        ],
+        "meter": {
+            "concatenate_backward": [
+                "CN",
+                "JP",
+                "KR",
+                "KP",
+                "AE",
+                "SA",
+                "IQ",
+                "IR",
+                "KW",
+                "QA",
+                "LA",
+                "MM",
+                "KH"
+            ],
+            "space_forward": [
+                "RU",
+                "RR",
+                "UA",
+                "BG",
+                "BY",
+                "KZ",
+                "KG",
+                "ES",
+                "MX",
+                "AR",
+                "CL",
+                "CO",
+                "CU",
+                "AD",
+                "AG",
+                "FR",
+                "BE",
+                "MC",
+                "TR",
+                "PT",
+                "BR",
+                "RO",
+                "MD",
+                "IT",
+                "SM",
+                "MK",
+                "RS",
+                "SE",
+                "NO",
+                "DE",
+                "DR",
+                "DD",
+                "HE",
+                "AT",
+                "LI",
+                "LU",
+                "ZA",
+                "HU",
+                "LT",
+                "LV",
+                "DK",
+                "GE",
+                "AM",
+                "AZ",
+                "AL",
+                "IL",
+                "CZ",
+                "EE",
+                "IS",
+                "FI",
+                "IE",
+                "HR",
+                "MY",
+                "ID",
+                "NL",
+                "GR",
+                "CY",
+                "PH",
+                "PL",
+                "TH"
+            ]
+        },
+        "quarter_pair_hyphen": [
+            "RU",
+            "UA",
+            "BY",
+            "BG",
+            "RS",
+            "MK"
+        ]
+    },
+    "french": {
+        "AD": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "AG": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "AR": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "AT": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Die Komplementärtage"
+        ],
+        "BG": [
+            "Вандемиере",
+            "Брумер",
+            "Фримере",
+            "Нивоза",
+            "Плувиоза",
+            "Вантозе",
+            "Жерминал",
+            "Флореал",
+            "Прериал",
+            "Месидор",
+            "Термидор",
+            "Фруктидор",
+            "Санскулотид"
+        ],
+        "BR": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Os dias complementares"
+        ],
+        "BY": [
+            "вандэм'ера",
+            "брумера",
+            "фрымера",
+            "ніваза",
+            "плювіёза",
+            "вантоза",
+            "жэрміналя",
+            "фларэаля",
+            "прэрыяля",
+            "месідора",
+            "тэрмідора",
+            "фрюктыдора",
+            "санкюлатыда"
+        ],
+        "CL": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "CN": [
+            "葡月",
+            "雾月",
+            "霜月",
+            "雪月",
+            "雨月",
+            "风月",
+            "生发月",
+            "花朵月",
+            "牧月",
+            "梅西月",
+            "热月",
+            "果月",
+            "额外的日子"
+        ],
+        "CO": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "CU": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "CY": [
+            "Βεντεμαίρ",
+            "Μπρυμαίρ",
+            "Φριμαίρ",
+            "Νιβόζε",
+            "Πλουβιόζη",
+            "Βεντόζη",
+            "Γερμιναλ",
+            "Φλορεάλ",
+            "Πράιριαλ",
+            "Μεσσιδόρ",
+            "Θερμιδώρ",
+            "Φρουκτιδόρ",
+            "Σανσκουλόττες"
+        ],
+        "DD": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Die Komplementärtage"
+        ],
+        "DE": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Die Komplementärtage"
+        ],
+        "DR": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Die Komplementärtage"
+        ],
+        "ES": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "GR": [
+            "Βεντεμαίρ",
+            "Μπρυμαίρ",
+            "Φριμαίρ",
+            "Νιβόζε",
+            "Πλουβιόζη",
+            "Βεντόζη",
+            "Γερμιναλ",
+            "Φλορεάλ",
+            "Πράιριαλ",
+            "Μεσσιδόρ",
+            "Θερμιδώρ",
+            "Φρουκτιδόρ",
+            "Σανσκουλόττες"
+        ],
+        "HE": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Die Komplementärtage"
+        ],
+        "IT": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "I giorni complementari"
+        ],
+        "JP": [
+            "ヴァンデミエール",
+            "ブリュメール",
+            "フリメール",
+            "ニヴォーズ",
+            "プルビオーズ",
+            "ヴァントーズ",
+            "ジェルミナル",
+            "フロレアル",
+            "プレリアル",
+            "メシドール",
+            "テルミドール",
+            "フルクチドール",
+            "追加の日数"
+        ],
+        "KP": [
+            "방데미에르",
+            "브뤼메르",
+            "프리메르",
+            "니보스",
+            "플루비오즈",
+            "방토스",
+            "제르미날",
+            "플로레알",
+            "프레리알",
+            "메시도르",
+            "테르미도르",
+            "프룩티도르",
+            "과격 공화주의자"
+        ],
+        "KR": [
+            "방데미에르",
+            "브뤼메르",
+            "프리메르",
+            "니보스",
+            "플루비오즈",
+            "방토스",
+            "제르미날",
+            "플로레알",
+            "프레리알",
+            "메시도르",
+            "테르미도르",
+            "프룩티도르",
+            "과격 공화주의자"
+        ],
+        "MD": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Zilele complementare"
+        ],
+        "MK": [
+            "вандемьера",
+            "брюмера",
+            "фримера",
+            "нивоза",
+            "плювиоза",
+            "вантоза",
+            "жерминаля",
+            "флореаля",
+            "прериаля",
+            "мессидора",
+            "термидора",
+            "фрюктидора",
+            "санкюлотида"
+        ],
+        "MX": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Los días complementarios"
+        ],
+        "PT": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Os dias complementares"
+        ],
+        "RO": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Zilele complementare"
+        ],
+        "RR": [
+            "вандемьера",
+            "брюмера",
+            "фримера",
+            "нивоза",
+            "плювиоза",
+            "вантоза",
+            "жерминаля",
+            "флореаля",
+            "прериаля",
+            "мессидора",
+            "термидора",
+            "фрюктидора",
+            "санкюлотида"
+        ],
+        "RS": [
+            "Вендемиере",
+            "Брумаире",
+            "Фримере",
+            "Нивоса",
+            "Плувиоса",
+            "Вантосе",
+            "Герминал",
+            "Флореал",
+            "Праириал",
+            "Месидоре",
+            "Тхермидор",
+            "Фруцтидор",
+            "Сансцулотид"
+        ],
+        "RU": [
+            "вандемьера",
+            "брюмера",
+            "фримера",
+            "нивоза",
+            "плювиоза",
+            "вантоза",
+            "жерминаля",
+            "флореаля",
+            "прериаля",
+            "мессидора",
+            "термидора",
+            "фрюктидора",
+            "санкюлотида"
+        ],
+        "TW": [
+            "葡月",
+            "霧月",
+            "霜月",
+            "雪月",
+            "雨月",
+            "風月",
+            "生髮月",
+            "花朵月",
+            "牧月",
+            "梅西月",
+            "熱月",
+            "果月",
+            "額外的日子"
+        ],
+        "UA": [
+            "вандем'єра",
+            "брюмера",
+            "фрімера",
+            "нівоза",
+            "плювіоза",
+            "вантоза",
+            "жерміналю",
+            "флореалю",
+            "преріалю",
+            "месидору",
+            "термідору",
+            "фрюктидору",
+            "санкюлотиду"
+        ],
+        "default": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "Les jours complémentaires"
+        ]
+    },
+    "length": {
+        "AE": {
+            "coefficient": 1,
+            "sign": "متر"
+        },
+        "BG": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "BY": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "CN": {
+            "coefficient": 1,
+            "sign": "米"
+        },
+        "CY": {
+            "coefficient": 1,
+            "sign": "μέτρα"
+        },
+        "GB": {
+            "coefficient": 3.28084,
+            "inch": "true",
+            "sign": "ft"
+        },
+        "GR": {
+            "coefficient": 1,
+            "sign": "μέτρα"
+        },
+        "IQ": {
+            "coefficient": 1,
+            "sign": "متر"
+        },
+        "IR": {
+            "coefficient": 1,
+            "sign": "متر"
+        },
+        "JP": {
+            "coefficient": 1,
+            "sign": "米"
+        },
+        "KP": {
+            "coefficient": 1,
+            "sign": "미터"
+        },
+        "KR": {
+            "coefficient": 1,
+            "sign": "미터"
+        },
+        "KW": {
+            "coefficient": 1,
+            "sign": "متر"
+        },
+        "LR": {
+            "coefficient": 3.28084,
+            "inch": "true",
+            "sign": "ft"
+        },
+        "MK": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "MM": {
+            "coefficient": 3.28084,
+            "inch": "true",
+            "sign": "ft"
+        },
+        "QA": {
+            "coefficient": 1,
+            "sign": "متر"
+        },
+        "RR": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "RS": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "RU": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "SA": {
+            "coefficient": 1,
+            "sign": "متر"
+        },
+        "TW": {
+            "coefficient": 1,
+            "sign": "米"
+        },
+        "UA": {
+            "coefficient": 1,
+            "sign": "м"
+        },
+        "US": {
+            "coefficient": 3.28084,
+            "inch": "true",
+            "sign": "ft"
+        },
+        "default": {
+            "coefficient": 1,
+            "sign": "m"
+        }
+    },
+    "mass": {
+        "AE": {
+            "coefficient": 1,
+            "sign": "كجم"
+        },
+        "BG": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "BY": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "CN": {
+            "coefficient": 1,
+            "sign": "千克"
+        },
+        "CY": {
+            "coefficient": 1,
+            "sign": "κιλά"
+        },
+        "GB": {
+            "coefficient": 2.20462,
+            "sign": "lb"
+        },
+        "GR": {
+            "coefficient": 1,
+            "sign": "κιλά"
+        },
+        "IQ": {
+            "coefficient": 1,
+            "sign": "كجم"
+        },
+        "IR": {
+            "coefficient": 1,
+            "sign": "كجم"
+        },
+        "JP": {
+            "coefficient": 1,
+            "sign": "千克"
+        },
+        "KP": {
+            "coefficient": 1,
+            "sign": "킬로그램"
+        },
+        "KR": {
+            "coefficient": 1,
+            "sign": "킬로그램"
+        },
+        "KW": {
+            "coefficient": 1,
+            "sign": "كجم"
+        },
+        "LR": {
+            "coefficient": 2.20462,
+            "sign": "lb"
+        },
+        "MK": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "MM": {
+            "coefficient": 2.20462,
+            "sign": "lb"
+        },
+        "QA": {
+            "coefficient": 1,
+            "sign": "كجم"
+        },
+        "RR": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "RS": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "RU": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "SA": {
+            "coefficient": 1,
+            "sign": "كجم"
+        },
+        "TW": {
+            "coefficient": 1,
+            "sign": "公斤"
+        },
+        "UA": {
+            "coefficient": 1,
+            "sign": "кг"
+        },
+        "US": {
+            "coefficient": 2.20462,
+            "sign": "lb"
+        },
+        "default": {
+            "coefficient": 1,
+            "sign": "kg"
+        }
+    },
+    "month": {
+        "AD": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "AG": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "AR": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "AT": [
+            "Januar",
+            "Februar",
+            "März",
+            "April",
+            "Mai",
+            "Juni",
+            "Juli",
+            "August",
+            "September",
+            "Oktober",
+            "November",
+            "Dezember"
+        ],
+        "BE": [
+            "Janvier",
+            "Février",
+            "Mars",
+            "Avril",
+            "Peut",
+            "Juin",
+            "Juillet",
+            "Août",
+            "Septembre",
+            "Octobre",
+            "Novembre",
+            "Décembre"
+        ],
+        "BG": [
+            "Януари",
+            "Февруари",
+            "Март",
+            "Април",
+            "Май",
+            "Юни",
+            "Юли",
+            "Август",
+            "Септември",
+            "Октомври",
+            "Ноември",
+            "Декември"
+        ],
+        "BR": [
+            "Janeiro",
+            "Fevereiro",
+            "Março",
+            "Abril",
+            "Maio",
+            "Junho",
+            "Julho",
+            "Agosto",
+            "Setembro",
+            "Outubro",
+            "Novembro",
+            "Dezembro"
+        ],
+        "BY": [
+            "Студзень",
+            "Люты",
+            "Сакавік",
+            "Красавік",
+            "Май",
+            "Чэрвень",
+            "Ліпень",
+            "Аўгуст",
+            "Верасень",
+            "Кастрычнік",
+            "Лістапад",
+            "Снежань"
+        ],
+        "CH": [
+            "Ianuarius",
+            "Februarius",
+            "Martius",
+            "Aprilis",
+            "Maius",
+            "Juniius",
+            "Quintilis",
+            "Sextilis",
+            "September",
+            "October",
+            "November",
+            "December"
+        ],
+        "CL": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "CN": [
+            "1月",
+            "2月",
+            "3月",
+            "4月",
+            "5月",
+            "6月",
+            "7月",
+            "8月",
+            "9月",
+            "10月",
+            "11月",
+            "12月"
+        ],
+        "CO": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "CU": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "CY": [
+            "Ιανουάριος",
+            "Φεβρουάριος",
+            "Μάρτιος",
+            "Απρίλιος",
+            "Ενδέχεται",
+            "Ιούνιος",
+            "Ιούλιος",
+            "Αύγουστος",
+            "Σεπτέμβριος",
+            "Οκτώβριος",
+            "Νοέμβριος",
+            "Δεκέμβριος"
+        ],
+        "DD": [
+            "Januar",
+            "Februar",
+            "März",
+            "April",
+            "Mai",
+            "Juni",
+            "Juli",
+            "August",
+            "September",
+            "Oktober",
+            "November",
+            "Dezember"
+        ],
+        "DE": [
+            "Januar",
+            "Februar",
+            "März",
+            "April",
+            "Mai",
+            "Juni",
+            "Juli",
+            "August",
+            "September",
+            "Oktober",
+            "November",
+            "Dezember"
+        ],
+        "DR": [
+            "Januar",
+            "Februar",
+            "März",
+            "April",
+            "Mai",
+            "Juni",
+            "Juli",
+            "August",
+            "September",
+            "Oktober",
+            "November",
+            "Dezember"
+        ],
+        "ES": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "FR": [
+            "Janvier",
+            "Février",
+            "Mars",
+            "Avril",
+            "Peut",
+            "Juin",
+            "Juillet",
+            "Août",
+            "Septembre",
+            "Octobre",
+            "Novembre",
+            "Décembre"
+        ],
+        "GR": [
+            "Ιανουάριος",
+            "Φεβρουάριος",
+            "Μάρτιος",
+            "Απρίλιος",
+            "Ενδέχεται",
+            "Ιούνιος",
+            "Ιούλιος",
+            "Αύγουστος",
+            "Σεπτέμβριος",
+            "Οκτώβριος",
+            "Νοέμβριος",
+            "Δεκέμβριος"
+        ],
+        "HE": [
+            "Januar",
+            "Februar",
+            "März",
+            "April",
+            "Mai",
+            "Juni",
+            "Juli",
+            "August",
+            "September",
+            "Oktober",
+            "November",
+            "Dezember"
+        ],
+        "IT": [
+            "Gennaio",
+            "Febbraio",
+            "Marzo",
+            "Aprile",
+            "Maggio",
+            "Giugno",
+            "Luglio",
+            "Agosto",
+            "Settembre",
+            "Ottobre",
+            "Novembre",
+            "Dicembre"
+        ],
+        "JP": [
+            "1月",
+            "2月",
+            "3月",
+            "4月",
+            "5月",
+            "6月",
+            "7月",
+            "8月",
+            "9月",
+            "10月",
+            "11月",
+            "12月"
+        ],
+        "KP": [
+            "1월",
+            "2월",
+            "3월",
+            "4월",
+            "5월",
+            "6월",
+            "7월",
+            "8월",
+            "9월",
+            "10월",
+            "11월",
+            "12월"
+        ],
+        "KR": [
+            "1월",
+            "2월",
+            "3월",
+            "4월",
+            "5월",
+            "6월",
+            "7월",
+            "8월",
+            "9월",
+            "10월",
+            "11월",
+            "12월"
+        ],
+        "MC": [
+            "Janvier",
+            "Février",
+            "Mars",
+            "Avril",
+            "Peut",
+            "Juin",
+            "Juillet",
+            "Août",
+            "Septembre",
+            "Octobre",
+            "Novembre",
+            "Décembre"
+        ],
+        "MD": [
+            "ianuarie",
+            "februarie",
+            "martie",
+            "aprilie",
+            "mai",
+            "iunie",
+            "iulie",
+            "august",
+            "septembrie",
+            "octombrie",
+            "noiembrie",
+            "decembrie"
+        ],
+        "MK": [
+            "Јануари",
+            "Февруари",
+            "Март",
+            "Април",
+            "Мај",
+            "Јуни",
+            "Јули",
+            "Август",
+            "Септември",
+            "Октомври",
+            "Ноември",
+            "Декември"
+        ],
+        "MX": [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre"
+        ],
+        "PT": [
+            "Janeiro",
+            "Fevereiro",
+            "Março",
+            "Abril",
+            "Maio",
+            "Junho",
+            "Julho",
+            "Agosto",
+            "Setembro",
+            "Outubro",
+            "Novembro",
+            "Dezembro"
+        ],
+        "RO": [
+            "ianuarie",
+            "februarie",
+            "martie",
+            "aprilie",
+            "mai",
+            "iunie",
+            "iulie",
+            "august",
+            "septembrie",
+            "octombrie",
+            "noiembrie",
+            "decembrie"
+        ],
+        "RR": [
+            "Просинца",
+            "Сѣченя",
+            "Сухаго",
+            "Цвѣтня",
+            "Травена",
+            "Изока",
+            "Червеня",
+            "Серпеня",
+            "Вресеня",
+            "Листопада",
+            "Груденя",
+            "Студеня"
+        ],
+        "RS": [
+            "Јануар",
+            "Фебруар",
+            "Март",
+            "Април",
+            "Мај",
+            "Јун",
+            "Јул",
+            "Август",
+            "Септембар",
+            "Октобар",
+            "Новембар",
+            "Децембар"
+        ],
+        "RU": [
+            "января",
+            "февраля",
+            "марта",
+            "апреля",
+            "мая",
+            "июня",
+            "июля",
+            "августа",
+            "сентября",
+            "октября",
+            "ноября",
+            "декабря"
+        ],
+        "SM": [
+            "Gennaio",
+            "Febbraio",
+            "Marzo",
+            "Aprile",
+            "Maggio",
+            "Giugno",
+            "Luglio",
+            "Agosto",
+            "Settembre",
+            "Ottobre",
+            "Novembre",
+            "Dicembre"
+        ],
+        "SP": [
+            "Ianuarius",
+            "Februarius",
+            "Martius",
+            "Aprilis",
+            "Maius",
+            "Juniius",
+            "Quintilis",
+            "Sextilis",
+            "September",
+            "October",
+            "November",
+            "December"
+        ],
+        "TW": [
+            "1月",
+            "2月",
+            "3月",
+            "4月",
+            "5月",
+            "6月",
+            "7月",
+            "8月",
+            "9月",
+            "10月",
+            "11月",
+            "12月"
+        ],
+        "UA": [
+            "січня",
+            "лютого",
+            "березня",
+            "квітня",
+            "травня",
+            "червня",
+            "липня",
+            "серпня",
+            "вересня",
+            "жовтня",
+            "листопада",
+            "грудня"
+        ],
+        "VA": [
+            "Ianuarius",
+            "Februarius",
+            "Martius",
+            "Aprilis",
+            "Maius",
+            "Juniius",
+            "Quintilis",
+            "Sextilis",
+            "September",
+            "October",
+            "November",
+            "December"
+        ],
+        "default": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+        ]
+    },
+    "pangram": {
+        "default": "ascii",
+        "FR": "latin",
+        "BE": "latin",
+        "DE": "latin",
+        "AT": "latin",
+        "IT": "latin",
+        "ES": "latin",
+        "MX": "latin",
+        "RO": "latin",
+        "MD": "latin",
+        "HU": "latin",
+        "CZ": "latin",
+        "PL": "latin",
+        "GR": "greek",
+        "CY": "greek",
+        "NO": "latin",
+        "SE": "latin",
+        "FI": "latin",
+        "RU": "cyril",
+        "UA": "cyril",
+        "RS": "cyril",
+        "BG": "cyril",
+        "BY": "cyril",
+        "MK": "cyril",
+        "CN": "other",
+        "TW": "other",
+        "JP": "japan",
+        "KR": "korea",
+        "KP": "korea",
+        "VN": "latin",
+        "ID": "latin",
+        "GE": "other",
+        "SA": "arabi",
+        "AE": "arabi",
+        "IQ": "arabi",
+        "IR": "arabi",
+        "KW": "arabi",
+        "QA": "arabi",
+        "IL": "arabi",
+        "quote": "arabi",
+        "IN": "other",
+        "LK": "other",
+        "NP": "other",
+        "TH": "other",
+        "AM": "other"
+    },
+    "profile": {
+        "calendars": {
+            "Byzantine Gregorian": {
+                "default": "Byzantine Gregorian Calendar",
+                "CH": "Calendarium Byzantinum Gregorianum",
+                "SP": "Calendarium Byzantinum Gregorianum",
+                "VA": "Calendarium Byzantinum Gregorianum",
+                "RU": "Византийский Григорианский календарь",
+                "UA": "Візантійський Григоріанський календар",
+                "GR": "Βυζαντινό Γρηγοριανό Ημερολόγιο",
+                "CY": "Βυζαντινό Γρηγοριανό Ημερολόγιο",
+                "CN": "拜占庭公历",
+                "KR": "비잔틴 그레고리력",
+                "KP": "비잔틴 그레고리력",
+                "JP": "ビザンチングレゴリオ暦",
+                "FR": "Calendrier grégorien byzantin",
+                "BE": "Calendrier grégorien byzantin",
+                "MC": "Calendrier grégorien byzantin",
+                "IT": "Calendario gregoriano bizantino",
+                "SM": "Calendario gregoriano bizantino",
+                "TR": "Bizans Gregoryen Takvimi",
+                "DE": "Byzantinischer Gregorianischer Kalender",
+                "AT": "Byzantinischer Gregorianischer Kalender",
+                "HE": "Byzantinischer Gregorianischer Kalender",
+                "DD": "Byzantinischer Gregorianischer Kalender",
+                "DR": "Byzantinischer Gregorianischer Kalender",
+                "ES": "Calendario gregoriano bizantino",
+                "MX": "Calendario gregoriano bizantino",
+                "PT": "Calendário Gregoriano Bizantino",
+                "BR": "Calendário Gregoriano Bizantino",
+                "AE": "التقويم البيزنطي الغريغوري",
+                "SA": "التقويم البيزنطي الغريغوري",
+                "IQ": "التقويم البيزنطي الغريغوري",
+                "IR": "التقويم البيزنطي الغريغوري",
+                "KW": "التقويم البيزنطي الغريغوري",
+                "QA": "التقويم البيزنطي الغريغوري",
+                "IN": "बीजान्टिन ग्रेगोरियन कैलेंडर",
+                "LK": "बाइजान्टिन ग्रेगोरियन कैलेंडर",
+                "TH": "ปฏิทินเกรกอเรียนแบบไบแซนไทน์",
+                "NP": "བྷེ་ཛན་ཊིན་གྱི་གྷི་རི་གྷོ་རི་ཡན་ལོ་ཐོ།"
+            },
+            "Byzantine Julian": {
+                "default": "Byzantine Julian Calendar",
+                "CH": "Calendarium Byzantinum Iulianum",
+                "RU": "Византийский Юлианский календарь",
+                "UA": "Візантійський Юліанський календар",
+                "GR": "Βυζαντινό Ιουλιανό Ημερολόγιο",
+                "CY": "Βυζαντινό Ιουλιανό Ημερολόγιο",
+                "CN": "拜占庭儒略历",
+                "KR": "비잔틴 율리우스력",
+                "KP": "비잔틴 율리우스력",
+                "JP": "ビザンチン・ユリウス",
+                "FR": "Calendrier julien byzantin",
+                "BE": "Calendrier julien byzantin",
+                "IT": "Calendario giuliano bizantino",
+                "SM": "Calendario giuliano bizantino",
+                "TR": "Bizans Jülyen Takvimi",
+                "DE": "Byzantinischer Julischer Kalender",
+                "AT": "Byzantinischer Julischer Kalender",
+                "HE": "Byzantinischer Julischer Kalender",
+                "DD": "Byzantinischer Julischer Kalender",
+                "ES": "Calendario juliano bizantino",
+                "MX": "Calendario juliano bizantino",
+                "PT": "Calendário Juliano Bizantino",
+                "BR": "Calendário Juliano Bizantino",
+                "AE": "التقويم البيزنطي اليولياني",
+                "SA": "التقويم البيزنطي اليولياني",
+                "IQ": "التقويم البيزنطي اليولياني",
+                "IR": "التقويم البيزنطي اليولياني",
+                "KW": "التقويم البيزنطي اليولياني",
+                "QA": "التقويم البيزنطي اليولياني",
+                "IN": "बीजान्टिन जूलियन कैलेंडर",
+                "LK": "बाइजान्टिन जूलियन कैलेंडर",
+                "TH": "ปฏิทินจูเลียนแบบไบแซนไทน์",
+                "NP": "བྷེ་ཛན་ཊིན་གྱི་ཇུ་ལི་ཡན་ལོ་ཐོ།"
+            },
+            "French": {
+                "default": "French Republican Calendar",
+                "CH": "Calendarium Republicanum Francicum",
+                "RU": "Французский республиканский календарь",
+                "UA": "Французький республіканський календар",
+                "GR": "Γαλλικό Ρεπουμπλικανικό Ημερολόγιο",
+                "CY": "Γαλλικό Ρεπουμπλικανικό Ημερολόγιο",
+                "CN": "法国共和历",
+                "KR": "프랑스 공화국력",
+                "JP": "フランス共和暦",
+                "FR": "Calendrier républicain français",
+                "BE": "Calendrier républicain français",
+                "IT": "Calendario repubblicano francese",
+                "TR": "Fransız Cumhuriyet Takvimi",
+                "DE": "Französischer Republikanischer Kalender",
+                "AT": "Französischer Republikanischer Kalender",
+                "ES": "Calendario republicano francés",
+                "MX": "Calendario republicano francés",
+                "PT": "Calendário Republicano Francês",
+                "BR": "Calendário Republicano Francês",
+                "AE": "التقويم الجمهوري الفرنسي",
+                "SA": "التقويم الجمهوري الفرنسي",
+                "IQ": "التقويم الجمهوري الفرنسي",
+                "IR": "التقويم الجمهوري الفرنسي",
+                "KW": "التقويم الجمهوري الفرنسي",
+                "QA": "التقويم الجمهوري الفرنسي",
+                "IN": "फ्रेंच रिपब्लिकन कैलेंडर",
+                "LK": "फ्रेंच रिपब्लिकन पञ्चाङ्ग",
+                "TH": "ปฏิทินสาธารณรัฐฝรั่งเศส",
+                "NP": "ཧྥ་རན་སིའི་སྤྱི་མཐུན་རྒྱལ་ཁབ་ཀྱི་ལོ་ཐོ།"
+            },
+            "Gregorian": {
+                "default": "Gregorian Calendar",
+                "CH": "Calendarium Gregorianum",
+                "SP": "Calendarium Gregorianum",
+                "RU": "Григорианский календарь",
+                "RR": "Григориевъ календарь",
+                "UA": "Григоріанський календар",
+                "GR": "Γρηγοριανό Ημερολόγιο",
+                "CY": "Γρηγοριανό Ημερολόγιο",
+                "CN": "公历",
+                "TW": "公曆",
+                "KR": "그레고리력",
+                "KP": "그레고리력",
+                "JP": "グレゴリオ暦",
+                "FR": "Calendrier grégorien",
+                "BE": "Calendrier grégorien",
+                "IT": "Calendario gregoriano",
+                "TR": "Miladi Takvim",
+                "DE": "Gregorianischer Kalender",
+                "AT": "Gregorianischer Kalender",
+                "DR": "Gregorianischer Kalender",
+                "ES": "Calendario gregoriano",
+                "MX": "Calendario gregoriano",
+                "PT": "Calendário Gregoriano",
+                "BR": "Calendário Gregoriano",
+                "AE": "التقويم الميلادي",
+                "SA": "التقويم الميلادي",
+                "IQ": "التقويم الميلادي",
+                "IR": "التقويم الميلادي",
+                "KW": "التقويم الميلادي",
+                "QA": "التقويم الميلادي",
+                "IN": "जॉर्जियाई कैलेंडर",
+                "LK": "ग्रेगोरियन पञ्चाङ्ग",
+                "TH": "ปฏิทินเกรโกเรียน",
+                "NP": "གྷི་རི་གྷོ་རི་ཡན་ལོ་ཐོ།"
+            },
+            "Julian": {
+                "default": "Julian Calendar",
+                "CH": "Calendarium Iulianum",
+                "SP": "Calendarium Iulianum",
+                "RU": "Юлианский календарь",
+                "RR": "Юлиановъ календарь",
+                "UA": "Юліанський календар",
+                "GR": "Ιουλιανό Ημερολόγιο",
+                "CY": "Ιουλιανό Ημερολόγιο",
+                "CN": "儒略历",
+                "TW": "儒略曆",
+                "KR": "율리우스력",
+                "KP": "율리우스력",
+                "JP": "ユリウス暦",
+                "FR": "Calendrier julien",
+                "BE": "Calendrier julien",
+                "IT": "Calendario giuliano",
+                "TR": "Jülyen takvimi",
+                "DE": "Julianischer Kalender",
+                "AT": "Julianischer Kalender",
+                "DR": "Julianischer Kalender",
+                "ES": "Calendario juliano",
+                "MX": "Calendario juliano",
+                "PT": "Calendário juliano",
+                "BR": "Calendário juliano",
+                "AE": "التقويم اليولياني",
+                "SA": "التقويم اليولياني",
+                "IQ": "التقويم اليولياني",
+                "IR": "التقويم اليولياني",
+                "KW": "التقويم اليولياني",
+                "QA": "التقويم اليولياني",
+                "IN": "जूलियन कैलेंडर",
+                "LK": "जूलियन कैलेण्डर",
+                "TH": "ปฏิทินจูเลียน",
+                "NP": "ཇུ་ལི་ཡན་ལོ་ཐོ།"
+            }
+        },
+        "types": {
+            "entity": {
+                "default": "Entity",
+                "CH": "Societas",
+                "SP": "Societas",
+                "RU": "Юридическое лицо",
+                "RR": "Лицо законосовное",
+                "UA": "Юридична особа",
+                "GR": "Κοινωνία",
+                "CY": "Κοινωνία",
+                "CN": "社会",
+                "TW": "社會",
+                "KR": "사회",
+                "KP": "사회",
+                "JP": "社会",
+                "FR": "Société",
+                "BE": "Société",
+                "IT": "Società",
+                "TR": "Toplum",
+                "DE": "Gesellschaft",
+                "AT": "Gesellschaft",
+                "DR": "Gesellschaft",
+                "ES": "Sociedad",
+                "MX": "Sociedad",
+                "PT": "Sociedade",
+                "BR": "Sociedade",
+                "AE": "مجتمع",
+                "SA": "مجتمع",
+                "IQ": "مجتمع",
+                "IR": "مجتمع",
+                "KW": "مجتمع",
+                "QA": "مجتمع",
+                "IN": "समाज",
+                "LK": "समाज",
+                "TH": "สังคม",
+                "NP": "སྤྱི་ཚོགས"
+            },
+            "person": {
+                "default": "Person",
+                "CH": "Persona",
+                "SP": "Persona",
+                "RU": "Физическое лицо",
+                "RR": "Лицо особное",
+                "UA": "Фізична особа",
+                "GR": "Πρόσωπο",
+                "CY": "Πρόσωπο",
+                "CN": "个性",
+                "TW": "個性",
+                "KR": "성격",
+                "KP": "성격",
+                "JP": "人格",
+                "FR": "Personne",
+                "BE": "Personne",
+                "IT": "Persona",
+                "TR": "Kişilik",
+                "ES": "Persona",
+                "MX": "Persona",
+                "PT": "Pessoa",
+                "BR": "Pessoa",
+                "AE": "شخص",
+                "SA": "شخص",
+                "IQ": "شخص",
+                "IR": "شخص",
+                "KW": "شخص",
+                "QA": "شخص",
+                "IN": "व्यक्ति",
+                "LK": "व्यक्ति",
+                "TH": "บุคคล",
+                "NP": "རང་གཤིས"
+            }
+        }
+    },
+    "quarter": {
+        "AD": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "AE": [
+            "شتاء",
+            "ربيع",
+            "صيف",
+            "خريف"
+        ],
+        "AG": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "AR": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "AT": [
+            "Winter",
+            "Frühling",
+            "Sommer",
+            "Herbst"
+        ],
+        "BE": [
+            "Hiver",
+            "Printemps",
+            "Été",
+            "Automne"
+        ],
+        "BG": [
+            "Зима",
+            "Пролет",
+            "Лято",
+            "Есен"
+        ],
+        "BR": [
+            "Inverno",
+            "Primavera",
+            "Verão",
+            "Outono"
+        ],
+        "BY": [
+            "Зіма",
+            "Вясна",
+            "Лета",
+            "Восень"
+        ],
+        "CH": [
+            "Hiems",
+            "Ver",
+            "Aestas",
+            "Autumna"
+        ],
+        "CL": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "CN": [
+            "冬天",
+            "春天",
+            "夏天",
+            "秋天"
+        ],
+        "CO": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "CU": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "CY": [
+            "Χειμώνας",
+            "Ανοιξη",
+            "Καλοκαίρι",
+            "Φθινόπωρο"
+        ],
+        "DD": [
+            "Winter",
+            "Frühling",
+            "Sommer",
+            "Herbst"
+        ],
+        "DE": [
+            "Winter",
+            "Frühling",
+            "Sommer",
+            "Herbst"
+        ],
+        "DR": [
+            "Winter",
+            "Frühling",
+            "Sommer",
+            "Herbst"
+        ],
+        "ES": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "FR": [
+            "Hiver",
+            "Printemps",
+            "Été",
+            "Automne"
+        ],
+        "GR": [
+            "Χειμώνας",
+            "Ανοιξη",
+            "Καλοκαίρι",
+            "Φθινόπωρο"
+        ],
+        "HE": [
+            "Winter",
+            "Frühling",
+            "Sommer",
+            "Herbst"
+        ],
+        "IQ": [
+            "شتاء",
+            "ربيع",
+            "صيف",
+            "خريف"
+        ],
+        "IR": [
+            "شتاء",
+            "ربيع",
+            "صيف",
+            "خريف"
+        ],
+        "IT": [
+            "Inverno",
+            "Primavera",
+            "Estate",
+            "Autunno"
+        ],
+        "JP": [
+            "冬天",
+            "春天",
+            "夏天",
+            "秋天"
+        ],
+        "KP": [
+            "겨울",
+            "태엽",
+            "여름",
+            "가을"
+        ],
+        "KR": [
+            "겨울",
+            "태엽",
+            "여름",
+            "가을"
+        ],
+        "KW": [
+            "شتاء",
+            "ربيع",
+            "صيف",
+            "خريف"
+        ],
+        "MC": [
+            "Hiver",
+            "Printemps",
+            "Été",
+            "Automne"
+        ],
+        "MD": [
+            "Iarna",
+            "Primăvara",
+            "Vara",
+            "Toamna"
+        ],
+        "MK": [
+            "Зима",
+            "Пролет",
+            "Лето",
+            "Есен"
+        ],
+        "MX": [
+            "Invierno",
+            "Primavera",
+            "Verano",
+            "Otoño"
+        ],
+        "PT": [
+            "Inverno",
+            "Primavera",
+            "Verão",
+            "Outono"
+        ],
+        "QA": [
+            "شتاء",
+            "ربيع",
+            "صيف",
+            "خريف"
+        ],
+        "RO": [
+            "Iarna",
+            "Primăvara",
+            "Vara",
+            "Toamna"
+        ],
+        "RR": [
+            "Зима",
+            "Весна",
+            "Лѣто",
+            "Осень"
+        ],
+        "RS": [
+            "Зима",
+            "Пролеће",
+            "Лето",
+            "Јесен"
+        ],
+        "RU": [
+            "Зима",
+            "Весна",
+            "Лето",
+            "Осень"
+        ],
+        "SA": [
+            "شتاء",
+            "ربيع",
+            "صيف",
+            "خريف"
+        ],
+        "SM": [
+            "Inverno",
+            "Primavera",
+            "Estate",
+            "Autunno"
+        ],
+        "SP": [
+            "Hiems",
+            "Ver",
+            "Aestas",
+            "Autumna"
+        ],
+        "TW": [
+            "冬天",
+            "春天",
+            "夏天",
+            "秋天"
+        ],
+        "UA": [
+            "Зима",
+            "Весна",
+            "Літо",
+            "Осінь"
+        ],
+        "VA": [
+            "Hiems",
+            "Ver",
+            "Aestas",
+            "Autumna"
+        ],
+        "default": [
+            "Winter",
+            "Spring",
+            "Summer",
+            "Fall"
+        ]
+    },
+    "shoe_size": {
+        "CN": 31,
+        "GB": -2,
+        "JP": 16,
+        "US": 0,
+        "default": 31
+    },
+    "size": {
+        "B": {
+            "CN": {
+                "sign": "字节"
+            },
+            "JP": {
+                "sign": "字节"
+            },
+            "KP": {
+                "sign": "바이트"
+            },
+            "KR": {
+                "sign": "바이트"
+            },
+            "RR": {
+                "sign": "Б"
+            },
+            "RU": {
+                "sign": "Б"
+            },
+            "TW": {
+                "sign": "位元組"
+            },
+            "UA": {
+                "sign": "Б"
+            }
+        },
+        "EB": {
+            "CN": {
+                "sign": "外字节"
+            },
+            "GB": {
+                "sign": "EiB",
+                "value": 1152921504606847000
+            },
+            "JP": {
+                "sign": "外字节"
+            },
+            "KP": {
+                "sign": "외부 바이트"
+            },
+            "KR": {
+                "sign": "외부 바이트"
+            },
+            "RR": {
+                "sign": "ЕБ",
+                "value": 1152921504606847000
+            },
+            "RU": {
+                "sign": "ЕБ",
+                "value": 1152921504606847000
+            },
+            "TW": {
+                "sign": "外字节"
+            },
+            "UA": {
+                "sign": "эБ",
+                "value": 1000000000000000000
+            },
+            "US": {
+                "sign": "eB",
+                "value": 1000000000000000000
+            }
+        },
+        "GB": {
+            "CN": {
+                "sign": "吉字节"
+            },
+            "GB": {
+                "sign": "GiB",
+                "value": 1073741824
+            },
+            "JP": {
+                "sign": "吉字节"
+            },
+            "KP": {
+                "sign": "기가바이트"
+            },
+            "KR": {
+                "sign": "기가바이트"
+            },
+            "RR": {
+                "sign": "ГБ",
+                "value": 1073741824
+            },
+            "RU": {
+                "sign": "ГБ",
+                "value": 1073741824
+            },
+            "TW": {
+                "sign": "吉字節"
+            },
+            "UA": {
+                "sign": "гБ",
+                "value": 1000000000
+            },
+            "US": {
+                "sign": "gB",
+                "value": 1000000000
+            }
+        },
+        "KB": {
+            "CN": {
+                "sign": "千字节"
+            },
+            "GB": {
+                "sign": "KiB",
+                "value": 1024
+            },
+            "JP": {
+                "sign": "千字节"
+            },
+            "KP": {
+                "sign": "킬로바이트"
+            },
+            "KR": {
+                "sign": "킬로바이트"
+            },
+            "RR": {
+                "sign": "КБ",
+                "value": 1024
+            },
+            "RU": {
+                "sign": "КБ",
+                "value": 1024
+            },
+            "TW": {
+                "sign": "千位元組"
+            },
+            "UA": {
+                "sign": "кБ",
+                "value": 1000
+            },
+            "US": {
+                "sign": "kB",
+                "value": 1000
+            }
+        },
+        "MB": {
+            "CN": {
+                "sign": "兆字节"
+            },
+            "GB": {
+                "sign": "MiB",
+                "value": 1048576
+            },
+            "JP": {
+                "sign": "兆字节"
+            },
+            "KP": {
+                "sign": "메가바이트"
+            },
+            "KR": {
+                "sign": "메가바이트"
+            },
+            "RR": {
+                "sign": "МБ",
+                "value": 1048576
+            },
+            "RU": {
+                "sign": "МБ",
+                "value": 1048576
+            },
+            "TW": {
+                "sign": "百萬位元組"
+            },
+            "UA": {
+                "sign": "мБ",
+                "value": 1000000
+            },
+            "US": {
+                "sign": "mB",
+                "value": 1000000
+            }
+        },
+        "PB": {
+            "CN": {
+                "sign": "拍字节"
+            },
+            "GB": {
+                "sign": "PiB",
+                "value": 1125899906842624
+            },
+            "JP": {
+                "sign": "拍字节"
+            },
+            "KP": {
+                "sign": "페타바이트"
+            },
+            "KR": {
+                "sign": "페타바이트"
+            },
+            "RR": {
+                "sign": "ПБ",
+                "value": 1125899906842624
+            },
+            "RU": {
+                "sign": "ПБ",
+                "value": 1125899906842624
+            },
+            "TW": {
+                "sign": "拍位元組"
+            },
+            "UA": {
+                "sign": "пБ",
+                "value": 1000000000000000
+            },
+            "US": {
+                "sign": "pB",
+                "value": 1000000000000000
+            }
+        },
+        "TB": {
+            "CN": {
+                "sign": "太字节"
+            },
+            "GB": {
+                "sign": "TiB",
+                "value": 1099511627776
+            },
+            "JP": {
+                "sign": "太字节"
+            },
+            "KP": {
+                "sign": "테라바이트"
+            },
+            "KR": {
+                "sign": "테라바이트"
+            },
+            "RR": {
+                "sign": "ТБ",
+                "value": 1099511627776
+            },
+            "RU": {
+                "sign": "ТБ",
+                "value": 1099511627776
+            },
+            "TW": {
+                "sign": "太位元組"
+            },
+            "UA": {
+                "sign": "тБ",
+                "value": 1000000000000
+            },
+            "US": {
+                "sign": "tB",
+                "value": 1000000000000
+            }
+        },
+        "YB": {
+            "CN": {
+                "sign": "八字节"
+            },
+            "GB": {
+                "sign": "YiB",
+                "value": 1.2089258196146292e+24
+            },
+            "JP": {
+                "sign": "八字节"
+            },
+            "KP": {
+                "sign": "여덟 바이트"
+            },
+            "KR": {
+                "sign": "여덟 바이트"
+            },
+            "RR": {
+                "sign": "ЙБ",
+                "value": 1.2089258196146292e+24
+            },
+            "RU": {
+                "sign": "ЙБ",
+                "value": 1.2089258196146292e+24
+            },
+            "TW": {
+                "sign": "八位元組"
+            },
+            "UA": {
+                "sign": "йБ",
+                "value": 1.0e+24
+            },
+            "US": {
+                "sign": "yB",
+                "value": 1.0e+24
+            }
+        },
+        "ZB": {
+            "CN": {
+                "sign": "泽字节"
+            },
+            "GB": {
+                "sign": "ZiB",
+                "value": 1.1805916207174113e+21
+            },
+            "JP": {
+                "sign": "泽字节"
+            },
+            "KP": {
+                "sign": "제타바이트"
+            },
+            "KR": {
+                "sign": "제타바이트"
+            },
+            "RR": {
+                "sign": "ЗБ",
+                "value": 1.1805916207174113e+21
+            },
+            "RU": {
+                "sign": "ЗБ",
+                "value": 1.1805916207174113e+21
+            },
+            "TW": {
+                "sign": "澤字節"
+            },
+            "UA": {
+                "sign": "зБ",
+                "value": 1.0e+21
+            },
+            "US": {
+                "sign": "zB",
+                "value": 1.0e+21
+            }
+        }
+    },
+    "standards": {
+        "iso3166": {
+            "AE": "ايزو ٣١٦٦",
+            "CN": "国际标准化组织3166",
+            "IN": "आईएसओ ३१६६",
+            "IQ": "ايزو ٣١٦٦",
+            "IR": "ايزو ٣١٦٦",
+            "JP": "3166 規格",
+            "KP": "이소3166",
+            "KR": "이소3166",
+            "KW": "ايزو ٣١٦٦",
+            "LK": "ISO ३१६६ इति",
+            "MK": "ИСО 3166",
+            "NP": "ISO ༣༡༦༦",
+            "QA": "ايزو ٣١٦٦",
+            "RR": "ИСО 3166",
+            "RS": "ИСО 3166",
+            "RU": "ИСО 3166",
+            "SA": "ايزو ٣١٦٦",
+            "TW": "國際標準化組織3166",
+            "default": "ISO 3166"
+        },
+        "iso8601": {
+            "AE": "ايزو ٨٦٠١",
+            "CN": "国际标准化组织8601",
+            "IN": "आईएसओ ८६०१",
+            "IQ": "ايزو ٨٦٠١",
+            "IR": "ايزو ٨٦٠١",
+            "JP": "8601 規格",
+            "KP": "이소8601",
+            "KR": "이소8601",
+            "KW": "ايزو ٨٦٠١",
+            "LK": "ISO ८६०१ इति",
+            "MK": "ИСО 8601",
+            "NP": "ISO ༨༦༠༡",
+            "QA": "ايزو ٨٦٠١",
+            "RR": "ИСО 8601",
+            "RS": "ИСО 8601",
+            "RU": "ИСО 8601",
+            "SA": "ايزو ٨٦٠١",
+            "TW": "國際標準化組織8601",
+            "default": "ISO 8601"
+        }
+    },
+    "timezones": {
+        "America\/Anchorage": {
+            "RU": "Америка\/Анкоридж",
+            "default": "America\/Anchorage"
+        },
+        "America\/Barbados": {
+            "RU": "Америка\/Барбадос",
+            "default": "America\/Barbados"
+        },
+        "America\/Chicago": {
+            "RU": "Америка\/Чикаго",
+            "default": "America\/Chicago"
+        },
+        "America\/Denver": {
+            "RU": "Америка\/Денвер",
+            "default": "America\/Denver"
+        },
+        "America\/Los_Angeles": {
+            "RU": "Америка\/Лос-Анджелес",
+            "default": "America\/Los Angeles"
+        },
+        "America\/New_York": {
+            "RU": "Америка\/Нью-Йорк",
+            "default": "America\/New York"
+        },
+        "America\/Noronha": {
+            "RU": "Америка\/Норонья",
+            "default": "America\/Noronha"
+        },
+        "America\/Sao_Paulo": {
+            "RU": "Америка\/Сан-Паулу",
+            "default": "America\/Sao Paulo"
+        },
+        "Asia\/Bangkok": {
+            "RU": "Азия\/Бангкок",
+            "default": "Asia\/Bangkok"
+        },
+        "Asia\/Dhaka": {
+            "RU": "Азия\/Дака",
+            "default": "Asia\/Dhaka"
+        },
+        "Asia\/Dubai": {
+            "RU": "Азия\/Дубай",
+            "default": "Asia\/Dubai"
+        },
+        "Asia\/Dushanbe": {
+            "RU": "Азия\/Душанбе",
+            "default": "Asia\/Dushanbe"
+        },
+        "Asia\/Hong_Kong": {
+            "RU": "Азия\/Гонконг",
+            "default": "Asia\/Hong Kong"
+        },
+        "Asia\/Kamchatka": {
+            "RU": "Азия\/Камчатка",
+            "default": "Asia\/Kamchatka"
+        },
+        "Asia\/Sakhalin": {
+            "RU": "Азия\/Сахалин",
+            "default": "Asia\/Sakhalin"
+        },
+        "Asia\/Tokyo": {
+            "RU": "Азия\/Токио",
+            "default": "Asia\/Tokyo"
+        },
+        "Asia\/Vladivostok": {
+            "RU": "Азия\/Владивосток",
+            "default": "Asia\/Vladivostok"
+        },
+        "Atlantic\/Azores": {
+            "RU": "Атлантика\/Азоры",
+            "default": "Atlantic\/Azores"
+        },
+        "Etc\/GMT": {
+            "default": "UTC±00:00"
+        },
+        "Etc\/GMT+1": {
+            "default": "UTC-01:00"
+        },
+        "Etc\/GMT+10": {
+            "default": "UTC-10:00"
+        },
+        "Etc\/GMT+11": {
+            "default": "UTC-11:00"
+        },
+        "Etc\/GMT+2": {
+            "default": "UTC-02:00"
+        },
+        "Etc\/GMT+3": {
+            "default": "UTC-03:00"
+        },
+        "Etc\/GMT+4": {
+            "default": "UTC-04:00"
+        },
+        "Etc\/GMT+5": {
+            "default": "UTC-05:00"
+        },
+        "Etc\/GMT+6": {
+            "default": "UTC-06:00"
+        },
+        "Etc\/GMT+7": {
+            "default": "UTC-07:00"
+        },
+        "Etc\/GMT+8": {
+            "default": "UTC-08:00"
+        },
+        "Etc\/GMT+9": {
+            "default": "UTC-09:00"
+        },
+        "Etc\/GMT-1": {
+            "default": "UTC+01:00"
+        },
+        "Etc\/GMT-10": {
+            "default": "UTC+10:00"
+        },
+        "Etc\/GMT-11": {
+            "default": "UTC+11:00"
+        },
+        "Etc\/GMT-12": {
+            "default": "UTC±12:00"
+        },
+        "Etc\/GMT-2": {
+            "default": "UTC+02:00"
+        },
+        "Etc\/GMT-3": {
+            "default": "UTC+03:00"
+        },
+        "Etc\/GMT-4": {
+            "default": "UTC+04:00"
+        },
+        "Etc\/GMT-5": {
+            "default": "UTC+05:00"
+        },
+        "Etc\/GMT-6": {
+            "default": "UTC+06:00"
+        },
+        "Etc\/GMT-7": {
+            "default": "UTC+07:00"
+        },
+        "Etc\/GMT-8": {
+            "default": "UTC+08:00"
+        },
+        "Etc\/GMT-9": {
+            "default": "UTC+09:00"
+        },
+        "Europe\/Athens": {
+            "RU": "Европа\/Афины",
+            "default": "Europe\/Athens"
+        },
+        "Europe\/London": {
+            "RU": "Европа\/Лондон",
+            "default": "Europe\/London"
+        },
+        "Europe\/Moscow": {
+            "RU": "Европа\/Москва",
+            "default": "Europe\/Moscow"
+        },
+        "Europe\/Paris": {
+            "RU": "Европа\/Париж",
+            "default": "Europe\/Paris"
+        },
+        "Pacific\/Honolulu": {
+            "RU": "Тихий Океан\/Гонолулу",
+            "default": "Pacific\/Honolulu"
+        },
+        "Pacific\/Niue": {
+            "RU": "Тихий Океан\/Ниуэ",
+            "default": "Pacific\/Niue"
+        }
+    },
+    "weekday": {
+        "AD": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "AE": [
+            "السبت",
+            "الجمعة",
+            "الخميس",
+            "الاربعاء",
+            "الثلاثاء",
+            "الاثنين",
+            "الاحد"
+        ],
+        "AG": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "AR": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "AT": [
+            "Sonntag",
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag"
+        ],
+        "BE": [
+            "Dimanche",
+            "Lundi",
+            "Mardi",
+            "Mercredi",
+            "Jeudi",
+            "Vendredi",
+            "Samedi"
+        ],
+        "BG": [
+            "неделя",
+            "понеделник",
+            "вторник",
+            "сряда",
+            "четвъртък",
+            "петък",
+            "събота"
+        ],
+        "BR": [
+            "Domingo",
+            "Segunda-feira",
+            "Terça-feira",
+            "Quarta-feira",
+            "Quinta-feira",
+            "Sexta-feira",
+            "Sábado"
+        ],
+        "BY": [
+            "Нядзеля",
+            "Панядзелак",
+            "Аўторак",
+            "Серада",
+            "Чацвер",
+            "Пятніца",
+            "Субота"
+        ],
+        "CH": [
+            "Dominica",
+            "Lunae",
+            "Martis",
+            "Mercurii",
+            "Iovis",
+            "Veneris",
+            "Sabbato"
+        ],
+        "CL": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "CN": [
+            "日",
+            "月",
+            "火",
+            "水",
+            "木",
+            "金",
+            "土"
+        ],
+        "CO": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "CU": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "CY": [
+            "Κυριακή",
+            "Δευτέρα",
+            "Τρίτη",
+            "Τετάρτη",
+            "Πέμπτη",
+            "Παρασκευή",
+            "Σάββατο"
+        ],
+        "DD": [
+            "Sonntag",
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag"
+        ],
+        "DE": [
+            "Sonntag",
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag"
+        ],
+        "DR": [
+            "Sonntag",
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag"
+        ],
+        "ES": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "FR": [
+            "Dimanche",
+            "Lundi",
+            "Mardi",
+            "Mercredi",
+            "Jeudi",
+            "Vendredi",
+            "Samedi"
+        ],
+        "GR": [
+            "Κυριακή",
+            "Δευτέρα",
+            "Τρίτη",
+            "Τετάρτη",
+            "Πέμπτη",
+            "Παρασκευή",
+            "Σάββατο"
+        ],
+        "IN": [
+            "रवि",
+            "सोम",
+            "मंगल",
+            "बुध",
+            "गुरु",
+            "शुक्र",
+            "शनि"
+        ],
+        "IQ": [
+            "السبت",
+            "الجمعة",
+            "الخميس",
+            "الاربعاء",
+            "الثلاثاء",
+            "الاثنين",
+            "الاحد"
+        ],
+        "IR": [
+            "السبت",
+            "الجمعة",
+            "الخميس",
+            "الاربعاء",
+            "الثلاثاء",
+            "الاثنين",
+            "الاحد"
+        ],
+        "IT": [
+            "Domenica",
+            "Lunedi",
+            "Martedì",
+            "Mercoledì",
+            "Giovedì",
+            "Venerdì",
+            "Sabato"
+        ],
+        "JP": [
+            "日",
+            "月",
+            "火",
+            "水",
+            "木",
+            "金",
+            "土"
+        ],
+        "KP": [
+            "일",
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+        ],
+        "KR": [
+            "일",
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+        ],
+        "KW": [
+            "السبت",
+            "الجمعة",
+            "الخميس",
+            "الاربعاء",
+            "الثلاثاء",
+            "الاثنين",
+            "الاحد"
+        ],
+        "LK": [
+            "सूर्य",
+            "मोन",
+            "मंगल",
+            "बुध",
+            "थु",
+            "फ्री",
+            "सत्"
+        ],
+        "MC": [
+            "Dimanche",
+            "Lundi",
+            "Mardi",
+            "Mercredi",
+            "Jeudi",
+            "Vendredi",
+            "Samedi"
+        ],
+        "MD": [
+            "duminică",
+            "luni",
+            "marţi",
+            "miercuri",
+            "joi",
+            "vineri",
+            "sâmbătă"
+        ],
+        "MK": [
+            "Недела",
+            "Понеделник",
+            "Вторник",
+            "Среда",
+            "Четврток",
+            "Петок",
+            "Сабота"
+        ],
+        "MX": [
+            "Domingo",
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado"
+        ],
+        "PT": [
+            "Domingo",
+            "Segunda-feira",
+            "Terça-feira",
+            "Quarta-feira",
+            "Quinta-feira",
+            "Sexta-feira",
+            "Sábado"
+        ],
+        "QA": [
+            "السبت",
+            "الجمعة",
+            "الخميس",
+            "الاربعاء",
+            "الثلاثاء",
+            "الاثنين",
+            "الاحد"
+        ],
+        "RO": [
+            "duminică",
+            "luni",
+            "marţi",
+            "miercuri",
+            "joi",
+            "vineri",
+            "sâmbătă"
+        ],
+        "RR": [
+            "Недѣля",
+            "Понедельникъ",
+            "Вторникъ",
+            "Среда",
+            "Четвертокъ",
+            "Пятокъ",
+            "Суббота"
+        ],
+        "RS": [
+            "Недеља",
+            "Понедељак",
+            "Уторак",
+            "Среда",
+            "Четвртак",
+            "Петак",
+            "Субота"
+        ],
+        "RU": [
+            "Воскресенье",
+            "Понедельник",
+            "Вторник",
+            "Среда",
+            "Четверг",
+            "Пятница",
+            "Суббота"
+        ],
+        "SA": [
+            "السبت",
+            "الجمعة",
+            "الخميس",
+            "الاربعاء",
+            "الثلاثاء",
+            "الاثنين",
+            "الاحد"
+        ],
+        "SM": [
+            "Domenica",
+            "Lunedi",
+            "Martedì",
+            "Mercoledì",
+            "Giovedì",
+            "Venerdì",
+            "Sabato"
+        ],
+        "SP": [
+            "Dominica",
+            "Lunae",
+            "Martis",
+            "Mercurii",
+            "Iovis",
+            "Veneris",
+            "Sabbato"
+        ],
+        "TW": [
+            "日",
+            "月",
+            "火",
+            "水",
+            "木",
+            "金",
+            "土"
+        ],
+        "UA": [
+            "Неділя",
+            "Понеділок",
+            "Вівторок",
+            "Середа",
+            "Четвер",
+            "П'ятниця",
+            "Субота"
+        ],
+        "VA": [
+            "Dominica",
+            "Lunae",
+            "Martis",
+            "Mercurii",
+            "Iovis",
+            "Veneris",
+            "Sabbato"
+        ],
+        "default": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+        ]
+    }
+}

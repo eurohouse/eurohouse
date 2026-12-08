@@ -22,7 +22,7 @@ window.onload=function() {
     }
 };
 $(document).ready(function() {
-    <?php foreach ($settings['intervals'] as $key=>$val) { ?>
+    <?php foreach ($settings['runtime']['intervals'] as $key=>$val) { ?>
         setInterval(<?=$key;?>,<?=$val;?>);
     <?php } ?>
 });

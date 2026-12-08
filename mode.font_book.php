@@ -16,21 +16,21 @@
 </div>
 <div class='customPanel' style="width:100%;height:80%;left:0px;top:0px;overflow-y:scroll;">
     <p id="fontBook24Pt" style="font-size:24pt;" align='left' class="<?=$isFont;?>">
-        <?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>
+        <?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>
     </p>
     <p id="fontBook22Pt" style="font-size:22pt;" align='left' class="<?=$isFont;?>">
-        <?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>
+        <?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>
     </p>
     <p id="fontBook20Pt" style="font-size:20pt;" align='left' class="<?=$isFont;?>">
-        <?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>
+        <?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>
     </p>
     <p id="fontBook18Pt" style="font-size:18pt;" align='left' class="<?=$isFont;?>">
-        <?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>
+        <?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>
     </p>
     <p id="fontBook16Pt" style="font-size:16pt;" align='left' class="<?=$isFont;?>">
-        <?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>
+        <?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>
     </p>
     <p id="fontBook14Pt" style="font-size:14pt;" align='left' class="<?=$isFont;?>">
-        <?=$session['pangram_'.(($settings['pangram'][$session['units']])?$settings['pangram'][$session['units']]:$settings['pangram']['default'])];?>
+        <?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>
     </p>
 </div>

@@ -61,15 +61,15 @@ function postRequestData() {
 }
 function setupSubscrData() {
     var obj={
-        <?php $iter=0; foreach ($settings['subscriptions'] as $key=>$value) {
-            echo "'".$key."': profileSetupSubscr".snakeToCamel($key).".value".((count($settings['subscriptions'])==($iter-1))?'':','); $iter++;
+        <?php $iter=0; foreach ($settings['defaults']['subscription'] as $key=>$value) {
+            echo "'".$key."': profileSetupSubscr".snakeToCamel($key).".value".((count($settings['defaults']['subscription'])==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
 function setupUserData() {
     var obj={
-        <?php $iter=0; foreach ($settings['defaults'] as $key=>$value) {
-            echo "'".$key."': profileSetup".snakeToCamel($key).".value".((count($settings['defaults'])==($iter-1))?'':','); $iter++;
+        <?php $iter=0; foreach ($settings['defaults']['profile'] as $key=>$value) {
+            echo "'".$key."': profileSetup".snakeToCamel($key).".value".((count($settings['defaults']['profile'])==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
@@ -82,8 +82,8 @@ function subscrData() {
 }
 function userdata() {
     var obj={
-        <?php $iter=0; foreach ($settings['defaults'] as $key=>$value) {
-            echo "'".$key."': profile".snakeToCamel($key).".value".((count($settings['defaults'])==($iter-1))?'':','); $iter++;
+        <?php $iter=0; foreach ($settings['defaults']['profile'] as $key=>$value) {
+            echo "'".$key."': profile".snakeToCamel($key).".value".((count($settings['defaults']['profile'])==($iter-1))?'':','); $iter++;
         } $iter=0; ?>
     }; return obj;
 }
@@ -106,7 +106,7 @@ function setdata(ent,val) {
     } const sortedObj=Object.fromEntries(
         Object.entries(obj).sort(([keyA],[keyB])=>keyA.localeCompare(keyB))
     ); set(profileSessionID.value+'_files/profile.json',JSON.stringify(sortedObj),'rw');
-    <?php foreach ($settings['defaults'] as $key=>$value) {
+    <?php foreach ($settings['defaults']['profile'] as $key=>$value) {
         echo "profile".snakeToCamel($key).".value=obj['".$key."'];";
     } ?> if (ent=='font_ascii') { registerFont('euro',val,'U+0000-007F'); }
     if (ent=='font_latin') { registerFont('euro',val,'U+0080-00FF'); }
@@ -550,7 +550,7 @@ function localizedPkg(id,ent='title') {
 }
 function localizedVocWord(ent='Total elements:') {
     var lang=profileUnits.value;
-    var trans=loadFile('settings.json','vocabulary/'+lang+'/'+ent);
+    var trans=loadFile('constant_vocabulary.json',lang+'/'+ent);
     return (notBlank(trans))?trans:ent;
 }
 function localizedTitle(id,ent='title') {

@@ -1,5 +1,4 @@
-<?php include 'functions.php';
-$userSettings=fileopen('settings.json');
+<?php include 'functions.php'; $userSettings=getConstants();
 $cookie=whichCookie($userSettings['reserve']['unauthorized']);
 $userData=fileopen($cookie.'_files/profile.json',json_encode($userSettings['defaults'])); date_default_timezone_set(base64_decode($userData['timezone']));
 $alarmInTime=($userData['memo']!='')?((time()>=$userData['memo'])?-1:($userData['memo']-time())):0;
