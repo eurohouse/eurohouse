@@ -268,7 +268,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         });
     } else if (mode==3) {
         windows.push({
-            x: r*0.32, y: 0, w: r*0.32, h: r*0.20,
+            x: r*0.34, y: 0, w: r*0.32, h: r*0.20,
             text: String(day), type: 'day'
         });
         windows.push({
