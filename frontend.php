@@ -272,7 +272,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
             text: String(day), type: 'day'
         });
         windows.push({
-            x: r*0.64, y: 0, w: r*0.32, h: r*0.20,
+            x: r*0.66, y: 0, w: r*0.30, h: r*0.20,
             text: String(date), type: 'date'
         });
         windows.push({
