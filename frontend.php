@@ -220,7 +220,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
     ctx.fillStyle=profileClockTextColor.value;
     ctx.textBaseline='middle'; ctx.textAlign='center';
     for (var num=1; num<=12; num++) {
-        if (mode===1) {
+        if (mode==1) {
 	    if (num===12) continue;
             if (num===3) continue;
         } else if (mode==2) {
