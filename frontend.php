@@ -330,10 +330,10 @@ function drawClock(h,m,s,day,date) {
             ctx.lineTo(handW[hi]*0.9,-handLens[hi]*0.74);
             ctx.closePath(); ctx.fill();
         } else {
-            ctx.lineWidth=handW[hi]; ctx.lineCap='round';
-            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.12);
-            ctx.lineTo(0,-handLens[hi]); ctx.stroke();
-        } ctx.restore();
+    	    ctx.lineWidth=handW[hi]; ctx.lineCap='round';
+    	    ctx.beginPath(); ctx.moveTo(0,0);
+    	    ctx.lineTo(0,-handLens[hi]); ctx.stroke();
+	} ctx.restore();
     } ctx.save(); ctx.rotate(seconds*Math.PI/30);
     ctx.strokeStyle=profileClockSecondHandColor.value;
     ctx.fillStyle=profileClockSecondHandColor.value;
