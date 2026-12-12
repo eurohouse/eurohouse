@@ -288,7 +288,7 @@ function drawClock(h,m,s,day,date) {
     } var handAngles=[
         (hours+minutes/60+seconds/3600)*Math.PI/6,
         (minutes+seconds/60)*Math.PI/30
-    ]; var handLens=[r*0.5,r*0.75]; var handW=[r*0.06,r*0.05];
+    ]; var handLens=[r*0.5,r*0.75]; var handW=[r*0.05,r*0.04];
     for (var hi=0; hi<2; hi++) {
         ctx.save(); ctx.rotate(handAngles[hi]);
         var hc=(hi===1)
