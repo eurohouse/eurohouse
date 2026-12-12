@@ -175,336 +175,186 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-
-// ===== Настройки в духе IWC (только AJAX-данные) =====
-var clockConfig = {
-    swissStyle:   false,        // рельсовая минутная дорожка по краю (Portugieser)
-    numeralStyle: 'arabic',    // 'arabic' | 'roman' — вид цифр
-    handStyle:    'sword',     // 'sword' | 'dauphine' | 'breguet' | 'baton' | 'spade'
-    secondStyle:  'needle',    // 'needle' | 'lollipop'
-    triangleAt12: false,        // треугольник с двумя точками у «12» (пилотские IWC)
-    lumeColor:    '#f5f2e8',   // цвет люм-вставки на стрелках
-    showDayWindow:  false,      // окошко дня недели (у «9»)
-    showDateWindow: false,      // окошко даты (у «3»)
-    topText:      'IWC SCHAFFHAUSEN',
-    bottomText:   'SWISS MADE',
-    textFont:     'euro',
-    textSize:     0.09,
-    apertureBackColor: 'rgba(255,255,255,0.85)'
+var clockConfig={
+    handStyle: 'sword', // 'sword'|'dauphine'|'breguet'|'baton'|'spade'
+    secondStyle: 'needle', // 'needle'|'lollipop'
+    topText: 'IWC SCHAFFHAUSEN', bottomText: 'SWISS MADE',
+    textFont: 'euro', textSize: 0.12,
 };
-
-var ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-
-function drawClock(h, m, s, day, date) {
-    var canvas = document.getElementById('clockCanvas');
+function drawClock(h,m,s,day,date) {
+    var ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+    var canvas=document.getElementById('clockCanvas');
     if (!canvas) return;
-
-    var hv = parseInt(h,10), mv = parseInt(m,10), sv = parseInt(s,10);
-    // Если из AJAX пришли невалидные числа — рисуем 0:00:00, без подмены на new Date()
-    if (!isFinite(hv) || hv < 0 || hv > 23) hv = 0;
-    if (!isFinite(mv) || mv < 0 || mv > 59) mv = 0;
-    if (!isFinite(sv) || sv < 0 || sv > 59) sv = 0;
-    day = typeof day === 'string' ? day : '';
-    date = typeof date === 'string' ? date : '';
-
-    var hours = hv % 12, minutes = mv, seconds = sv;
-
-    var size = Math.min(canvas.clientWidth, canvas.clientHeight);
-    if (size < 10) return;
-    var dpr = window.devicePixelRatio || 1;
-    var px = Math.round(size * dpr);
-    if (canvas.width !== px || canvas.height !== px) {
-        canvas.width = px;
-        canvas.height = px;
-    }
-
-    var scale = px / size;
-    var ctx = canvas.getContext('2d');
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-
-    ctx.clearRect(0, 0, size, size);
-    ctx.translate(size / 2, size / 2);
-    var r = size * 0.45;
-    var cfg = clockConfig;
-
-    // циферблат
-    var grad = ctx.createRadialGradient(0, -r * 0.25, r * 0.15, 0, 0, r);
-    grad.addColorStop(0, profileClockBackColor.value);
-    grad.addColorStop(1, profileClockArcBackColor.value);
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, 2 * Math.PI);
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.lineWidth = r * 0.05;
-    ctx.strokeStyle = profileClockStrokeColor.value;
-    ctx.stroke();
-
-    // минутная дорожка
-    if (cfg.swissStyle) {
-        var r1 = r * 0.995, r2 = r * 0.935;
-        ctx.lineWidth = r * 0.006;
+    var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
+    if (!isFinite(hv)||hv<0||hv>23) hv=0;
+    if (!isFinite(mv)||mv<0||mv>59) mv=0;
+    if (!isFinite(sv)||sv<0||sv>59) sv=0;
+    day=(typeof day==='string')?day:'';
+    date=(typeof date==='string')?date:'';
+    var hours=hv%12,minutes=mv,seconds=sv;
+    var size=Math.min(canvas.clientWidth,canvas.clientHeight);
+    if (size<10) return; var dpr=window.devicePixelRatio||1;
+    var px=Math.round(size*dpr); if (canvas.width!==px||canvas.height!==px) {
+        canvas.width=px; canvas.height=px;
+    } var scale=px/size; var ctx=canvas.getContext('2d');
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,size,size); ctx.translate(size/2,size/2);
+    var r=size*0.45; var cfg=clockConfig;
+    var grad=ctx.createRadialGradient(0,-r*0.25,r*0.15,0,0,r);
+    grad.addColorStop(0,profileClockBackColor.value);
+    grad.addColorStop(1,profileClockArcBackColor.value);
+    ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
+    ctx.fillStyle=grad; ctx.fill(); ctx.lineWidth=r*0.05;
+    ctx.strokeStyle=profileClockStrokeColor.value;
+    ctx.stroke(); if (profileSwiss.value!=0) {
+        var r1=r*0.995,r2=r*0.935; ctx.lineWidth=r*0.006;
         ctx.strokeStyle = profileClockMinuteMarkColor.value;
-        ctx.beginPath(); ctx.arc(0, 0, r1, 0, 2 * Math.PI); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, r2, 0, 2 * Math.PI); ctx.stroke();
-        for (var i = 0; i < 60; i++) {
-            ctx.save();
-            ctx.rotate(i * Math.PI / 30);
-            ctx.beginPath();
-            ctx.moveTo(0, -r1);
-            ctx.lineTo(0, -r2);
-            ctx.lineWidth = (i % 5 === 0) ? r * 0.014 : r * 0.006;
-            ctx.strokeStyle = (i % 5 === 0)
-                ? profileClockHourMarkColor.value
-                : profileClockMinuteMarkColor.value;
-            ctx.stroke();
-            ctx.restore();
+        ctx.beginPath(); ctx.arc(0,0,r1,0,2*Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0,0,r2,0,2*Math.PI); ctx.stroke();
+        for (var i=0; i<60; i++) {
+            ctx.save(); ctx.rotate(i*Math.PI/30);
+            ctx.beginPath(); ctx.moveTo(0,-r1); ctx.lineTo(0,-r2);
+            ctx.lineWidth=(i%5===0)?r*0.014:r*0.006;
+            ctx.strokeStyle=(i%5===0)
+                ?profileClockHourMarkColor.value
+                :profileClockMinuteMarkColor.value;
+            ctx.stroke(); ctx.restore();
         }
     } else {
-        for (var i = 0; i < 60; i++) {
-            ctx.save();
-            ctx.rotate(i * Math.PI / 30);
-            ctx.beginPath();
-            ctx.moveTo(0, -r * 0.92);
-            ctx.lineTo(0, -r * (i % 5 === 0 ? 0.80 : 0.87));
-            ctx.lineWidth = r * 0.025;
-            ctx.strokeStyle = (i % 5 === 0)
-                ? profileClockHourMarkColor.value
-                : profileClockMinuteMarkColor.value;
-            ctx.stroke();
-            ctx.restore();
+        for (var i=0; i<60; i++) {
+            ctx.save(); ctx.rotate(i*Math.PI/30);
+            ctx.beginPath(); ctx.moveTo(0,-r*0.92);
+            ctx.lineTo(0,-r*(i%5===0?0.80:0.87));
+            ctx.lineWidth=r*0.025;
+            ctx.strokeStyle=(i%5===0)
+                ?profileClockHourMarkColor.value
+                :profileClockMinuteMarkColor.value;
+            ctx.stroke(); ctx.restore();
         }
-    }
-
-    // цифры (позиции «3» и «9» освобождаем под окошки, «12» — под эмблему)
-    var nr = cfg.swissStyle ? r * 0.78 : r * 0.67;
-    ctx.font = (r * 0.20) + 'px euro';
-    ctx.fillStyle = profileClockTextColor.value;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
-
-    for (var num = 1; num <= 12; num++) {
-        if (num === 12 && cfg.triangleAt12) continue;
-        if (cfg.showDateWindow && num === 3) continue;
-        if (cfg.showDayWindow && num === 9) continue;
-
-        var ang = num * Math.PI / 6;
-        ctx.fillText(
-            cfg.numeralStyle === 'roman' ? ROMAN[num - 1] : num.toString(),
-            Math.sin(ang) * nr,
-            -Math.cos(ang) * nr
+    } var nr=(profileSwiss.value!=0)?r*0.78:r*0.67; ctx.font=(r*0.20)+'px euro';
+    ctx.fillStyle=profileClockTextColor.value;
+    ctx.textBaseline='middle'; ctx.textAlign='center';
+    for (var num=1; num<=12; num++) {
+        if ((num===12)&&(profileSwiss.value!=0)) continue;
+        if ((profileSwiss.value!=0)&&(num===3)) continue;
+        if ((profileSwiss.value!=0)&&(num===9)) continue;
+        var ang=num*Math.PI/6; ctx.fillText(
+            (profileRoman.value!=0)?ROMAN[num-1]:num.toString(),
+            Math.sin(ang)*nr,-Math.cos(ang)*nr
         );
-    }
-
-    // эмблема IWC у «12»: треугольник + две точки
-    if (cfg.triangleAt12) {
-        var tw = r * 0.085, th = r * 0.11, ty = -nr;
-        ctx.fillStyle = profileClockTextColor.value;
-        ctx.beginPath();
-        ctx.moveTo(-tw, ty - th / 2);
-        ctx.lineTo(tw, ty - th / 2);
-        ctx.lineTo(0, ty + th / 2);
-        ctx.closePath();
-        ctx.fill();
-
-        var dotY = ty + th * 0.95, dotR = r * 0.020;
-        ctx.beginPath(); ctx.arc(-dotR * 2.2, dotY, dotR, 0, 2 * Math.PI); ctx.fill();
-        ctx.beginPath(); ctx.arc( dotR * 2.2, dotY, dotR, 0, 2 * Math.PI); ctx.fill();
-    }
-
-    // надписи вверху и внизу
-    if (cfg.topText || cfg.bottomText) {
-        ctx.fillStyle = profileClockTextColor.value;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        if (cfg.topText) {
-            ctx.font = (r * cfg.textSize) + 'px ' + cfg.textFont;
-            ctx.fillText(cfg.topText, 0, -r * 0.38);
+    } if (profileSwiss.value!=0) {
+        var tw=r*0.085,th=r*0.11,ty=-nr;
+        ctx.fillStyle=profileClockTextColor.value;
+        ctx.beginPath(); ctx.moveTo(-tw,ty-th/2);
+        ctx.lineTo(tw,ty-th/2); ctx.lineTo(0,ty+th/2);
+        ctx.closePath(); ctx.fill(); var dotY=ty+th*0.95,dotR=r*0.020;
+        ctx.beginPath(); ctx.arc(-dotR*2.2,dotY,dotR,0,2*Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.arc( dotR*2.2,dotY,dotR,0,2*Math.PI); ctx.fill();
+    } if ((profileTopText.value!=0)||(profileBottomText.value!=0)) {
+        ctx.fillStyle=profileClockTextColor.value;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        if (profileTopText.value!=0) {
+            ctx.font=(r*cfg.textSize)+'px '+cfg.textFont;
+            ctx.fillText(cfg.topText,0,-r*0.38);
+        } if (profileBottomText.value!=0) {
+            ctx.font=(r*cfg.textSize*0.85)+'px '+cfg.textFont;
+            ctx.fillText(cfg.bottomText,0,r*0.52);
         }
-        if (cfg.bottomText) {
-            ctx.font = (r * cfg.textSize * 0.85) + 'px ' + cfg.textFont;
-            ctx.fillText(cfg.bottomText, 0, r * 0.52);
-        }
-    }
-
-    // окошки — только AJAX-данные, без fallback
-    var windows = [];
-    if (cfg.showDayWindow)  windows.push({ x: -r * 0.60, y: 0, w: r * 0.30, h: r * 0.20, text: String(day) });
-    if (cfg.showDateWindow) windows.push({ x:  r * 0.62, y: 0, w: r * 0.20, h: r * 0.20, text: String(date) });
-
-    for (var wi = 0; wi < windows.length; wi++) {
-        var win = windows[wi], rr = Math.min(win.w, win.h) * 0.15;
-
-        // рамка окошка
-        ctx.fillStyle = cfg.apertureBackColor;
-        ctx.strokeStyle = profileClockHourMarkColor.value;
-        ctx.lineWidth = Math.max(1, win.w * 0.06);
-
-        ctx.beginPath();
-        ctx.moveTo(win.x - win.w / 2 + rr, win.y - win.h / 2);
-        ctx.arcTo(win.x + win.w / 2, win.y - win.h / 2, win.x + win.w / 2, win.y + win.h / 2, rr);
-        ctx.arcTo(win.x + win.w / 2, win.y + win.h / 2, win.x - win.w / 2, win.y + win.h / 2, rr);
-        ctx.arcTo(win.x - win.w / 2, win.y + win.h / 2, win.x - win.w / 2, win.y - win.h / 2, rr);
-        ctx.arcTo(win.x - win.w / 2, win.y - win.h / 2, win.x + win.w / 2, win.y - win.h / 2, rr);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // внутренняя тень сверху (эффект углублённого окошка)
-        ctx.save();
-        ctx.clip();
-        var sh = ctx.createLinearGradient(0, win.y - win.h / 2, 0, win.y + win.h / 2);
-        sh.addColorStop(0, 'rgba(0,0,0,0.25)');
-        sh.addColorStop(0.35, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sh;
-        ctx.fillRect(win.x - win.w / 2, win.y - win.h / 2, win.w, win.h);
-        ctx.restore();
-
-        // текст с автоподгоном под ширину окошка
-        var f = win.h * 0.72;
-        ctx.font = f + 'px ' + cfg.textFont;
-        var tw2 = ctx.measureText(win.text).width;
-        if (tw2 > win.w * 0.85) {
-            f = f * (win.w * 0.85) / tw2;
-            ctx.font = f + 'px ' + cfg.textFont;
-        }
-
-        ctx.fillStyle = profileClockTextColor.value;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(win.text, win.x, win.y + win.h * 0.03);
-    }
-
-    // часовая и минутная стрелки
-    var handAngles = [
-        (hours + minutes / 60 + seconds / 3600) * Math.PI / 6,
-        (minutes + seconds / 60) * Math.PI / 30
-    ];
-    var handLens = [r * 0.5, r * 0.75];
-    var handW    = [r * 0.06, r * 0.05];
-
-    for (var hi = 0; hi < 2; hi++) {
-        ctx.save();
-        ctx.rotate(handAngles[hi]);
-        var hc = (hi === 1)
-            ? profileClockMinuteHandColor.value
-            : profileClockHourHandColor.value;
-
-        ctx.strokeStyle = hc;
-        ctx.fillStyle = hc;
-
-        if (cfg.handStyle === 'sword') {
-            // клинок IWC с люм-вставкой по центру
-            ctx.beginPath();
-            ctx.moveTo(0, -handLens[hi]);                       // остриё
-            ctx.lineTo(handW[hi], -handLens[hi] * 0.55);        // расширение
-            ctx.lineTo(handW[hi] * 0.7, handLens[hi] * 0.12);
-            ctx.lineTo(-handW[hi] * 0.7, handLens[hi] * 0.12);
-            ctx.lineTo(-handW[hi], -handLens[hi] * 0.55);
-            ctx.closePath();
-            ctx.fill();
-
-            // люм-полоса
-            ctx.beginPath();
-            ctx.moveTo(0, -handLens[hi] * 0.92);
-            ctx.lineTo(handW[hi] * 0.32, -handLens[hi] * 0.52);
-            ctx.lineTo(handW[hi] * 0.26, handLens[hi] * 0.05);
-            ctx.lineTo(-handW[hi] * 0.26, handLens[hi] * 0.05);
-            ctx.lineTo(-handW[hi] * 0.32, -handLens[hi] * 0.52);
-            ctx.closePath();
-            ctx.fillStyle = cfg.lumeColor;
-            ctx.fill();
-        } else if (cfg.handStyle === 'dauphine') {
-            ctx.beginPath();
-            ctx.moveTo(-handW[hi], -handLens[hi] * 0.18);
-            ctx.lineTo(0, -handLens[hi]);
-            ctx.lineTo(handW[hi], -handLens[hi] * 0.18);
-            ctx.lineTo(handW[hi] * 0.55, handLens[hi] * 0.14);
-            ctx.lineTo(0, handLens[hi] * 0.22);
-            ctx.lineTo(-handW[hi] * 0.55, handLens[hi] * 0.14);
-            ctx.closePath();
-            ctx.fill();
-        } else if (cfg.handStyle === 'breguet') {
-            ctx.lineWidth = handW[hi] * 0.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -handLens[hi] * 0.72); ctx.stroke();
-
-            ctx.lineWidth = handW[hi] * 0.9;
-            ctx.beginPath(); ctx.arc(0, -handLens[hi] * 0.82, handW[hi] * 1.5, 0, 2 * Math.PI); ctx.stroke();
-
-            ctx.lineWidth = handW[hi] * 0.5;
-            ctx.beginPath(); ctx.moveTo(0, -handLens[hi] * 0.82); ctx.lineTo(0, -handLens[hi]); ctx.stroke();
-                } else if (cfg.handStyle === 'spade') {
-            ctx.lineWidth = handW[hi] * 0.5;
-            ctx.lineCap = 'round';
-            // стержень
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(0, -handLens[hi] * 0.65);
-            ctx.stroke();
-
-            // круглая головка
-            ctx.beginPath();
-            ctx.arc(0, -handLens[hi] * 0.72, handW[hi] * 1.3, 0, 2 * Math.PI);
-            ctx.fill();
-
-            // «лопатка» на конце
-            ctx.beginPath();
-            ctx.moveTo(-handW[hi] * 0.9, -handLens[hi] * 0.74);
-            ctx.lineTo(0, -handLens[hi]);
-            ctx.lineTo(handW[hi] * 0.9, -handLens[hi] * 0.74);
-            ctx.closePath();
-            ctx.fill();
-        } else { // 'baton'
-            ctx.lineWidth = handW[hi];
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(0, -handLens[hi] * 0.12);
-            ctx.lineTo(0, -handLens[hi]);
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
-    // секундная стрелка
-    ctx.save();
-    ctx.rotate(seconds * Math.PI / 30);
-    ctx.strokeStyle = profileClockSecondHandColor.value;
-    ctx.fillStyle = profileClockSecondHandColor.value;
-    ctx.lineWidth = r * 0.022;
-    ctx.lineCap = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(0, r * 0.055);
-    ctx.lineTo(0, -r * 0.85);
-    ctx.stroke();
-
-    if (cfg.secondStyle === 'lollipop') {
-        // шарик на конце
-        ctx.beginPath();
-        ctx.arc(0, -r * 0.64, r * 0.04, 0, 2 * Math.PI);
-        ctx.fill();
+    } var windows=[]; if (profileSwiss.value!=0) { windows.push({
+	x: -r*0.60, y: 0, w: r*0.30, h: r*0.20, text: String(day)
+    }); } if (profileSwiss.value!=0) { windows.push({
+	x:  r*0.62, y: 0, w: r*0.20, h: r*0.20, text: String(date)
+    }); } for (var wi=0; wi<windows.length; wi++) {
+        var win=windows[wi],rr=Math.min(win.w,win.h)*0.15;
+        ctx.fillStyle=profileClockApertureBackColor.value;
+        ctx.strokeStyle=profileClockHourMarkColor.value;
+        ctx.lineWidth=Math.max(1,win.w*0.06);
+        ctx.beginPath(); ctx.moveTo(win.x-win.w/2+rr,win.y-win.h/2);
+        ctx.arcTo(win.x+win.w/2,win.y-win.h/2,win.x+win.w/2,win.y+win.h/2,rr);
+        ctx.arcTo(win.x+win.w/2,win.y+win.h/2,win.x-win.w/2,win.y+win.h/2,rr);
+        ctx.arcTo(win.x-win.w/2,win.y+win.h/2,win.x-win.w/2,win.y-win.h/2,rr);
+        ctx.arcTo(win.x-win.w/2,win.y-win.h/2,win.x+win.w/2,win.y-win.h/2,rr);
+        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip();
+        var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
+        sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
+        ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
+        ctx.restore(); var f=win.h*0.72;
+        ctx.font=f+'px '+cfg.textFont;
+        var tw2=ctx.measureText(win.text).width;
+        if (tw2>win.w*0.85) {
+            f=f*(win.w*0.85)/tw2;
+            ctx.font=f+'px '+cfg.textFont;
+        } ctx.fillStyle=profileClockTextColor.value;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(win.text,win.x,win.y+win.h*0.03);
+    } var handAngles=[
+        (hours+minutes/60+seconds/3600)*Math.PI/6,
+        (minutes+seconds/60)*Math.PI/30
+    ]; var handLens=[r*0.5,r*0.75]; var handW=[r*0.06,r*0.05];
+    for (var hi=0; hi<2; hi++) {
+        ctx.save(); ctx.rotate(handAngles[hi]);
+        var hc=(hi===1)
+            ?profileClockMinuteHandColor.value
+            :profileClockHourHandColor.value;
+        ctx.strokeStyle=hc; ctx.fillStyle=hc;
+        if (cfg.handStyle==='sword') {
+            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]);
+            ctx.lineTo(handW[hi],-handLens[hi]*0.55);
+            ctx.lineTo(handW[hi]*0.7,handLens[hi]*0.12);
+            ctx.lineTo(-handW[hi]*0.7,handLens[hi]*0.12);
+            ctx.lineTo(-handW[hi],-handLens[hi]*0.55);
+            ctx.closePath(); ctx.fill(); ctx.beginPath();
+            ctx.moveTo(0,-handLens[hi]*0.92);
+            ctx.lineTo(handW[hi]*0.32,-handLens[hi]*0.52);
+            ctx.lineTo(handW[hi]*0.26,handLens[hi]*0.05);
+            ctx.lineTo(-handW[hi]*0.26,handLens[hi]*0.05);
+            ctx.lineTo(-handW[hi]*0.32,-handLens[hi]*0.52);
+            ctx.closePath(); ctx.fillStyle=profileClockLumeColor.value; ctx.fill();
+        } else if (cfg.handStyle==='dauphine') {
+            ctx.beginPath(); ctx.moveTo(-handW[hi],-handLens[hi]*0.18);
+            ctx.lineTo(0,-handLens[hi]);
+            ctx.lineTo(handW[hi],-handLens[hi]*0.18);
+            ctx.lineTo(handW[hi]*0.55,handLens[hi]*0.14);
+            ctx.lineTo(0,handLens[hi]*0.22);
+            ctx.lineTo(-handW[hi]*0.55,handLens[hi]*0.14);
+            ctx.closePath(); ctx.fill();
+        } else if (cfg.handStyle==='breguet') {
+            ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
+	    ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
+            ctx.beginPath(); ctx.arc(0,-handLens[hi]*0.82,handW[hi]*1.5,0,2*Math.PI);
+	    ctx.stroke(); ctx.lineWidth=handW[hi]*0.5;
+            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.82);
+	    ctx.lineTo(0,-handLens[hi]); ctx.stroke();
+        } else if (cfg.handStyle==='spade') {
+            ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
+            ctx.beginPath(); ctx.moveTo(0,0);
+            ctx.lineTo(0,-handLens[hi]*0.65);
+            ctx.stroke(); ctx.beginPath();
+            ctx.arc(0,-handLens[hi]*0.72,handW[hi]*1.3,0,2*Math.PI);
+            ctx.fill(); ctx.beginPath();
+            ctx.moveTo(-handW[hi]*0.9,-handLens[hi]*0.74);
+            ctx.lineTo(0,-handLens[hi]);
+            ctx.lineTo(handW[hi]*0.9,-handLens[hi]*0.74);
+            ctx.closePath(); ctx.fill();
+        } else {
+            ctx.lineWidth=handW[hi]; ctx.lineCap='round';
+            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.12);
+            ctx.lineTo(0,-handLens[hi]); ctx.stroke();
+        } ctx.restore();
+    } ctx.save(); ctx.rotate(seconds*Math.PI/30);
+    ctx.strokeStyle=profileClockSecondHandColor.value;
+    ctx.fillStyle=profileClockSecondHandColor.value;
+    ctx.lineWidth=r*0.022; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(0,r*0.055);
+    ctx.lineTo(0,-r*0.85); ctx.stroke();
+    if (cfg.secondStyle==='lollipop') {
+        ctx.beginPath(); ctx.arc(0,-r*0.64,r*0.04,0,2*Math.PI); ctx.fill();
     } else {
-        // точка у начала (needle)
-        ctx.beginPath();
-        ctx.arc(0, r * 0.055, r * 0.031, 0, 2 * Math.PI);
-        ctx.fill();
-    }
-    ctx.restore();
-
-    // центр циферблата (ось)
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.05, 0, 2 * Math.PI);
-    ctx.fillStyle = profileClockCenterColor.value;
-    ctx.fill();
-}
-
-function drawHand(ctx,angle,length,width,color) {
-    ctx.save(); ctx.rotate(angle); ctx.beginPath();
-    ctx.lineWidth=width; ctx.lineCap='round';
-    ctx.strokeStyle=color; ctx.moveTo(0,0);
-    ctx.lineTo(0,-length); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.arc(0,r*0.055,r*0.031,0,2*Math.PI); ctx.fill();
+    } ctx.restore(); ctx.beginPath();
+    ctx.arc(0,0,r*0.05,0,2*Math.PI);
+    ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
 
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
