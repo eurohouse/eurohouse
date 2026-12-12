@@ -256,16 +256,10 @@ function drawClock(h,m,s,dayNum,day,date) {
     	ctx.arcTo(win.x-win.w/2,win.y-win.h/2,win.x+win.w/2,win.y-win.h/2,rr);
     	ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip();
     	var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
-    	sh.addColorStop(0,'rgba(0,0,0,0.25)');
-    	sh.addColorStop(0.35,'rgba(0,0,0,0)');
+    	sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
     	ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
-    	ctx.restore(); var textColor;
-    	if (win.type==='day') {
-            if (dayNum===0||dayNum===6) {
-                textColor=profileClockApertureTextSundayColor.value;
-            } else {
-                textColor=profileClockApertureTextColor.value;
-            }
+    	ctx.restore(); var textColor; if (win.type==='day') {
+            textColor=(dayNum===0||dayNum===6)?profileClockApertureTextSundayColor.value:profileClockApertureTextColor.value;
     	} else {
             textColor=profileClockApertureTextColor.value;
     	} var f=win.h*0.86; ctx.font=f+'px euro';
