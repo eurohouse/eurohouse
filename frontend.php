@@ -295,34 +295,40 @@ function drawClock(h,m,s,day,date) {
             ?profileClockMinuteHandColor.value
             :profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
-        if (cfg.handStyle==='sword') {
-            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]);
-    	    ctx.lineTo(handW[hi],-handLens[hi]*0.55);
-    	    ctx.lineTo(handW[hi]*0.7,handLens[hi]*0.12);
-    	    ctx.lineTo(-handW[hi]*0.7,handLens[hi]*0.12);
-    	    ctx.lineTo(-handW[hi],-handLens[hi]*0.55);
-    	    ctx.closePath(); ctx.fillStyle=hc; ctx.fill(); ctx.beginPath();
-    	    ctx.moveTo(0,-handLens[hi]*0.92);
-    	    ctx.lineTo(handW[hi]*0.32,-handLens[hi]*0.52);
-    	    ctx.lineTo(handW[hi]*0.26,handLens[hi]*0.05);
-    	    ctx.lineTo(-handW[hi]*0.26,handLens[hi]*0.05);
-    	    ctx.lineTo(-handW[hi]*0.32,-handLens[hi]*0.52);
-    	    ctx.closePath(); ctx.fillStyle=profileClockLumeBackColor.value;
-    	    ctx.fill(); ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.94);
-    	    ctx.lineTo(handW[hi]*0.22,-handLens[hi]*0.54);
-    	    ctx.lineTo(handW[hi]*0.18,handLens[hi]*0.07);
-    	    ctx.lineTo(-handW[hi]*0.18,handLens[hi]*0.07);
-    	    ctx.lineTo(-handW[hi]*0.22,-handLens[hi]*0.54);
-    	    ctx.closePath(); ctx.fillStyle=profileClockLumeForeColor.value; ctx.fill();
-        } else if (cfg.handStyle==='dauphine') {
-            ctx.beginPath(); ctx.moveTo(-handW[hi],-handLens[hi]*0.18);
-            ctx.lineTo(0,-handLens[hi]);
-            ctx.lineTo(handW[hi],-handLens[hi]*0.18);
-            ctx.lineTo(handW[hi]*0.55,handLens[hi]*0.14);
-            ctx.lineTo(0,handLens[hi]*0.22);
-            ctx.lineTo(-handW[hi]*0.55,handLens[hi]*0.14);
-            ctx.closePath(); ctx.fill();
-        } else if (cfg.handStyle==='breguet') {
+        if (cfg.handStyle === 'sword') {
+    // 1. Рисуем ОСНОВНУЮ стрелку (её цвет — из профиля: hour/minute hand color)
+    ctx.beginPath();
+    ctx.moveTo(0, -handLens[hi]);
+    ctx.lineTo(handW[hi], -handLens[hi] * 0.55);
+    ctx.lineTo(handW[hi] * 0.7, handLens[hi] * 0.12);
+    ctx.lineTo(-handW[hi] * 0.7, handLens[hi] * 0.12);
+    ctx.lineTo(-handW[hi], -handLens[hi] * 0.55);
+    ctx.closePath();
+    ctx.fillStyle = hc; // hc = profileClockHourHandColor.value или profileClockMinuteHandColor.value
+    ctx.fill();
+
+    // 2. Рисуем ПОДЛОЖКУ люма (lume back color) — чуть уже, по центру, поверх основы
+    ctx.beginPath();
+    ctx.moveTo(0, -handLens[hi] * 0.92);
+    ctx.lineTo(handW[hi] * 0.32, -handLens[hi] * 0.52);
+    ctx.lineTo(handW[hi] * 0.26, handLens[hi] * 0.05);
+    ctx.lineTo(-handW[hi] * 0.26, handLens[hi] * 0.05);
+    ctx.lineTo(-handW[hi] * 0.32, -handLens[hi] * 0.52);
+    ctx.closePath();
+    ctx.fillStyle = profileClockLumeBackColor.value;
+    ctx.fill();
+
+    // 3. Рисуем ВЕРХНИЙ акцент люма (lume fore color) — ещё уже, поверх подложки
+    ctx.beginPath();
+    ctx.moveTo(0, -handLens[hi] * 0.94);
+    ctx.lineTo(handW[hi] * 0.22, -handLens[hi] * 0.54);
+    ctx.lineTo(handW[hi] * 0.18, handLens[hi] * 0.07);
+    ctx.lineTo(-handW[hi] * 0.18, handLens[hi] * 0.07);
+    ctx.lineTo(-handW[hi] * 0.22, -handLens[hi] * 0.54);
+    ctx.closePath();
+    ctx.fillStyle = profileClockLumeForeColor.value;
+    ctx.fill();
+} else if (cfg.handStyle==='breguet') {
             ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
             ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
             ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
