@@ -177,7 +177,7 @@ function delmeta(ent) {
 }
 var clockConfig={
     handStyle: 'sword', // 'sword'|'dauphine'|'breguet'|'baton'|'spade'
-    secondStyle: 'needle', // 'needle'|'lollipop'
+    secondStyle: 'lollipop', // 'needle'|'lollipop'
     textFont: 'euro', textSize: 0.12,
 };
 function drawClock(h,m,s,day,date) {
