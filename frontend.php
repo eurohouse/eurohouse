@@ -322,18 +322,10 @@ function drawClock(h,m,s,day,date) {
     ctx.lineWidth=r*0.022; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(0,r*0.055);
     ctx.lineTo(0,-r*0.85); ctx.stroke();
-    if (profileSwiss.value!=0) {
-        var sw=r*0.022; var sh=r*0.12; ctx.beginPath();
-        ctx.moveTo(0,-r*0.64-sh*0.5);
-    	ctx.lineTo(sw*0.8,-r*0.64);
-    	ctx.lineTo(0,-r*0.64+sh*0.5);
-    	ctx.lineTo(-sw*0.8,-r*0.64);
-    	ctx.closePath(); ctx.fill();
-    } else {
-    	var sw=r*0.022; ctx.beginPath();
-    	ctx.moveTo(0,r*0.055); ctx.lineTo(0,-r*0.85);
-    	ctx.lineWidth=sw; ctx.lineCap='round'; ctx.stroke();
-    } ctx.restore(); ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
+    var sw=r*0.022; ctx.beginPath();
+    ctx.moveTo(0,r*0.055); ctx.lineTo(0,-r*0.85);
+    ctx.lineWidth=sw; ctx.lineCap='round'; ctx.stroke();
+    ctx.restore(); ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
     ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
 
