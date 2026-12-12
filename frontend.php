@@ -262,7 +262,7 @@ function drawClock(h,m,s,num,day,date) {
         var tw2=ctx.measureText(win.text).width;
         if (tw2>win.w*0.85) {
             f=f*(win.w*0.85)/tw2; ctx.font=f+'px euro';
-        } ctx.fillStyle=(num==0)?profileClockApertureTextSundayColor.value:profileClockApertureTextColor.value;
+        } ctx.fillStyle=((num==0)||(num==6))?profileClockApertureTextSundayColor.value:profileClockApertureTextColor.value;
         ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
     } var handAngles=[
