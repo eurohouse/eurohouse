@@ -266,7 +266,7 @@ function drawClock(h,m,s,day,date) {
     }); } for (var wi=0; wi<windows.length; wi++) {
         var win=windows[wi],rr=Math.min(win.w,win.h)*0.15;
         ctx.fillStyle=profileClockApertureBackColor.value;
-        ctx.strokeStyle=profileClockHourMarkColor.value;
+        ctx.strokeStyle=profileClockApertureStrokeColor.value;
         ctx.lineWidth=Math.max(1,win.w*0.06);
         ctx.beginPath(); ctx.moveTo(win.x-win.w/2+rr,win.y-win.h/2);
         ctx.arcTo(win.x+win.w/2,win.y-win.h/2,win.x+win.w/2,win.y+win.h/2,rr);
@@ -277,15 +277,14 @@ function drawClock(h,m,s,day,date) {
         var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
         sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
         ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
-        ctx.restore(); var f=win.h*0.84;
+        ctx.restore(); var f=win.h*0.85;
         ctx.font=f+'px '+cfg.textFont;
         var tw2=ctx.measureText(win.text).width;
         if (tw2>win.w*0.85) {
-            f=f*(win.w*0.85)/tw2;
-            ctx.font=f+'px '+cfg.textFont;
-        } ctx.fillStyle=profileClockTextColor.value;
+            f=f*(win.w*0.85)/tw2; ctx.font=f+'px '+cfg.textFont;
+        } ctx.fillStyle=profileClockApertureTextColor.value;
         ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(win.text,win.x,win.y+win.h*0.03);
+        ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
     } var handAngles=[
         (hours+minutes/60+seconds/3600)*Math.PI/6,
         (minutes+seconds/60)*Math.PI/30

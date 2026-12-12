@@ -122,6 +122,8 @@
         "clock_second_hand_color": "#EC2C6CE8",
         "clock_center_color": "#ECECECBF",
 	"clock_aperture_back_color": "#1E1E1ED0",
+	"clock_aperture_stroke_color": "#AEAEAED0",
+	"clock_aperture_text_color": "#1E1E1ED0",
 	"clock_lume_color": "#1E1E1ED0",
 	"top_text": "IWC",
 	"bottom_text": "SWISS",
