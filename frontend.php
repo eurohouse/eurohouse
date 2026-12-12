@@ -341,9 +341,16 @@ function drawClock(h,m,s,day,date) {
     ctx.beginPath(); ctx.moveTo(0,r*0.055);
     ctx.lineTo(0,-r*0.85); ctx.stroke();
     if (cfg.secondStyle==='lollipop') {
-        ctx.beginPath(); ctx.arc(0,-r*0.64,r*0.04,0,2*Math.PI); ctx.fill();
+        var sw=r*0.022; var sh=r*0.12; ctx.beginPath();
+        ctx.moveTo(0,-r*0.64-sh*0.5);
+    	ctx.lineTo(sw*0.8,-r*0.64);
+    	ctx.lineTo(0,-r*0.64+sh*0.5);
+    	ctx.lineTo(-sw*0.8,-r*0.64);
+    	ctx.closePath(); ctx.fill();
     } else {
-        ctx.beginPath(); ctx.arc(0,r*0.055,r*0.031,0,2*Math.PI); ctx.fill();
+    	var sw=r*0.022; ctx.beginPath();
+    	ctx.moveTo(0,r*0.055); ctx.lineTo(0,-r*0.85);
+    	ctx.lineWidth=sw; ctx.lineCap='round'; ctx.stroke();
     } ctx.restore(); ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
     ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
