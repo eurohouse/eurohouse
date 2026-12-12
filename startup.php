@@ -206,9 +206,9 @@ function world_clock() {
                     msgBox.innerHTML='<p>'+messengerHTML(profileMyMessengerData.value)+'</p>';
                 }
             } else if (requestMode.value=='current_time') {
-		var partT=(pager(data,3)).split(' ')[0];
-		var partW=(pager(data,3)).split(' ')[1];
-		var partD=(pager(data,3)).split(' ')[2];
+		var partT=(pager(data,3)).split(' ')[0]; console.log(partT);
+		var partW=(pager(data,3)).split(' ')[1]; console.log(partW);
+		var partD=(pager(data,3)).split(' ')[2]; console.log(partD);
 		var partH=partT.split(':')[0]; var partM=partT.split(':')[1];
 		var partS=partT.split(':')[2]; drawClock(partH,partM,partS,partW,partD);
             } else if (requestMode.value=='font_book') {
