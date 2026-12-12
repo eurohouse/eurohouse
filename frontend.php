@@ -221,10 +221,13 @@ function drawClock(h,m,s,dayNum,day,date,month) {
     ctx.textBaseline='middle'; ctx.textAlign='center';
     for (var num=1; num<=12; num++) {
         if (mode===1) {
+	    if (num===12) continue;
             if (num===3) continue;
         } else if (mode==2) {
+	    if (num===12) continue;
             if (num===3||num===9) continue;
         } else if (mode==3) {
+	    if (num===12) continue;
             if (num===3||num===9) continue;
         } var ang=num*Math.PI/6;
         ctx.fillText(num.toString(),Math.sin(ang)*nr,-Math.cos(ang)*nr);
