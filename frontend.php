@@ -296,7 +296,8 @@ function drawClock(h,m,s,day,date) {
             :profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
         if (cfg.handStyle === 'sword') {
-    // 1. Рисуем ОСНОВНУЮ стрелку (её цвет — из профиля: hour/minute hand color)
+    // 1. Сначала рисуем ОСНОВУ стрелки (её цвет — из профиля: hour/minute hand color)
+    // Это будет самый нижний слой — именно он задаёт основной цвет стрелки
     ctx.beginPath();
     ctx.moveTo(0, -handLens[hi]);
     ctx.lineTo(handW[hi], -handLens[hi] * 0.55);
@@ -307,7 +308,7 @@ function drawClock(h,m,s,day,date) {
     ctx.fillStyle = hc; // hc = profileClockHourHandColor.value или profileClockMinuteHandColor.value
     ctx.fill();
 
-    // 2. Рисуем ПОДЛОЖКУ люма (lume back color) — чуть уже, по центру, поверх основы
+    // 2. Поверх основы рисуем ПОДЛОЖКУ люма (lume back color) — узкая полоса по центру
     ctx.beginPath();
     ctx.moveTo(0, -handLens[hi] * 0.92);
     ctx.lineTo(handW[hi] * 0.32, -handLens[hi] * 0.52);
@@ -318,7 +319,7 @@ function drawClock(h,m,s,day,date) {
     ctx.fillStyle = profileClockLumeBackColor.value;
     ctx.fill();
 
-    // 3. Рисуем ВЕРХНИЙ акцент люма (lume fore color) — ещё уже, поверх подложки
+    // 3. Поверх подложки рисуем ЯРКИЙ акцент люма (lume fore color) — ещё более узкая полоса
     ctx.beginPath();
     ctx.moveTo(0, -handLens[hi] * 0.94);
     ctx.lineTo(handW[hi] * 0.22, -handLens[hi] * 0.54);
@@ -328,7 +329,8 @@ function drawClock(h,m,s,day,date) {
     ctx.closePath();
     ctx.fillStyle = profileClockLumeForeColor.value;
     ctx.fill();
-} else if (cfg.handStyle==='breguet') {
+}
+ else if (cfg.handStyle==='breguet') {
             ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
             ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
             ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
