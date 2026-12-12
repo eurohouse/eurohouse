@@ -175,22 +175,12 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-var clockConfig={
-    handStyle: 'baton', // 'sword'|'dauphine'|'breguet'|'baton'|'spade'
-    secondStyle: 'lollipop', // 'needle'|'lollipop'
-    textFont: 'euro', textSize: 0.12,
-};
 function drawClock(h,m,s,day,date) {
-    var ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
     var canvas=document.getElementById('clockCanvas');
-    if (!canvas) return;
-    var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
-    if (!isFinite(hv)||hv<0||hv>23) hv=0;
-    if (!isFinite(mv)||mv<0||mv>59) mv=0;
-    if (!isFinite(sv)||sv<0||sv>59) sv=0;
-    day=(typeof day==='string')?day:'';
-    date=(typeof date==='string')?date:'';
-    var hours=hv%12,minutes=mv,seconds=sv;
+    if (!canvas) { return; } var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
+    if (!isFinite(hv)||hv<0||hv>23) hv=0; if (!isFinite(mv)||mv<0||mv>59) mv=0;
+    if (!isFinite(sv)||sv<0||sv>59) sv=0; day=(typeof day==='string')?day:'';
+    date=(typeof date==='string')?date:''; var hours=hv%12,minutes=mv,seconds=sv;
     var size=Math.min(canvas.clientWidth,canvas.clientHeight);
     if (size<10) return; var dpr=window.devicePixelRatio||1;
     var px=Math.round(size*dpr); if (canvas.width!==px||canvas.height!==px) {
@@ -198,15 +188,14 @@ function drawClock(h,m,s,day,date) {
     } var scale=px/size; var ctx=canvas.getContext('2d');
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,size,size); ctx.translate(size/2,size/2);
-    var r=size*0.45; var cfg=clockConfig;
-    var grad=ctx.createRadialGradient(0,-r*0.25,r*0.15,0,0,r);
+    var r=size*0.45; var grad=ctx.createRadialGradient(0,-r*0.25,r*0.15,0,0,r);
     grad.addColorStop(0,profileClockBackColor.value);
     grad.addColorStop(1,profileClockArcBackColor.value);
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
     ctx.fillStyle=grad; ctx.fill(); ctx.lineWidth=r*0.05;
     ctx.strokeStyle=profileClockStrokeColor.value;
     ctx.stroke(); if (profileSwiss.value!=0) {
-        var r1=r*0.995,r2=r*0.935; ctx.lineWidth=r*0.006;
+        var r1=r*0.995,r2=r*0.935; ctx.lineWidth=r*0.008;
         ctx.strokeStyle = profileClockMinuteMarkColor.value;
         ctx.beginPath(); ctx.arc(0,0,r1,0,2*Math.PI); ctx.stroke();
         ctx.beginPath(); ctx.arc(0,0,r2,0,2*Math.PI); ctx.stroke();
@@ -214,9 +203,7 @@ function drawClock(h,m,s,day,date) {
             ctx.save(); ctx.rotate(i*Math.PI/30);
             ctx.beginPath(); ctx.moveTo(0,-r1); ctx.lineTo(0,-r2);
             ctx.lineWidth=(i%5===0)?r*0.014:r*0.006;
-            ctx.strokeStyle=(i%5===0)
-                ?profileClockHourMarkColor.value
-                :profileClockMinuteMarkColor.value;
+            ctx.strokeStyle=(i%5===0)?profileClockHourMarkColor.value:profileClockMinuteMarkColor.value;
             ctx.stroke(); ctx.restore();
         }
     } else {
@@ -224,10 +211,7 @@ function drawClock(h,m,s,day,date) {
             ctx.save(); ctx.rotate(i*Math.PI/30);
             ctx.beginPath(); ctx.moveTo(0,-r*0.92);
             ctx.lineTo(0,-r*(i%5===0?0.80:0.87));
-            ctx.lineWidth=r*0.025;
-            ctx.strokeStyle=(i%5===0)
-                ?profileClockHourMarkColor.value
-                :profileClockMinuteMarkColor.value;
+            ctx.lineWidth=r*0.025; ctx.strokeStyle=(i%5===0)?profileClockHourMarkColor.value:profileClockMinuteMarkColor.value;
             ctx.stroke(); ctx.restore();
         }
     } var nr=(profileSwiss.value!=0)?r*0.78:r*0.67; ctx.font=(r*0.20)+'px euro';
@@ -237,10 +221,7 @@ function drawClock(h,m,s,day,date) {
         if ((num===12)&&(profileSwiss.value!=0)) continue;
         if ((profileSwiss.value!=0)&&(num===3)) continue;
         if ((profileSwiss.value!=0)&&(num===9)) continue;
-        var ang=num*Math.PI/6; ctx.fillText(
-            (profileRoman.value!=0)?ROMAN[num-1]:num.toString(),
-            Math.sin(ang)*nr,-Math.cos(ang)*nr
-        );
+        var ang=num*Math.PI/6; ctx.fillText(num.toString(),Math.sin(ang)*nr,-Math.cos(ang)*nr);
     } if (profileSwiss.value!=0) {
         var tw=r*0.085,th=r*0.11,ty=-nr;
         ctx.fillStyle=profileClockTextColor.value;
@@ -252,11 +233,9 @@ function drawClock(h,m,s,day,date) {
 	if ((profileTopText.value!='')||(profileBottomText.value!='')) {
             ctx.fillStyle=profileClockTextColor.value;
             ctx.textAlign='center'; ctx.textBaseline='middle';
-            if (profileTopText.value!='') {
-                ctx.font=(r*cfg.textSize)+'px '+cfg.textFont;
+	    ctx.font=(r*0.12)+'px euro'; if (profileTopText.value!='') {
                 ctx.fillText(profileTopText.value,0,-r*0.38);
             } if (profileBottomText.value!='') {
-                ctx.font=(r*cfg.textSize)+'px '+cfg.textFont;
                 ctx.fillText(profileBottomText.value,0,r*0.38);
             }
         }
@@ -278,11 +257,10 @@ function drawClock(h,m,s,day,date) {
         var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
         sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
         ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
-        ctx.restore(); var f=win.h*0.85;
-        ctx.font=f+'px '+cfg.textFont;
+        ctx.restore(); var f=win.h*0.85; ctx.font=f+'px euro';
         var tw2=ctx.measureText(win.text).width;
         if (tw2>win.w*0.85) {
-            f=f*(win.w*0.85)/tw2; ctx.font=f+'px '+cfg.textFont;
+            f=f*(win.w*0.85)/tw2; ctx.font=f+'px euro';
         } ctx.fillStyle=profileClockApertureTextColor.value;
         ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
