@@ -268,9 +268,9 @@ function drawClock(h,m,s,dayNum,day,date) {
             }
     	} else {
             textColor=profileClockApertureTextColor.value;
-    	} var f=win.h*0.85; ctx.font=f+'px euro';
-    	var tw2=ctx.measureText(win.text).width; if (tw2>win.w*0.85) {
-            f=f*(win.w*0.85)/tw2; ctx.font=f+'px euro';
+    	} var f=win.h*0.86; ctx.font=f+'px euro';
+    	var tw2=ctx.measureText(win.text).width; if (tw2>win.w*0.86) {
+            f=f*(win.w*0.86)/tw2; ctx.font=f+'px euro';
     	} ctx.fillStyle=textColor; ctx.textAlign='center'; ctx.textBaseline='middle';
 	ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
     } var handAngles=[
