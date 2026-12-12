@@ -241,30 +241,38 @@ function drawClock(h,m,s,dayNum,day,date) {
             }
         }
     } var windows=[]; if (profileSwiss.value!=0) { windows.push({
-	x: -r*0.60, y: 0, w: r*0.30, h: r*0.20, text: String(day)
+	x: -r*0.60, y: 0, w: r*0.30, h: r*0.20, text: String(day), type: 'day'
     }); } if (profileSwiss.value!=0) { windows.push({
-	x:  r*0.62, y: 0, w: r*0.20, h: r*0.20, text: String(date)
+	x:  r*0.62, y: 0, w: r*0.20, h: r*0.20, text: String(date), type: 'date'
     }); } for (var wi=0; wi<windows.length; wi++) {
         var win=windows[wi],rr=Math.min(win.w,win.h)*0.15;
-        ctx.fillStyle=profileClockApertureBackColor.value;
-        ctx.strokeStyle=profileClockApertureStrokeColor.value;
-        ctx.lineWidth=Math.max(1,win.w*0.06);
-        ctx.beginPath(); ctx.moveTo(win.x-win.w/2+rr,win.y-win.h/2);
-        ctx.arcTo(win.x+win.w/2,win.y-win.h/2,win.x+win.w/2,win.y+win.h/2,rr);
-        ctx.arcTo(win.x+win.w/2,win.y+win.h/2,win.x-win.w/2,win.y+win.h/2,rr);
-        ctx.arcTo(win.x-win.w/2,win.y+win.h/2,win.x-win.w/2,win.y-win.h/2,rr);
-        ctx.arcTo(win.x-win.w/2,win.y-win.h/2,win.x+win.w/2,win.y-win.h/2,rr);
-        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip();
-        var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
-        sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
-        ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
-        ctx.restore(); var f=win.h*0.85; ctx.font=f+'px euro';
-        var tw2=ctx.measureText(win.text).width;
-        if (tw2>win.w*0.85) {
+    	ctx.fillStyle=profileClockApertureBackColor.value;
+    	ctx.strokeStyle=profileClockApertureStrokeColor.value;
+    	ctx.lineWidth=Math.max(1,win.w*0.06); ctx.beginPath();
+    	ctx.moveTo(win.x-win.w/2+rr,win.y-win.h/2);
+    	ctx.arcTo(win.x+win.w/2,win.y-win.h/2,win.x+win.w/2,win.y+win.h/2,rr);
+    	ctx.arcTo(win.x+win.w/2,win.y+win.h/2,win.x-win.w/2,win.y+win.h/2,rr);
+    	ctx.arcTo(win.x-win.w/2,win.y+win.h/2,win.x-win.w/2,win.y-win.h/2,rr);
+    	ctx.arcTo(win.x-win.w/2,win.y-win.h/2,win.x+win.w/2,win.y-win.h/2,rr);
+    	ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip();
+    	var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
+    	sh.addColorStop(0,'rgba(0,0,0,0.25)');
+    	sh.addColorStop(0.35,'rgba(0,0,0,0)');
+    	ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
+    	ctx.restore(); var textColor;
+    	if (win.type==='day') {
+            if (dayNum===0||dayNum===6) {
+                textColor=profileClockApertureTextSundayColor.value;
+            } else {
+                textColor=profileClockApertureTextColor.value;
+            }
+    	} else {
+            textColor=profileClockApertureTextColor.value;
+    	} var f=win.h*0.85; ctx.font=f+'px euro';
+    	var tw2=ctx.measureText(win.text).width; if (tw2>win.w*0.85) {
             f=f*(win.w*0.85)/tw2; ctx.font=f+'px euro';
-        } ctx.fillStyle=((dayNum==0)||(dayNum==6))?profileClockApertureTextSundayColor.value:profileClockApertureTextColor.value;
-        ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
+    	} ctx.fillStyle=textColor; ctx.textAlign='center'; ctx.textBaseline='middle';
+	ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
     } var handAngles=[
         (hours+minutes/60+seconds/3600)*Math.PI/6,
         (minutes+seconds/60)*Math.PI/30
