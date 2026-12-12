@@ -223,7 +223,10 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         if (mode===1) {
             if (num===12) continue;
             if (num===3) continue;
-        } else {
+        } else if (mode==2) {
+            if (num===12) continue;
+            if (num===3||num===9) continue;
+        } else if (mode==3) {
             if (num===12) continue;
             if (num===3||num===9) continue;
         } var ang=num*Math.PI/6;
