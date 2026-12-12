@@ -176,7 +176,7 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function drawClock(h,m,s,dayNum,day,date,month) {
-    var mode=(profileSwiss.value!=0)?(parseInt(profileSwiss.value,10)||0):0;
+    var mode=profileSwiss.value;
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) { return; } var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
     if (!isFinite(hv)||hv<0||hv>23) hv=0; if (!isFinite(mv)||mv<0||mv>59) mv=0;
@@ -196,7 +196,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
     ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI);
     ctx.fillStyle=grad; ctx.fill(); ctx.lineWidth=r*0.05;
     ctx.strokeStyle=profileClockStrokeColor.value;
-    ctx.stroke(); if (profileSwiss.value!=0) {
+    ctx.stroke(); if (mode!=0) {
         var r1=r*0.995,r2=r*0.915; ctx.lineWidth=r*0.007;
         ctx.strokeStyle = profileClockMinuteMarkColor.value;
         ctx.beginPath(); ctx.arc(0,0,r1,0,2*Math.PI); ctx.stroke();
@@ -216,15 +216,19 @@ function drawClock(h,m,s,dayNum,day,date,month) {
             ctx.lineWidth=r*0.025; ctx.strokeStyle=(i%5===0)?profileClockHourMarkColor.value:profileClockMinuteMarkColor.value;
             ctx.stroke(); ctx.restore();
         }
-    } var nr=(profileSwiss.value!=0)?r*0.78:r*0.67; ctx.font=(r*0.20)+'px euro';
+    } var nr=(mode!=0)?r*0.78:r*0.67; ctx.font=(r*0.20)+'px euro';
     ctx.fillStyle=profileClockTextColor.value;
     ctx.textBaseline='middle'; ctx.textAlign='center';
     for (var num=1; num<=12; num++) {
-        if ((num===12)&&(profileSwiss.value!=0)) continue;
-        if ((profileSwiss.value!=0)&&(num===3)) continue;
-        if ((profileSwiss.value!=0)&&(num===9)) continue;
-        var ang=num*Math.PI/6; ctx.fillText(num.toString(),Math.sin(ang)*nr,-Math.cos(ang)*nr);
-    } if (profileSwiss.value!=0) {
+        if (mode===1) {
+            if (num===12) continue;
+            if (num===3) continue;
+        } else {
+            if (num===12) continue;
+            if (num===3||num===9) continue;
+        } var ang=num*Math.PI/6;
+        ctx.fillText(num.toString(),Math.sin(ang)*nr,-Math.cos(ang)*nr);
+    } if (mode!=0) {
         var tw=r*0.085,th=r*0.11,ty=-nr;
         ctx.fillStyle=profileClockTextColor.value;
         ctx.beginPath(); ctx.moveTo(-tw,ty-th/2);
@@ -241,13 +245,13 @@ function drawClock(h,m,s,dayNum,day,date,month) {
                 ctx.fillText(profileBottomText.value,0,r*0.38);
             }
         }
-    } var windows=[]; if (mode===1) {
+    } var windows=[]; var baseFontSize=r*0.13; if (mode===1) {
         windows.push({
-            x: r * 0.62, y: 0, w: r * 0.30, h: r * 0.20,
+            x: r * 0.58, y: 0, w: r * 0.32, h: r * 0.22,
             text: String(day), type: 'day'
         });
         windows.push({
-            x: r * 0.62, y: r * 0.28, w: r * 0.22, h: r * 0.16,
+            x: r * 0.84, y: 0, w: r * 0.24, h: r * 0.22,
             text: String(date), type: 'date'
         });
     } else if (mode===2) {
@@ -271,15 +275,6 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         windows.push({
             x: -r * 0.60, y: 0, w: r * 0.28, h: r * 0.20,
             text: String(month), type: 'month'
-        });
-    } else if (profileSwiss.value!=0) {
-        windows.push({
-            x: -r * 0.60, y: 0, w: r * 0.30, h: r * 0.20,
-            text: String(day), type: 'day'
-        });
-        windows.push({
-            x: r * 0.62, y: 0, w: r * 0.20, h: r * 0.20,
-            text: String(date), type: 'date'
         });
     } for (var wi=0; wi<windows.length; wi++) {
         var win=windows[wi],rr=Math.min(win.w,win.h)*0.15;
@@ -312,7 +307,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         ctx.save(); ctx.rotate(handAngles[hi]);
         var hc=(hi===1)?profileClockMinuteHandColor.value:profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
-        if (profileSwiss.value!=0) {
+        if (mode!=0) {
 	    handW=[r*0.07,r*0.06];
     	    ctx.beginPath(); ctx.moveTo(0,-handLens[hi]);
     	    ctx.quadraticCurveTo(handW[hi],-handLens[hi]*0.55,handW[hi]*0.85,-handLens[hi]*0.35);
