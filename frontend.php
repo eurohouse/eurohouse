@@ -182,14 +182,14 @@ var clockConfig = {
     numeralStyle: 'arabic',    // 'arabic' | 'roman' — вид цифр
     handStyle:    'sword',     // 'sword' | 'dauphine' | 'breguet' | 'baton' | 'spade'
     secondStyle:  'needle',    // 'needle' | 'lollipop'
-    triangleAt12: true,        // треугольник с двумя точками у «12» (пилотские IWC)
+    triangleAt12: false,        // треугольник с двумя точками у «12» (пилотские IWC)
     lumeColor:    '#f5f2e8',   // цвет люм-вставки на стрелках
     showDayWindow:  true,      // окошко дня недели (у «9»)
     showDateWindow: true,      // окошко даты (у «3»)
     topText:      'IWC SCHAFFHAUSEN',
     bottomText:   'SWISS MADE',
     textFont:     'euro',
-    textSize:     0.08,
+    textSize:     0.09,
     apertureBackColor: 'rgba(255,255,255,0.85)'
 };
 
