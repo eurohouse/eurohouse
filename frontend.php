@@ -176,7 +176,7 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function drawClock(h,m,s,dayNum,day,date,month) {
-    var mode=profileSwiss.value;
+    var mode=parseInt(profileSwiss.value,10); if (!isFinite(mode)) { mode=0; }
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) { return; } var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
     if (!isFinite(hv)||hv<0||hv>23) hv=0; if (!isFinite(mv)||mv<0||mv>59) mv=0;
@@ -229,7 +229,9 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         } else if (mode==3) {
 	    if (num===12) continue;
             if (num===3||num===9) continue;
-        } var ang=num*Math.PI/6;
+        } else if ((mode>3)||(mode<0)) {
+	    if (num===12) continue;
+	} var ang=num*Math.PI/6;
         ctx.fillText(num.toString(),Math.sin(ang)*nr,-Math.cos(ang)*nr);
     } if (mode!=0) {
         var tw=r*0.085,th=r*0.11,ty=-nr;
