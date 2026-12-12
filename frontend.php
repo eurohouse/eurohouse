@@ -178,7 +178,7 @@ function delmeta(ent) {
 
 // ===== Настройки в духе IWC (только AJAX-данные) =====
 var clockConfig = {
-    swissStyle:   true,        // рельсовая минутная дорожка по краю (Portugieser)
+    swissStyle:   false,        // рельсовая минутная дорожка по краю (Portugieser)
     numeralStyle: 'arabic',    // 'arabic' | 'roman' — вид цифр
     handStyle:    'sword',     // 'sword' | 'dauphine' | 'breguet' | 'baton' | 'spade'
     secondStyle:  'needle',    // 'needle' | 'lollipop'
