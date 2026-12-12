@@ -250,11 +250,11 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         }
     } var windows=[]; var baseFontSize=r*0.16; if (mode==1) {
         windows.push({
-            x: r * 0.58, y: 0, w: r * 0.32, h: r * 0.22,
+            x: r*0.34, y: 0, w: r*0.32, h: r*0.20,
             text: String(day), type: 'day'
         });
         windows.push({
-            x: r * 0.84, y: 0, w: r * 0.24, h: r * 0.22,
+            x: r*0.68, y: 0, w: r*0.28, h: r*0.20,
             text: String(date), type: 'date'
         });
     } else if (mode==2) {
