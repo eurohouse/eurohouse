@@ -296,8 +296,7 @@ function drawClock(h,m,s,day,date) {
             :profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
         if (cfg.handStyle === 'sword') {
-    // 1. Сначала рисуем ОСНОВУ стрелки (её цвет — из профиля: hour/minute hand color)
-    // Это будет самый нижний слой — именно он задаёт основной цвет стрелки
+    // 1. Рисуем ОСНОВУ стрелки (заливка — основной цвет из профиля)
     ctx.beginPath();
     ctx.moveTo(0, -handLens[hi]);
     ctx.lineTo(handW[hi], -handLens[hi] * 0.55);
@@ -308,29 +307,38 @@ function drawClock(h,m,s,day,date) {
     ctx.fillStyle = hc; // hc = profileClockHourHandColor.value или profileClockMinuteHandColor.value
     ctx.fill();
 
-    // 2. Поверх основы рисуем ПОДЛОЖКУ люма (lume back color) — узкая полоса по центру
-    ctx.beginPath();
-    ctx.moveTo(0, -handLens[hi] * 0.92);
-    ctx.lineTo(handW[hi] * 0.32, -handLens[hi] * 0.52);
-    ctx.lineTo(handW[hi] * 0.26, handLens[hi] * 0.05);
-    ctx.lineTo(-handW[hi] * 0.26, handLens[hi] * 0.05);
-    ctx.lineTo(-handW[hi] * 0.32, -handLens[hi] * 0.52);
-    ctx.closePath();
-    ctx.fillStyle = profileClockLumeBackColor.value;
-    ctx.fill();
+    // 2. Рисуем ЧЁРНУЮ ОБВОДКУ по контуру стрелки (это то, что ты просил)
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1.5; // подбери толщину обводки под размер часов
+    ctx.stroke();
 
-    // 3. Поверх подложки рисуем ЯРКИЙ акцент люма (lume fore color) — ещё более узкая полоса
-    ctx.beginPath();
-    ctx.moveTo(0, -handLens[hi] * 0.94);
-    ctx.lineTo(handW[hi] * 0.22, -handLens[hi] * 0.54);
-    ctx.lineTo(handW[hi] * 0.18, handLens[hi] * 0.07);
-    ctx.lineTo(-handW[hi] * 0.18, handLens[hi] * 0.07);
-    ctx.lineTo(-handW[hi] * 0.22, -handLens[hi] * 0.54);
-    ctx.closePath();
-    ctx.fillStyle = profileClockLumeForeColor.value;
-    ctx.fill();
+    // 3. (Опционально) Подложка люма — узкая полоса по центру (если нужен люм)
+    if (profileClockLumeBackColor.value) {
+        ctx.beginPath();
+        ctx.moveTo(0, -handLens[hi] * 0.92);
+        ctx.lineTo(handW[hi] * 0.32, -handLens[hi] * 0.52);
+        ctx.lineTo(handW[hi] * 0.26, handLens[hi] * 0.05);
+        ctx.lineTo(-handW[hi] * 0.26, handLens[hi] * 0.05);
+        ctx.lineTo(-handW[hi] * 0.32, -handLens[hi] * 0.52);
+        ctx.closePath();
+        ctx.fillStyle = profileClockLumeBackColor.value;
+        ctx.fill();
+    }
+
+    // 4. (Опционально) Яркий акцент люма — ещё более узкая полоса (если нужен люм)
+    if (profileClockLumeForeColor.value) {
+        ctx.beginPath();
+        ctx.moveTo(0, -handLens[hi] * 0.94);
+        ctx.lineTo(handW[hi] * 0.22, -handLens[hi] * 0.54);
+        ctx.lineTo(handW[hi] * 0.18, handLens[hi] * 0.07);
+        ctx.lineTo(-handW[hi] * 0.18, handLens[hi] * 0.07);
+        ctx.lineTo(-handW[hi] * 0.22, -handLens[hi] * 0.54);
+        ctx.closePath();
+        ctx.fillStyle = profileClockLumeForeColor.value;
+        ctx.fill();
+    }
 }
- else if (cfg.handStyle==='breguet') {
+else if (cfg.handStyle==='breguet') {
             ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
             ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
             ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
