@@ -248,7 +248,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
                 ctx.fillText(profileBottomText.value,0,r*0.38);
             }
         }
-    } var windows=[]; var baseFontSize=r*0.13; if (mode===1) {
+    } var windows=[]; var baseFontSize=r*0.13; if (mode==1) {
         windows.push({
             x: r * 0.58, y: 0, w: r * 0.32, h: r * 0.22,
             text: String(day), type: 'day'
@@ -257,7 +257,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
             x: r * 0.84, y: 0, w: r * 0.24, h: r * 0.22,
             text: String(date), type: 'date'
         });
-    } else if (mode===2) {
+    } else if (mode==2) {
         windows.push({
             x: -r * 0.60, y: 0, w: r * 0.30, h: r * 0.20,
             text: String(day), type: 'day'
@@ -266,7 +266,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
             x: r * 0.62, y: 0, w: r * 0.22, h: r * 0.18,
             text: String(date), type: 'date'
         });
-    } else if (mode===3) {
+    } else if (mode==3) {
         windows.push({
             x: r * 0.62, y: -r * 0.10, w: r * 0.32, h: r * 0.20,
             text: String(day), type: 'day'
