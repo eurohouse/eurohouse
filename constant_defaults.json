@@ -124,6 +124,7 @@
 	"clock_aperture_back_color": "#E4E4E4D0",
 	"clock_aperture_stroke_color": "#7E7E7EF0",
 	"clock_aperture_text_color": "#1E1E1EF0",
+	"clock_aperture_text_sunday_color": "#EC2C6CE8",
 	"clock_lume_back_color": "#2E2E2EA0",
 	"clock_lume_fore_color": "#ECECECEF",
 	"top_text": "IWC",

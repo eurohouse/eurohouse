@@ -175,12 +175,13 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-function drawClock(h,m,s,day,date) {
+function drawClock(h,m,s,num,day,date) {
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) { return; } var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
     if (!isFinite(hv)||hv<0||hv>23) hv=0; if (!isFinite(mv)||mv<0||mv>59) mv=0;
     if (!isFinite(sv)||sv<0||sv>59) sv=0; day=(typeof day==='string')?day:'';
-    date=(typeof date==='string')?date:''; var hours=hv%12,minutes=mv,seconds=sv;
+    date=(typeof date==='string')?date:''; num=parseInt(num,10);
+    var hours=hv%12,minutes=mv,seconds=sv;
     var size=Math.min(canvas.clientWidth,canvas.clientHeight);
     if (size<10) return; var dpr=window.devicePixelRatio||1;
     var px=Math.round(size*dpr); if (canvas.width!==px||canvas.height!==px) {
@@ -261,7 +262,7 @@ function drawClock(h,m,s,day,date) {
         var tw2=ctx.measureText(win.text).width;
         if (tw2>win.w*0.85) {
             f=f*(win.w*0.85)/tw2; ctx.font=f+'px euro';
-        } ctx.fillStyle=profileClockApertureTextColor.value;
+        } ctx.fillStyle=(num==0)?profileClockApertureTextSundayColor.value:profileClockApertureTextColor.value;
         ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText((win.text).toUpperCase(),win.x,win.y+win.h*0.03);
     } var handAngles=[
@@ -306,7 +307,6 @@ function drawClock(h,m,s,day,date) {
     ctx.restore(); ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
     ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
-
 function getAIRecordContent(id=0,endpoint='v1/chat/completions') {
     var data={}; var res=''; if (/model|embed|rerank|decision|moderation/.test(endpoint)) {
 	data=jsonarr(profileUserEmbedData.value);

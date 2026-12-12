@@ -557,7 +557,7 @@ function timedate($time,array $prof,array $voc,$mode='time',$offD=0,$offY=0) {
     if ($mode=='hhmmss') {
 	$dat=date_sub($dt,$di)->format('H:i:s');
     } elseif ($mode=='weekday') {
-	$dat=date_sub($dt,$di)->format('D j');
+	$dat=date_sub($dt,$di)->format('w D j');
     } else {
 	$dat=date_sub($dt,$di)->format($prof[$mode.'_format']);
     } if ($mode=='date') {
