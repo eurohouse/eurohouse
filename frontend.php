@@ -277,7 +277,7 @@ function drawClock(h,m,s,day,date) {
         var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
         sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
         ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
-        ctx.restore(); var f=win.h*0.72;
+        ctx.restore(); var f=win.h*0.84;
         ctx.font=f+'px '+cfg.textFont;
         var tw2=ctx.measureText(win.text).width;
         if (tw2>win.w*0.85) {
