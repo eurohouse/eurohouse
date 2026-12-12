@@ -268,15 +268,15 @@ function drawClock(h,m,s,dayNum,day,date,month) {
         });
     } else if (mode==3) {
         windows.push({
-            x: r * 0.62, y: -r * 0.10, w: r * 0.32, h: r * 0.20,
+            x: r*0.54, y: 0, w: r*0.32, h: r*0.20,
             text: String(day), type: 'day'
         });
         windows.push({
-            x: r * 0.62, y: r * 0.24, w: r * 0.26, h: r * 0.18,
+            x: r*0.62, y: 0, w: r*0.26, h: r*0.18,
             text: String(date), type: 'date'
         });
         windows.push({
-            x: -r * 0.60, y: 0, w: r * 0.28, h: r * 0.20,
+            x: -r*0.60, y: 0, w: r*0.28, h: r*0.20,
             text: String(month), type: 'month'
         });
     } for (var wi=0; wi<windows.length; wi++) {
