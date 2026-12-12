@@ -176,7 +176,7 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 function drawClock(h,m,s,dayNum,day,date,month) {
-    var mode=(profileSwiss.value!=0)?(parseInt(profileSwissMode.value,10)||0):0;
+    var mode=(profileSwiss.value!=0)?(parseInt(profileSwiss.value,10)||0):0;
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) { return; } var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
     if (!isFinite(hv)||hv<0||hv>23) hv=0; if (!isFinite(mv)||mv<0||mv>59) mv=0;
