@@ -176,7 +176,7 @@ function delmeta(ent) {
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
 var clockConfig={
-    handStyle: 'dauphine', // 'sword'|'dauphine'|'breguet'|'baton'|'spade'
+    handStyle: 'breguet', // 'sword'|'dauphine'|'breguet'|'baton'|'spade'
     secondStyle: 'lollipop', // 'needle'|'lollipop'
     textFont: 'euro', textSize: 0.12,
 };
