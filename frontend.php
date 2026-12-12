@@ -184,8 +184,8 @@ var clockConfig = {
     secondStyle:  'needle',    // 'needle' | 'lollipop'
     triangleAt12: false,        // треугольник с двумя точками у «12» (пилотские IWC)
     lumeColor:    '#f5f2e8',   // цвет люм-вставки на стрелках
-    showDayWindow:  true,      // окошко дня недели (у «9»)
-    showDateWindow: true,      // окошко даты (у «3»)
+    showDayWindow:  false,      // окошко дня недели (у «9»)
+    showDateWindow: false,      // окошко даты (у «3»)
     topText:      'IWC SCHAFFHAUSEN',
     bottomText:   'SWISS MADE',
     textFont:     'euro',
