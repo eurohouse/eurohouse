@@ -175,13 +175,14 @@ function delmeta(ent) {
 	obj[ent]='';
     } set(profileSessionID.value+'_files/metadata.json',JSON.stringify(obj),'rw');
 }
-function drawClock(h,m,s,dayNum,day,date) {
+function drawClock(h,m,s,dayNum,day,date,month) {
+    var mode=(profileSwiss.value!=0)?(parseInt(profileSwissMode.value,10)||0):0;
     var canvas=document.getElementById('clockCanvas');
     if (!canvas) { return; } var hv=parseInt(h,10),mv=parseInt(m,10),sv=parseInt(s,10);
     if (!isFinite(hv)||hv<0||hv>23) hv=0; if (!isFinite(mv)||mv<0||mv>59) mv=0;
     if (!isFinite(sv)||sv<0||sv>59) sv=0; day=(typeof day==='string')?day:'';
-    date=(typeof date==='string')?date:''; dayNum=parseInt(dayNum,10);
-    var hours=hv%12,minutes=mv,seconds=sv;
+    date=(typeof date==='string')?date:''; month=(typeof month==='string')?month:'';
+    dayNum=parseInt(dayNum,10); var hours=hv%12,minutes=mv,seconds=sv;
     var size=Math.min(canvas.clientWidth,canvas.clientHeight);
     if (size<10) return; var dpr=window.devicePixelRatio||1;
     var px=Math.round(size*dpr); if (canvas.width!==px||canvas.height!==px) {
@@ -240,11 +241,47 @@ function drawClock(h,m,s,dayNum,day,date) {
                 ctx.fillText(profileBottomText.value,0,r*0.38);
             }
         }
-    } var windows=[]; if (profileSwiss.value!=0) { windows.push({
-	x: -r*0.60, y: 0, w: r*0.30, h: r*0.20, text: String(day), type: 'day'
-    }); } if (profileSwiss.value!=0) { windows.push({
-	x:  r*0.62, y: 0, w: r*0.20, h: r*0.20, text: String(date), type: 'date'
-    }); } for (var wi=0; wi<windows.length; wi++) {
+    } var windows=[]; if (mode===1) {
+        windows.push({
+            x: r * 0.62, y: 0, w: r * 0.30, h: r * 0.20,
+            text: String(day), type: 'day'
+        });
+        windows.push({
+            x: r * 0.62, y: r * 0.28, w: r * 0.22, h: r * 0.16,
+            text: String(date), type: 'date'
+        });
+    } else if (mode===2) {
+        windows.push({
+            x: -r * 0.60, y: 0, w: r * 0.30, h: r * 0.20,
+            text: String(day), type: 'day'
+        });
+        windows.push({
+            x: r * 0.62, y: 0, w: r * 0.22, h: r * 0.18,
+            text: String(date), type: 'date'
+        });
+    } else if (mode===3) {
+        windows.push({
+            x: r * 0.62, y: -r * 0.10, w: r * 0.32, h: r * 0.20,
+            text: String(day), type: 'day'
+        });
+        windows.push({
+            x: r * 0.62, y: r * 0.24, w: r * 0.26, h: r * 0.18,
+            text: String(date), type: 'date'
+        });
+        windows.push({
+            x: -r * 0.60, y: 0, w: r * 0.28, h: r * 0.20,
+            text: String(month), type: 'month'
+        });
+    } else if (profileSwiss.value!=0) {
+        windows.push({
+            x: -r * 0.60, y: 0, w: r * 0.30, h: r * 0.20,
+            text: String(day), type: 'day'
+        });
+        windows.push({
+            x: r * 0.62, y: 0, w: r * 0.20, h: r * 0.20,
+            text: String(date), type: 'date'
+        });
+    } for (var wi=0; wi<windows.length; wi++) {
         var win=windows[wi],rr=Math.min(win.w,win.h)*0.15;
     	ctx.fillStyle=profileClockApertureBackColor.value;
     	ctx.strokeStyle=profileClockApertureStrokeColor.value;
