@@ -204,6 +204,8 @@ function drawClock(h, m, s, day, date) {
     if (!isFinite(hv) || hv < 0 || hv > 23) hv = 0;
     if (!isFinite(mv) || mv < 0 || mv > 59) mv = 0;
     if (!isFinite(sv) || sv < 0 || sv > 59) sv = 0;
+    day = typeof day === 'string' ? day : '';
+    date = typeof date === 'string' ? date : '';
 
     var hours = hv % 12, minutes = mv, seconds = sv;
 
