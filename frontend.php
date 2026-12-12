@@ -307,8 +307,8 @@ function drawClock(h,m,s,day,date) {
             ctx.lineTo(handW[hi]*0.26,handLens[hi]*0.05);
             ctx.lineTo(-handW[hi]*0.26,handLens[hi]*0.05);
             ctx.lineTo(-handW[hi]*0.32,-handLens[hi]*0.52);
-            ctx.closePath(); ctx.fillStyle=profileClockLumeBackColor.value; ctx.fill();
-            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.94);
+            ctx.closePath(); ctx.fillStyle = profileClockLumeBackColor.value;
+            ctx.fill(); ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.94);
             ctx.lineTo(handW[hi]*0.22,-handLens[hi]*0.54);
             ctx.lineTo(handW[hi]*0.18,handLens[hi]*0.07);
             ctx.lineTo(-handW[hi]*0.18,handLens[hi]*0.07);
@@ -325,11 +325,11 @@ function drawClock(h,m,s,day,date) {
         } else if (cfg.handStyle==='breguet') {
             ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
             ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
-	    ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
+            ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
             ctx.beginPath(); ctx.arc(0,-handLens[hi]*0.82,handW[hi]*1.5,0,2*Math.PI);
-	    ctx.stroke(); ctx.lineWidth=handW[hi]*0.5;
+            ctx.stroke(); ctx.lineWidth=handW[hi]*0.5;
             ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.82);
-	    ctx.lineTo(0,-handLens[hi]); ctx.stroke();
+            ctx.lineTo(0,-handLens[hi]); ctx.stroke();
         } else if (cfg.handStyle==='spade') {
             ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
             ctx.beginPath(); ctx.moveTo(0,0);
@@ -356,8 +356,7 @@ function drawClock(h,m,s,day,date) {
         ctx.beginPath(); ctx.arc(0,-r*0.64,r*0.04,0,2*Math.PI); ctx.fill();
     } else {
         ctx.beginPath(); ctx.arc(0,r*0.055,r*0.031,0,2*Math.PI); ctx.fill();
-    } ctx.restore(); ctx.beginPath();
-    ctx.arc(0,0,r*0.05,0,2*Math.PI);
+    } ctx.restore(); ctx.beginPath(); ctx.arc(0,0,r*0.05,0,2*Math.PI);
     ctx.fillStyle=profileClockCenterColor.value; ctx.fill();
 }
 
