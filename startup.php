@@ -206,7 +206,11 @@ function world_clock() {
                     msgBox.innerHTML='<p>'+messengerHTML(profileMyMessengerData.value)+'</p>';
                 }
             } else if (requestMode.value=='current_time') {
-		drawClock((pager(data,3)).split(':')[0],(pager(data,3)).split(':')[1],(pager(data,3)).split(':')[2]);
+		var partT=(pager(data,3)).split(' ')[0];
+		var partW=(pager(data,3)).split(' ')[1];
+		var partD=(pager(data,3)).split(' ')[2];
+		var partH=partT.split(':')[0]; var partM=partT.split(':')[1];
+		var partS=partT.split(':')[2]; drawClock(partH,partM,partS,partW,partD);
             } else if (requestMode.value=='font_book') {
                 fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:profilePangram.value;
             } else if (requestMode.value=='sticky_notes') {

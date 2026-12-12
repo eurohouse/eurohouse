@@ -15,6 +15,6 @@ if ($userData['vintage']!=0) {
 echo /* ¶ 0 */ timedate(time(),$userData,$userSettings)."\r\n\r\n".
 /* ¶ 1 */ chooseCalendar(time(),$userData,$userSettings)."\r\n\r\n".
 /* ¶ 2 */ hhmmss($alarmInTime)."\r\n\r\n".
-/* ¶ 3 */ timedate(time(),$userData,$userSettings,'hhmmss')."\r\n\r\n".
+/* ¶ 3 */ timedate(time(),$userData,$userSettings,'hhmmss').' '.timedate(time(),$userData,$userSettings,'weekday')."\r\n\r\n".
 /* ¶ 4 */ json_encode($videoArr,JSON_UNESCAPED_UNICODE)."\r\n\r\n".
 /* ¶ 5 */ $userData['pangram_'.(($userSettings['pangram'][$userData['units']])?$userSettings['pangram'][$userData['units']]:$userSettings['pangram']['default'])];

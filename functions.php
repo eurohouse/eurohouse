@@ -554,7 +554,13 @@ function timedate($time,array $prof,array $voc,$mode='time',$offD=0,$offY=0) {
     $di=DateInterval::createFromDateString($offY.'year '.$offD.'day');
     $dt=new DateTime('@'.$time,(new DateTimeZone(base64_decode($prof['timezone']))));
     $dt->setTimeZone(new DateTimeZone(base64_decode($prof['timezone'])));
-    $dat=date_sub($dt,$di)->format(($mode=='hhmmss')?'H:i:s':$prof[$mode.'_format']); if ($mode=='date') {
+    if ($mode=='hhmmss') {
+	$dat=date_sub($dt,$di)->format('H:i:s');
+    } elseif ($mode=='weekday') {
+	$dat=date_sub($dt,$di)->format('D j');
+    } else {
+	$dat=date_sub($dt,$di)->format($prof[$mode.'_format']);
+    } if ($mode=='date') {
         if ($prof['roman']!=0) {
             $arr=preg_match_all('/\d+/',$dat,$matches);
             for ($i=0; $i<count($matches[0]); $i++) {
