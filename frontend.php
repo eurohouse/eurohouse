@@ -182,10 +182,10 @@ var clockConfig = {
     secondStyle:  'needle',    // 'needle' | 'lollipop' — секундная
     showDayWindow:  true,      // окошко дня недели (у «9»), как в IWC
     showDateWindow: true,      // окошко даты (у «3»)
-    topText:      '',          // надпись вверху, например 'IWC SCHAFFHAUSEN'
+    topText:      'IWC SCHAFFHAUSEN',          // надпись вверху
     bottomText:   'SWISS MADE',// надпись внизу
     textFont:     'euro',      // шрифт надписей и окошек
-    textSize:     0.075,       // размер шрифта надписей (доля от r)
+    textSize:     0.08,       // размер шрифта надписей (доля от r)
     apertureBackColor: 'rgba(255,255,255,0.85)' // фон окошек
 }; var ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 function drawClock(h, m, s, day, date) {
