@@ -195,7 +195,7 @@ function drawClock(h,m,s,day,date) {
     ctx.fillStyle=grad; ctx.fill(); ctx.lineWidth=r*0.05;
     ctx.strokeStyle=profileClockStrokeColor.value;
     ctx.stroke(); if (profileSwiss.value!=0) {
-        var r1=r*0.995,r2=r*0.905; ctx.lineWidth=r*0.007;
+        var r1=r*0.995,r2=r*0.915; ctx.lineWidth=r*0.007;
         ctx.strokeStyle = profileClockMinuteMarkColor.value;
         ctx.beginPath(); ctx.arc(0,0,r1,0,2*Math.PI); ctx.stroke();
         ctx.beginPath(); ctx.arc(0,0,r2,0,2*Math.PI); ctx.stroke();
