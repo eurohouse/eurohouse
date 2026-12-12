@@ -248,7 +248,7 @@ function drawClock(h,m,s,dayNum,day,date,month) {
                 ctx.fillText(profileBottomText.value,0,r*0.38);
             }
         }
-    } var windows=[]; var baseFontSize=r*0.18; if (mode==1) {
+    } var windows=[]; var baseFontSize=r*0.16; if (mode==1) {
         windows.push({
             x: r*0.34, y: 0, w: r*0.32, h: r*0.20,
             text: String(day), type: 'day'
