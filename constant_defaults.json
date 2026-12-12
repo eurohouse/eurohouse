@@ -123,6 +123,8 @@
         "clock_center_color": "#ECECECBF",
 	"clock_aperture_back_color": "#1E1E1ED0",
 	"clock_lume_color": "#1E1E1ED0",
+	"top_text": "IWC",
+	"bottom_text": "SWISS MADE",
         "theme": "iso",
         "menu_view": "list",
         "menu": "sticky_notes,messenger,personalization,preferences,visual_effects,volume_control,date_and_time",
