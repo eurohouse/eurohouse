@@ -296,7 +296,7 @@ function drawClock(h,m,s,day,date) {
             ?profileClockMinuteHandColor.value
             :profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
-        if (cfg.handStyle==='sword') {
+        if (profileSwiss.value!=0) {
     	    ctx.beginPath(); ctx.moveTo(0,-handLens[hi]);
     	    ctx.quadraticCurveTo(handW[hi],-handLens[hi]*0.55,handW[hi]*0.85,-handLens[hi]*0.35);
     	    ctx.lineTo(handW[hi]*0.7,handLens[hi]*0.12);
@@ -311,25 +311,6 @@ function drawClock(h,m,s,day,date) {
     	    ctx.lineTo(-handW[hi]*0.3,-handLens[hi]*0.4);
     	    ctx.quadraticCurveTo(-handW[hi]*0.22,-handLens[hi]*0.54,0,-handLens[hi]*0.94);
     	    ctx.closePath(); ctx.fillStyle=profileClockLumeForeColor.value; ctx.fill();
-	} else if (cfg.handStyle==='breguet') {
-            ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
-            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
-            ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
-            ctx.beginPath(); ctx.arc(0,-handLens[hi]*0.82,handW[hi]*1.5,0,2*Math.PI);
-            ctx.stroke(); ctx.lineWidth=handW[hi]*0.5;
-            ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.82);
-            ctx.lineTo(0,-handLens[hi]); ctx.stroke();
-        } else if (cfg.handStyle==='spade') {
-            ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
-            ctx.beginPath(); ctx.moveTo(0,0);
-            ctx.lineTo(0,-handLens[hi]*0.65);
-            ctx.stroke(); ctx.beginPath();
-            ctx.arc(0,-handLens[hi]*0.72,handW[hi]*1.3,0,2*Math.PI);
-            ctx.fill(); ctx.beginPath();
-            ctx.moveTo(-handW[hi]*0.9,-handLens[hi]*0.74);
-            ctx.lineTo(0,-handLens[hi]);
-            ctx.lineTo(handW[hi]*0.9,-handLens[hi]*0.74);
-            ctx.closePath(); ctx.fill();
         } else {
     	    ctx.lineWidth=handW[hi]; ctx.lineCap='round';
     	    ctx.beginPath(); ctx.moveTo(0,0);
@@ -341,7 +322,7 @@ function drawClock(h,m,s,day,date) {
     ctx.lineWidth=r*0.022; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(0,r*0.055);
     ctx.lineTo(0,-r*0.85); ctx.stroke();
-    if (cfg.secondStyle==='lollipop') {
+    if (profileSwiss.value!=0) {
         var sw=r*0.022; var sh=r*0.12; ctx.beginPath();
         ctx.moveTo(0,-r*0.64-sh*0.5);
     	ctx.lineTo(sw*0.8,-r*0.64);
