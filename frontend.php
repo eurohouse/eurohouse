@@ -268,12 +268,13 @@ function drawClock(h,m,s,num,day,date) {
     } var handAngles=[
         (hours+minutes/60+seconds/3600)*Math.PI/6,
         (minutes+seconds/60)*Math.PI/30
-    ]; var handLens=[r*0.5,r*0.75]; var handW=[r*0.07,r*0.06];
+    ]; var handLens=[r*0.5,r*0.75]; var handW=[r*0.05,r*0.04];
     for (var hi=0; hi<2; hi++) {
         ctx.save(); ctx.rotate(handAngles[hi]);
         var hc=(hi===1)?profileClockMinuteHandColor.value:profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
         if (profileSwiss.value!=0) {
+	    handW=[r*0.07,r*0.06];
     	    ctx.beginPath(); ctx.moveTo(0,-handLens[hi]);
     	    ctx.quadraticCurveTo(handW[hi],-handLens[hi]*0.55,handW[hi]*0.85,-handLens[hi]*0.35);
     	    ctx.lineTo(handW[hi]*0.7,handLens[hi]*0.12);
@@ -289,9 +290,8 @@ function drawClock(h,m,s,num,day,date) {
     	    ctx.quadraticCurveTo(-handW[hi]*0.22,-handLens[hi]*0.54,0,-handLens[hi]*0.94);
     	    ctx.closePath(); ctx.fillStyle=profileClockLumeForeColor.value; ctx.fill();
         } else {
-    	    ctx.lineWidth=handW[hi]; ctx.lineCap='round';
-    	    ctx.beginPath(); ctx.moveTo(0,0);
-    	    ctx.lineTo(0,-handLens[hi]); ctx.stroke();
+	    handW=[r*0.05,r*0.04]; ctx.lineWidth=handW[hi]; ctx.lineCap='round';
+    	    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]); ctx.stroke();
 	} ctx.restore();
     } ctx.save(); ctx.rotate(seconds*Math.PI/30);
     ctx.strokeStyle=profileClockSecondHandColor.value;
