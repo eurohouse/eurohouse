@@ -295,31 +295,22 @@ function drawClock(h,m,s,day,date) {
             ?profileClockMinuteHandColor.value
             :profileClockHourHandColor.value;
         ctx.strokeStyle=hc; ctx.fillStyle=hc;
-        if (cfg.handStyle === 'sword') {
-    // 1. Рисуем ФОН стрелки (бэк-цвет) — это вся форма стрелки
-    ctx.beginPath();
-    ctx.moveTo(0, -handLens[hi]);
-    ctx.lineTo(handW[hi], -handLens[hi] * 0.55);
-    ctx.lineTo(handW[hi] * 0.7, handLens[hi] * 0.12);
-    ctx.lineTo(-handW[hi] * 0.7, handLens[hi] * 0.12);
-    ctx.lineTo(-handW[hi], -handLens[hi] * 0.55);
-    ctx.closePath();
-    ctx.fillStyle = profileClockLumeBackColor.value;
-    ctx.fill();
-
-    // 2. Рисуем ВНУТРЕННЮЮ часть стрелки (фор-цвет) — узкая полоса по центру
-    ctx.beginPath();
-    ctx.moveTo(0, -handLens[hi] * 0.94);
-    ctx.lineTo(handW[hi] * 0.22, -handLens[hi] * 0.54);
-    ctx.lineTo(handW[hi] * 0.18, handLens[hi] * 0.07);
-    ctx.lineTo(-handW[hi] * 0.18, handLens[hi] * 0.07);
-    ctx.lineTo(-handW[hi] * 0.22, -handLens[hi] * 0.54);
-    ctx.closePath();
-    ctx.fillStyle = profileClockLumeForeColor.value;
-    ctx.fill();
-}
-
-else if (cfg.handStyle==='breguet') {
+        if (cfg.handStyle==='sword') {
+    	    ctx.beginPath(); ctx.moveTo(0,-handLens[hi]);
+    	    ctx.quadraticCurveTo(handW[hi],-handLens[hi]*0.55,handW[hi]*0.85,-handLens[hi]*0.35);
+    	    ctx.lineTo(handW[hi]*0.7,handLens[hi]*0.12);
+    	    ctx.lineTo(-handW[hi]*0.7,handLens[hi]*0.12);
+    	    ctx.lineTo(-handW[hi]*0.85,-handLens[hi]*0.35);
+    	    ctx.quadraticCurveTo(-handW[hi],-handLens[hi]*0.55, 0,-handLens[hi]);
+    	    ctx.closePath(); ctx.fillStyle=profileClockLumeBackColor.value; ctx.fill();
+    	    ctx.beginPath(); ctx.moveTo(0,-handLens[hi]*0.94);
+    	    ctx.quadraticCurveTo(handW[hi]*0.22,-handLens[hi]*0.54,handW[hi]*0.3,-handLens[hi]*0.4);
+    	    ctx.lineTo(handW[hi]*0.18,handLens[hi]*0.07);
+    	    ctx.lineTo(-handW[hi]*0.18,handLens[hi]*0.07);
+    	    ctx.lineTo(-handW[hi]*0.3,-handLens[hi]*0.4);
+    	    ctx.quadraticCurveTo(-handW[hi]*0.22,-handLens[hi]*0.54,0,-handLens[hi]*0.94);
+    	    ctx.closePath(); ctx.fillStyle=profileClockLumeForeColor.value; ctx.fill();
+	} else if (cfg.handStyle==='breguet') {
             ctx.lineWidth=handW[hi]*0.5; ctx.lineCap='round';
             ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-handLens[hi]*0.72);
             ctx.stroke(); ctx.lineWidth=handW[hi]*0.9;
