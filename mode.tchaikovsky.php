@@ -1,6 +1,6 @@
 <!-- head1 -->
 <!-- CY: Τσαϊκόφσκι; GR: Τσαϊκόφσκι; RU: Чайковский; UA: Чайковський -->
-<?php $degKoeff=(isset($settings['locale']['angle'][$units]['coefficient']))?$settings['locale']['angle'][$units]['coefficient']:$settings['locale']['angle']['default']['coefficient'];$degPreSign=(isset($settings['locale']['angle'][$units]['sign']['pre']))?$settings['locale']['angle'][$units]['sign']['pre']:$settings['locale']['angle']['default']['sign']['pre'];$degSign=(isset($settings['locale']['angle'][$units]['sign']['post']))?$settings['locale']['angle'][$units]['sign']['post']:$settings['locale']['angle']['default']['sign']['post']; ?>
+<?php $degKoeff=(isset($settings['localization']['angle'][$units]['coefficient']))?$settings['localization']['angle'][$units]['coefficient']:$settings['localization']['angle']['default']['coefficient'];$degPreSign=(isset($settings['localization']['angle'][$units]['sign']['pre']))?$settings['localization']['angle'][$units]['sign']['pre']:$settings['localization']['angle']['default']['sign']['pre'];$degSign=(isset($settings['localization']['angle'][$units]['sign']['post']))?$settings['localization']['angle'][$units]['sign']['post']:$settings['localization']['angle']['default']['sign']['post']; ?>
 <p align="center">
     <input type="number" min='0' max='270' step='90' id="setRotateAngle" style="width:26%;" placeholder="<?=term('Angle',$settings,$session);?>" value="<?=$request['angle'];?>" onkeydown="if (event.keyCode==27) {
         this.value='0';

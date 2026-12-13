@@ -6,8 +6,8 @@ $recycleBinFile='./'.$sessionID.'_files/recycle_bin.json';
 $recycleBinContent=fileopen($recycleBinFile);
 $recycleBinList=getPaths($recycleBinContent);
 $elemString=term('Total elements:',$settings,$session).' '.count($recycleBinList);
-$sizeString=sizestr(filesize($recycleBinFile),$settings['locale']['size'],$session['units']);
-$diskSpace=term('Free disk space:',$settings,$session).' '.sizestr(disk_free_space('/'),$settings['locale']['size'],$session['units']);
+$sizeString=sizestr(filesize($recycleBinFile),$settings['localization']['size'],$session['units']);
+$diskSpace=term('Free disk space:',$settings,$session).' '.sizestr(disk_free_space('/'),$settings['localization']['size'],$session['units']);
 ?>
 <p align="center">
     <?=$elemString;?> <?=term('(',$settings,$session).$sizeString.term(')',$settings,$session);?> <input type="button" value="<?=term('Clear',$settings,$session);?>" onmouseover="soundButton();" onclick="recycleBin.clear();"><br><?=$diskSpace;?>

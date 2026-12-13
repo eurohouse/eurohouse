@@ -90,7 +90,7 @@
 	<span class='block'>
 	<input id="showUserTypeBadge" type='image' onmouseover="soundButton();" class="power" src="<?=$prefix[3].(($session['type']=='entity')?'home.webp':'user.webp');?>" title="<?=term('Update',$settings,$session);?>" onclick="soundClick(true);">
         <select id="setProfileType" style="width:76%;" onchange="setdata('type',setProfileType.options[setProfileType.selectedIndex].id);">
-        <?php foreach ($settings['locale']['profile']['types'] as $key=>$value) { ?>
+        <?php foreach ($settings['localization']['profile']['types'] as $key=>$value) { ?>
             <option id="<?=$key;?>" <?php if ($session['type']==$key) { ?> selected <?php } ?>>
                 <?=(isset($value[$session['units']]))?$value[$session['units']]:$value['default'];?>
             </option>

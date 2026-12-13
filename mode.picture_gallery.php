@@ -3,7 +3,7 @@
 <!-- <ref> -->
 <!-- true -->
 <?php
-$iconSize=50; $flagSize=4; $ssLC=$settings['locale'];
+$iconSize=50; $flagSize=4; $ssLC=$settings['localization'];
 $exemplarArr=exemplar(str_replace('./','',(glob('./*.models.json'))));
 $contentsArr=exemplar(str_replace('./','',(glob('./*.contents.json'))));
 if ($request['group']!='') {

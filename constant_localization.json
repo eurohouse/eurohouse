@@ -1,5 +1,12 @@
 {
     "angle": {
+        "BE": {
+            "coefficient": 0.2777777777777778,
+            "sign": {
+                "pre": "",
+                "post": "%"
+            }
+        },
         "FR": {
             "coefficient": 0.2777777777777778,
             "sign": {
@@ -19,6 +26,13 @@
             "sign": {
                 "pre": "",
                 "post": ""
+            }
+        },
+        "MC": {
+            "coefficient": 0.2777777777777778,
+            "sign": {
+                "pre": "",
+                "post": "%"
             }
         },
         "MM": {
@@ -46,6 +60,7 @@
     "anno": {
         "AD": "Años",
         "AE": "سنين",
+        "AG": "Años",
         "AL": "vjet",
         "AM": "տարի",
         "AR": "Años",
@@ -58,6 +73,8 @@
         "CH": "Anno",
         "CL": "Años",
         "CN": "岁",
+        "CO": "Años",
+        "CU": "Años",
         "CY": "έτη",
         "CZ": "let",
         "DD": "Jahre",
@@ -69,6 +86,7 @@
         "FI": "vuotta",
         "FR": "Années",
         "GE": "წლები",
+        "GL": "år",
         "GR": "έτη",
         "HE": "Jahre",
         "HR": "godina",
@@ -350,6 +368,7 @@
     "days": {
         "AD": "días",
         "AE": "أيام",
+        "AG": "días",
         "AL": "ditë",
         "AM": "օրեր",
         "AR": "días",
@@ -362,6 +381,8 @@
         "CH": "dies",
         "CL": "días",
         "CN": "天",
+        "CO": "días",
+        "CU": "días",
         "CY": "ημέρες",
         "CZ": "dny",
         "DD": "Tage",
@@ -373,6 +394,7 @@
         "FI": "päivää",
         "FR": "jours",
         "GE": "დღეები",
+        "GL": "dage",
         "GR": "ημέρες",
         "HE": "Tage",
         "HR": "dana",
@@ -998,6 +1020,21 @@
             "фрюктидора",
             "санкюлотида"
         ],
+        "SM": [
+            "Vendémiaire",
+            "Brumaire",
+            "Frimaire",
+            "Nivôse",
+            "Pluviôse",
+            "Ventôse",
+            "Germinal",
+            "Floréal",
+            "Prairial",
+            "Messidor",
+            "Thermidor",
+            "Fructidor",
+            "I giorni complementari"
+        ],
         "TW": [
             "葡月",
             "霧月",
@@ -1042,6 +1079,106 @@
             "Thermidor",
             "Fructidor",
             "Les jours complémentaires"
+        ]
+    },
+    "islamic": {
+        "AE": [
+            "محرم",
+            "سفر",
+            "ربيع الأول",
+            "ربيع الثاني",
+            "جمادى الأولى",
+            "جمادى آل ثاني",
+            "رجب",
+            "شعبان",
+            "رمضان",
+            "شوال",
+            "ذو القعدة",
+            "ذو الحجة"
+        ],
+        "IQ": [
+            "محرم",
+            "سفر",
+            "ربيع الأول",
+            "ربيع الثاني",
+            "جمادى الأولى",
+            "جمادى آل ثاني",
+            "رجب",
+            "شعبان",
+            "رمضان",
+            "شوال",
+            "ذو القعدة",
+            "ذو الحجة"
+        ],
+        "IR": [
+            "محرم",
+            "سفر",
+            "ربيع الأول",
+            "ربيع الثاني",
+            "جمادى الأولى",
+            "جمادى آل ثاني",
+            "رجب",
+            "شعبان",
+            "رمضان",
+            "شوال",
+            "ذو القعدة",
+            "ذو الحجة"
+        ],
+        "KW": [
+            "محرم",
+            "سفر",
+            "ربيع الأول",
+            "ربيع الثاني",
+            "جمادى الأولى",
+            "جمادى آل ثاني",
+            "رجب",
+            "شعبان",
+            "رمضان",
+            "شوال",
+            "ذو القعدة",
+            "ذو الحجة"
+        ],
+        "QA": [
+            "محرم",
+            "سفر",
+            "ربيع الأول",
+            "ربيع الثاني",
+            "جمادى الأولى",
+            "جمادى آل ثاني",
+            "رجب",
+            "شعبان",
+            "رمضان",
+            "شوال",
+            "ذو القعدة",
+            "ذو الحجة"
+        ],
+        "SA": [
+            "محرم",
+            "سفر",
+            "ربيع الأول",
+            "ربيع الثاني",
+            "جمادى الأولى",
+            "جمادى آل ثاني",
+            "رجب",
+            "شعبان",
+            "رمضان",
+            "شوال",
+            "ذو القعدة",
+            "ذو الحجة"
+        ],
+        "default": [
+            "Muharram",
+            "Safar",
+            "Rabi al-awwal",
+            "Rabi al-thani",
+            "Jumada al-awwal",
+            "Jumada al-thani",
+            "Rajab",
+            "Sha'ban",
+            "Ramadan",
+            "Shawwal",
+            "Dhu al-Qi'dah",
+            "Dhu al-Hijjah"
         ]
     },
     "length": {
@@ -1815,51 +1952,62 @@
         ]
     },
     "pangram": {
-        "default": "ascii",
-        "FR": "latin",
-        "BE": "latin",
-        "DE": "latin",
+        "AD": "latin",
+        "AE": "arabi",
+        "AG": "latin",
+        "AM": "other",
+        "AR": "latin",
         "AT": "latin",
-        "IT": "latin",
-        "ES": "latin",
-        "MX": "latin",
-        "RO": "latin",
-        "MD": "latin",
-        "HU": "latin",
-        "CZ": "latin",
-        "PL": "latin",
-        "GR": "greek",
-        "CY": "greek",
-        "NO": "latin",
-        "SE": "latin",
-        "FI": "latin",
-        "RU": "cyril",
-        "UA": "cyril",
-        "RS": "cyril",
+        "BE": "latin",
         "BG": "cyril",
         "BY": "cyril",
-        "MK": "cyril",
+        "CL": "latin",
         "CN": "other",
-        "TW": "other",
-        "JP": "japan",
-        "KR": "korea",
-        "KP": "korea",
-        "VN": "latin",
-        "ID": "latin",
+        "CO": "latin",
+        "CU": "latin",
+        "CY": "greek",
+        "CZ": "latin",
+        "DD": "latin",
+        "DE": "latin",
+        "DR": "latin",
+        "ES": "latin",
+        "FI": "latin",
+        "FR": "latin",
         "GE": "other",
-        "SA": "arabi",
-        "AE": "arabi",
+        "GR": "greek",
+        "HE": "latin",
+        "HU": "latin",
+        "ID": "latin",
+        "IL": "arabi",
+        "IN": "other",
         "IQ": "arabi",
         "IR": "arabi",
+        "IT": "latin",
+        "JP": "japan",
+        "KP": "korea",
+        "KR": "korea",
         "KW": "arabi",
-        "QA": "arabi",
-        "IL": "arabi",
-        "quote": "arabi",
-        "IN": "other",
         "LK": "other",
+        "MC": "latin",
+        "MD": "latin",
+        "MK": "cyril",
+        "MX": "latin",
+        "NO": "latin",
         "NP": "other",
+        "PL": "latin",
+        "QA": "arabi",
+        "RO": "latin",
+        "RS": "cyril",
+        "RU": "cyril",
+        "SA": "arabi",
+        "SE": "latin",
+        "SM": "latin",
         "TH": "other",
-        "AM": "other"
+        "TW": "other",
+        "UA": "cyril",
+        "VN": "latin",
+        "default": "ascii",
+        "quote": "arabi"
     },
     "profile": {
         "calendars": {
@@ -3125,6 +3273,15 @@
             "Πέμπτη",
             "Παρασκευή",
             "Σάββατο"
+        ],
+        "HE": [
+            "Sonntag",
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag"
         ],
         "IN": [
             "रवि",

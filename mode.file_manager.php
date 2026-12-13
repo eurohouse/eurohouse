@@ -86,7 +86,7 @@ if (!empty($index)) {
         }
     });
 } $searchFilesCount=(!empty($index))?count($index):0;
-$searchFilesSize=sizestr($bytes,$settings['locale']['size'],$session['units']); ?>
+$searchFilesSize=sizestr($bytes,$settings['localization']['size'],$session['units']); ?>
 <input type='hidden' id='profileFilesCount' value="<?=$searchFilesCount;?>">
 <input type='hidden' id='profileFilesSize' value="<?=$searchFilesSize;?>">
 <div class='customPanel' style="width:100%;height:15%;left:0px;top:0px;">
@@ -133,7 +133,7 @@ foreach ($index as $key=>$value) {
     $mediaFileBasename=basename($mediaFileTitle,'.'.$mediaFileExtension);
     $mediaFilename=(path_root($request['path']))?'/'.path_trim($value):$request['path'].$value;
     $mediaFileSize=(is_dir($mediaFilename)&&path_rel($mediaFilename))?dir_size($mediaFilename):filesize($mediaFilename);
-    $mediaFileSizeStr=sizestr($mediaFileSize,$settings['locale']['size'],$session['units']);
+    $mediaFileSizeStr=sizestr($mediaFileSize,$settings['localization']['size'],$session['units']);
     if (is_dir($mediaFilename)) {
         $themedIcon=$themePrefix.'directory.webp'; $themedLink='javascript:soundClick();omniDir(%22'.$mediaFilename.'/%22);';
     } elseif (is_link($mediaFilename)) {

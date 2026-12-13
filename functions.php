@@ -363,7 +363,7 @@ function exemplar(array $arr): array {
     } return $newArr;
 }
 function modelcard($id,$cont,$exem,$ses,$sti) {
-    $uni=$ses['units']; $loc=$sti['locale'];
+    $uni=$ses['units']; $loc=$sti['localization'];
     $voc=$sti['vocabulary'];
     $annoInd=(isset($loc['anno'][$uni]))?$loc['anno'][$uni]:$loc['anno']['default'];
     $daysInd=(isset($loc['days'][$uni]))?$loc['days'][$uni]:$loc['days']['default'];
@@ -543,6 +543,8 @@ function chooseCalendar($time,array $prof,array $voc) {
         $res=timedate($time,$prof,$voc,'date',(intval(date('Y')/100)-7));
     } elseif ($prof['calendar']=='French') {
         $res=french($time,$prof,$voc,true);
+    } elseif ($prof['calendar']=='Islamic') {
+        $res=islamic($time,$prof,$voc);
     } elseif ($prof['calendar']=='Byzantine Julian') {
         $res=timedate($time,$prof,$voc,'date',(intval(date('Y')/100)-7),-5508);
     } elseif ($prof['calendar']=='Byzantine Gregorian') {
@@ -570,11 +572,11 @@ function timedate($time,array $prof,array $voc,$mode='time',$offD=0,$offY=0) {
             for ($i=0; $i<count($matches[0]); $i++) {
                 $full=$matches[0][$i]; $dat=strtoupper($dat);
             }
-        } $wek=$voc['locale']['weekday']['default'];
+        } $wek=$voc['localization']['weekday']['default'];
         $pat=$rep=[]; foreach ($wek as $k=>$v) {
             $pat[]='/'.$v.'/'; $rep[]=dayName(($k+1),$voc,$prof['units'],'weekday');
         } $dat=preg_replace($pat,$rep,$dat);
-        $mon=$voc['locale']['month']['default'];
+        $mon=$voc['localization']['month']['default'];
         $pat=$rep=[]; foreach ($mon as $k=>$v) {
             $pat[]='/'.$v.'/'; $rep[]=dayName(($k+1),$voc,$prof['units'],'month');
         } $dat=preg_replace($pat,$rep,$dat);
@@ -600,20 +602,36 @@ function french($time,array $prof,array $voc,$isYear=false): string {
     $allYear=365+$leap; $newYear=263+$leap;
     $curDate=yearday($day,$allYear,$newYear);
     if ($curDate<=0) {
-        $curMonth=(count($voc['locale']['french']['default'])-1);
+        $curMonth=(count($voc['localization']['french']['default'])-1);
         $showDate=(5+$leap);
     } else {
         $curMonth=(ceil($curDate/30)-1);
         $showDate=((($curDate%30)>0)?($curDate%30):30);
-    } if (isset($voc['locale']['french'][$prof['units']][$curMonth])) {
-        $showMonth=$voc['locale']['french'][$prof['units']][$curMonth];
+    } if (isset($voc['localization']['french'][$prof['units']][$curMonth])) {
+        $showMonth=$voc['localization']['french'][$prof['units']][$curMonth];
     } else {
-        $showMonth=$voc['locale']['french']['default'][$curMonth];
+        $showMonth=$voc['localization']['french']['default'][$curMonth];
     } $showYear=date('Y',$time)-1791;
     return $showDate.' '.$showMonth.(($isYear)?(', '.$showYear):'');
 }
+function islamic($time,array $prof,array $voc,$isYear=false): string {
+    $gy=intval(date('Y',$time)); $gm=intval(date('n',$time));
+    $gd=intval(date('j',$time)); $a=intval(($gm-14)/12);
+    $jd=intval((1461*($gy+4800+$a))/4)+intval((367*($gm-2-12*$a))/12)-intval((3*intval(($gy+4900+$a)/100))/4)+$gd-32075; $l=$jd-1948440+10632; $n=intval(($l-1)/10631);
+    $l=$l-10631*$n+354; $j=intval((10985-$l)/5316)*intval((50*$l)/17719)+intval($l/5670)*intval((43*$l)/15238);
+    $l=$l-intval((30-$j)/15)*intval((17719*$j)/50)-intval($j/16)*intval((15238*$j)/43)+29;
+    $curMonth=intval((24*$l)/709);
+    $showDate=$l-intval((709*$curMonth)/24);
+    $showYear=30*$n+$j-30;
+    if (isset($voc['localization']['islamic'][$prof['units']][$curMonth-1])) {
+        $showMonth=$voc['localization']['islamic'][$prof['units']][$curMonth-1];
+    } else {
+        $showMonth=$voc['localization']['islamic']['default'][$curMonth-1];
+    } return $showDate.' '.$showMonth.(($isYear)?(', '.$showYear):'');
+}
+
 function dayName($id=1,array $voc,$units='EU',$ent='month') {
-    return (isset($voc['locale'][$ent][$units][$id-1]))?$voc['locale'][$ent][$units][$id-1]:$voc['locale'][$ent]['default'][$id-1];
+    return (isset($voc['localization'][$ent][$units][$id-1]))?$voc['localization'][$ent][$units][$id-1]:$voc['localization'][$ent]['default'][$id-1];
 }
 /* NOMINATIONS */
 function sizestr(string $val,array $voc,$units='EU') {
@@ -831,21 +849,21 @@ function wordfx($word,$super,array $voc,array $ses) {
             case '[server_sock]': $res=getCurrentWebAddr('server','socket'); break;
             case '[remote_sock]': $res=getCurrentWebAddr('client','socket'); break;
             case '[free_disk_space]':
-                $res=sizestr(disk_free_space('/'),$voc['locale']['size'],$uni); break;
+                $res=sizestr(disk_free_space('/'),$voc['localization']['size'],$uni); break;
             case '[french]': $res=french(time(),$ses,$voc); break;
             case '[month]': case '[weekday]':
                 $res=dayName(date('n'),$voc,$uni,str_replace(']','',str_replace('[','',$full))); break;
             case '[quarter]':
                 $whichMonth=date('n')-1;
                 $quarter=(($whichMonth>1)&&($whichMonth<5))?1:((($whichMonth>4)&&($whichMonth<8))?2:((($whichMonth>7)&&($whichMonth<11))?3:0));
-                $res=(isset($voc['locale']['quarter'][$uni][$quarter]))?$voc['locale']['quarter'][$uni][$quarter]:$voc['locale']['quarter']['default'][$quarter]; break;
+                $res=(isset($voc['localization']['quarter'][$uni][$quarter]))?$voc['localization']['quarter'][$uni][$quarter]:$voc['localization']['quarter']['default'][$quarter]; break;
             case '[semester]':
                 $whichMonth=date('n')-1;
                 $quarter1=(($whichMonth>1)&&($whichMonth<8))?1:3;
                 $quarter2=(($whichMonth>1)&&($whichMonth<8))?2:0;
-                $res1=(isset($voc['locale']['quarter'][$uni][$quarter1]))?$voc['locale']['quarter'][$uni][$quarter1]:$voc['locale']['quarter']['default'][$quarter1];
-                $res2=(isset($voc['locale']['quarter'][$uni][$quarter2]))?$voc['locale']['quarter'][$uni][$quarter2]:$voc['locale']['quarter']['default'][$quarter2];
-                $res=$res1.((in_array($uni,$voc['locale']['exceptions']['quarter_pair_hyphen']))?'-':'/').$res2; break;
+                $res1=(isset($voc['localization']['quarter'][$uni][$quarter1]))?$voc['localization']['quarter'][$uni][$quarter1]:$voc['localization']['quarter']['default'][$quarter1];
+                $res2=(isset($voc['localization']['quarter'][$uni][$quarter2]))?$voc['localization']['quarter'][$uni][$quarter2]:$voc['localization']['quarter']['default'][$quarter2];
+                $res=$res1.((in_array($uni,$voc['localization']['exceptions']['quarter_pair_hyphen']))?'-':'/').$res2; break;
             default: $res=titleCommand($full,$voc,$ses); break;
         } $word=str_replace($full,$res,$word);
     } return $word;
@@ -876,7 +894,7 @@ function titleCommand($full,array $voc,array $ses) {
     } return $res;
 }
 function titleColon($itl,bool $cln=false,array $voc,array $ses) {
-    $uni=$ses['units']; $vom=$voc['vocabulary']; $loc=$voc['locale'];
+    $uni=$ses['units']; $vom=$voc['vocabulary']; $loc=$voc['localization'];
     $vun=($cln)?(($itl!='')?((isset($vom[$uni][': ']))?$vom[$uni][': ']:': '):''):''; return (in_array($uni,$loc['exceptions']['colon_reverse']))?$vun.$itl:$itl.$vun;
 }
 function localizedTitle(array $ses,$entl,$vari=0) {
@@ -908,5 +926,5 @@ function term($word='',array $voc,array $ses) {
     $res=(isset($voc['vocabulary'][$ses['units']][$word]))?$voc['vocabulary'][$ses['units']][$word]:$word; return $res;
 }
 function l10nEnt($cat='',$word='',array $voc,array $ses) {
-    return (isset($voc['locale'][$cat][$word][$ses['units']]))?$voc['locale'][$cat][$word][$ses['units']]:$voc['locale'][$cat][$word]['default'];
+    return (isset($voc['localization'][$cat][$word][$ses['units']]))?$voc['localization'][$cat][$word][$ses['units']]:$voc['localization'][$cat][$word]['default'];
 }

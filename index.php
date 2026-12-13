@@ -62,7 +62,7 @@
         foreach ($downloadChannel as $key=>$value) { ?>
             <input type='hidden' id='<?='downloadChannel'.md5($key);?>' value="<?=$value;?>">
         <?php } ?>
-        <input type='hidden' id='profilePangram' value="<?=$session['pangram_'.(($settings['locale']['pangram'][$session['units']])?$settings['locale']['pangram'][$session['units']]:$settings['locale']['pangram']['default'])];?>">
+        <input type='hidden' id='profilePangram' value="<?=$session['pangram_'.(($settings['localization']['pangram'][$session['units']])?$settings['localization']['pangram'][$session['units']]:$settings['localization']['pangram']['default'])];?>">
         <input type='hidden' id='profileLocalizedPageName' value="<?=$curModeLangName;?>">
 	<input type='hidden' id='profileCurrentIPSocket' value="<?=getCurrentWebAddr('socket','socket');?>">
         <input type='hidden' id='profileEffects' value="">

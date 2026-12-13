@@ -38,7 +38,7 @@
             <?=term('Choose Calendar:',$settings,$session);?>
         </label><br>
         <select id="setProfileCalendar" style="width:76%;" onchange="setdata('calendar',setProfileCalendar.options[setProfileCalendar.selectedIndex].id);">
-        <?php foreach ($settings['locale']['profile']['calendars'] as $key=>$value) { ?>
+        <?php foreach ($settings['localization']['profile']['calendars'] as $key=>$value) { ?>
             <option id="<?=$key;?>" <?php if ($session['calendar']==$key) { ?> selected <?php } ?>>
                 <?=(isset($value[$session['units']]))?$value[$session['units']]:$value['default'];?>
             </option>
@@ -48,7 +48,7 @@
         </label><br>
         
         <select id="setTimeZone" style="width:76%;" onchange="setdata('timezone',btoa(this.options[this.selectedIndex].id));">
-        <?php foreach ($settings['locale']['timezones'] as $key=>$value) { ?>
+        <?php foreach ($settings['localization']['timezones'] as $key=>$value) { ?>
             <option id="<?=$key;?>" <?php if (base64_decode($session['timezone'])==$key) { ?> selected <?php } ?>>
                 <?=(isset($value[$session['units']]))?$value[$session['units']]:$value['default'];?>
             </option>

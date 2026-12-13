@@ -7,7 +7,7 @@ if ($request['lock']!='false') {
     if (!str_starts_with(basename($request['input']),'.')) {
         if ((path_root($request['input']))||($request['input']=='')) {
             $objFile=[
-                'free_disk_space'=>sizestr(disk_free_space('/'),$settings['locale']['size'],$session['units']),
+                'free_disk_space'=>sizestr(disk_free_space('/'),$settings['localization']['size'],$session['units']),
                 'server_addr'=>getCurrentWebAddr('server'),
                 'remote_addr'=>getCurrentWebAddr(),
                 'server_sock'=>getCurrentWebAddr('server','socket'),
