@@ -46,7 +46,7 @@
 <div class='topBarItem'>
     <p align='center' class='block'>
     <input type="image" onmouseover="soundButton();" id="buttonAutoplay" class="power" onclick="soundClick(); setdata('autoplay',flip(profileAutoplay.value));" src="<?=$prefix[3].(($session['autoplay'])?'autopause.webp':'autoplay.webp');?>" title="<?=term('Enable Autoplay',$settings,$session);?>">
-    <input type='button' id="currentTime" style="width:62%;" onclick="soundClick(); setdata('timedisp',flip(profileTimedisp.value));" value="<?=date(($session['timedisp']!=0)?$session['date_format']:$session['time_format']);?>">
+    <input type='button' id="currentTime" style="width:62%;" onclick="soundClick(); setdata('timedisp',flip(profileTimedisp.value));" value="<?=($session['timedisp']!=0)?chooseCalendar(time(),$session,$settings):timedate(time(),$session,$settings);?>">
     <input type="image" id="buttonRewind" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPlaylist(-2);" src="<?=$prefix[3].'rew.webp';?>" title="<?=term('Previous Track',$settings,$session);?>">
     <input type="image" id="buttonFastForward" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPlaylist(-1);" src="<?=$prefix[3].'ff.webp';?>" title="<?=term('Next Track',$settings,$session);?>">
     </p>
