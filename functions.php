@@ -544,7 +544,7 @@ function chooseCalendar($time,array $prof,array $voc) {
     } elseif ($prof['calendar']=='French') {
         $res=french($time,$prof,$voc,true);
     } elseif ($prof['calendar']=='Islamic') {
-        $res=islamic($time,$prof,$voc);
+        $res=islamic($time,$prof,$voc,true);
     } elseif ($prof['calendar']=='Byzantine Julian') {
         $res=timedate($time,$prof,$voc,'date',(intval(date('Y')/100)-7),-5508);
     } elseif ($prof['calendar']=='Byzantine Gregorian') {
@@ -629,7 +629,6 @@ function islamic($time,array $prof,array $voc,$isYear=false): string {
         $showMonth=$voc['localization']['islamic']['default'][$curMonth-1];
     } return $showDate.' '.$showMonth.(($isYear)?(', '.$showYear):'');
 }
-
 function dayName($id=1,array $voc,$units='EU',$ent='month') {
     return (isset($voc['localization'][$ent][$units][$id-1]))?$voc['localization'][$ent][$units][$id-1]:$voc['localization'][$ent]['default'][$id-1];
 }
@@ -851,6 +850,7 @@ function wordfx($word,$super,array $voc,array $ses) {
             case '[free_disk_space]':
                 $res=sizestr(disk_free_space('/'),$voc['localization']['size'],$uni); break;
             case '[french]': $res=french(time(),$ses,$voc); break;
+	    case '[islamic]': $res=islamic(time(),$ses,$voc); break;
             case '[month]': case '[weekday]':
                 $res=dayName(date('n'),$voc,$uni,str_replace(']','',str_replace('[','',$full))); break;
             case '[quarter]':
