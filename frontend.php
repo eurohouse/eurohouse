@@ -273,10 +273,9 @@ function drawClock(h,m,s,day,noon,date,month) {
             x: -r*0.34, y: 0, w: r*0.32, h: r*0.20,
             text: String(month), type: 'month'
         });
-    } var apTop=profileClockApertureBackColor.value;
-    var apBottom=profileClockApertureArcBackColor.value;
     } for (var wi=0; wi<windows.length; wi++) {
         var win=windows[wi]; var rr=Math.min(win.w,win.h)*0.15;
+        ctx.fillStyle=profileClockApertureBackColor.value;
         ctx.strokeStyle=profileClockApertureStrokeColor.value;
         ctx.lineWidth=Math.max(1,win.w*0.06);
         ctx.beginPath(); ctx.moveTo(win.x-win.w/2+rr,win.y-win.h/2);
@@ -284,10 +283,7 @@ function drawClock(h,m,s,day,noon,date,month) {
         ctx.arcTo(win.x+win.w/2,win.y+win.h/2,win.x-win.w/2,win.y+win.h/2,rr);
         ctx.arcTo(win.x-win.w/2,win.y+win.h/2,win.x-win.w/2,win.y-win.h/2,rr);
         ctx.arcTo(win.x-win.w/2,win.y-win.h/2,win.x+win.w/2,win.y-win.h/2,rr);
-        ctx.closePath();
-        var wg=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
-        wg.addColorStop(0,apTop); wg.addColorStop(1,apBottom);
-        ctx.fillStyle=wg; ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip();
+        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip();
         var sh=ctx.createLinearGradient(0,win.y-win.h/2,0,win.y+win.h/2);
         sh.addColorStop(0,'rgba(0,0,0,0.25)'); sh.addColorStop(0.35,'rgba(0,0,0,0)');
         ctx.fillStyle=sh; ctx.fillRect(win.x-win.w/2,win.y-win.h/2,win.w,win.h);
