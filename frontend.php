@@ -238,13 +238,13 @@ function drawClock(h,m,s,day,noon,date,month) {
         ctx.closePath(); ctx.fill(); var dotY=ty+th*0.95,dotR=r*0.020;
         ctx.beginPath(); ctx.arc(-dotR*2.2,dotY,dotR,0,2*Math.PI); ctx.fill();
         ctx.beginPath(); ctx.arc( dotR*2.2,dotY,dotR,0,2*Math.PI); ctx.fill();
-	if ((profileTopText.value!='')||(profileBottomText.value!='')) {
+	if ((profileClockTopText.value!='')||(profileClockBottomText.value!='')) {
             ctx.fillStyle=profileClockTextColor.value;
             ctx.textAlign='center'; ctx.textBaseline='middle';
-	    ctx.font=(r*0.12)+'px euro'; if (profileTopText.value!='') {
-                ctx.fillText(profileTopText.value,0,-r*0.38);
-            } if (profileBottomText.value!='') {
-                ctx.fillText(profileBottomText.value,0,r*0.38);
+	    ctx.font=(r*0.12)+'px euro'; if (profileClockTopText.value!='') {
+                ctx.fillText(profileClockTopText.value,0,-r*0.38);
+            } if (profileClockBottomText.value!='') {
+                ctx.fillText(profileClockBottomText.value,0,r*0.38);
             }
         }
     } var windows=[]; var baseFontSize=r*0.16; if (mode==1) {
