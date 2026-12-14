@@ -122,6 +122,7 @@
         "clock_second_hand_color": "#EC2C6CE8",
         "clock_center_color": "#ECECECBF",
         "clock_aperture_back_color": "#E4E4E4D0",
+	"clock_aperture_arc_back_color": "#C4C4C4D0",
         "clock_aperture_stroke_color": "#7E7E7EF0",
         "clock_aperture_text_color": "#1E1E1EF0",
         "clock_aperture_text_sunday_color": "#EC2C6CE8",
