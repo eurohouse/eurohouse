@@ -226,10 +226,7 @@ function drawClock(h,m,s,day,noon,date,month) {
         } else if (mode==2) {
 	    if (num===12) continue;
             if (num===3||num===9) continue;
-        } else if (mode==3) {
-	    if (num===12) continue;
-            if (num===3||num===9) continue;
-        } else if ((mode>3)||(mode<0)) {
+        } else if ((mode>2)||(mode<0)) {
 	    if (num===12) continue;
 	} var ang=num*Math.PI/6;
         ctx.fillText(num.toString(),Math.sin(ang)*nr,-Math.cos(ang)*nr);
