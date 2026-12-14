@@ -207,14 +207,14 @@ function world_clock() {
                 }
             } else if (requestMode.value=='current_time') {
 		var partT=(pager(data,3)).split(' ')[0];
-		var partN=(pager(data,3)).split(' ')[1];
-		var partW=(pager(data,3)).split(' ')[2];
-		var partD=(pager(data,3)).split(' ')[3];
+		var partD=(pager(data,3)).split(' ')[1];
+		var partA=(pager(data,3)).split(' ')[2];
+		var partJ=(pager(data,3)).split(' ')[3];
 		var partM=(pager(data,3)).split(' ')[4];
 		var partH=partT.split(':')[0];
 		var partI=partT.split(':')[1];
 		var partS=partT.split(':')[2];
-		drawClock(partH,partI,partS,partN,partW,partD,partM);
+		drawClock(partH,partI,partS,partD,partA,partJ,partM);
             } else if (requestMode.value=='font_book') {
                 fontBook24Pt.innerText=fontBook22Pt.innerText=fontBook20Pt.innerText=fontBook18Pt.innerText=fontBook16Pt.innerText=fontBook14Pt.innerText=(testFont.value!='')?testFont.value:profilePangram.value;
             } else if (requestMode.value=='sticky_notes') {
