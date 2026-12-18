@@ -1,5 +1,5 @@
 <?php
-foreach ($settings['payload']['app_store']['forward'] as $key=>$val) {
+foreach ($settings['payload']['app_store']['backward'] as $key=>$val) {
     $urlEndPt=array_reverse(explode('/',parse_url($key)['path']))[0];
     $noPkgFile=!file_exists($urlEndPt.'.package.json');
     $missingFiles=array_filter(pkgFiles($urlEndPt),function($file) {
