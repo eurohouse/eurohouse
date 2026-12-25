@@ -1,6 +1,6 @@
 <?php include 'functions.php'; $userSettings=getConstants();
-$cookie=whichCookie($userSettings['reserve']['unauthorized']);
-$userData=fileopen($cookie.'_files/profile.json',json_encode($userSettings['defaults'])); date_default_timezone_set(base64_decode($userData['timezone']));
+$cookie=whichCookie($userSettings['runtime']['reserve']['unauthorized']);
+$userData=fileopen($cookie.'_files/profile.json',json_encode($userSettings['defaults']['profile'])); date_default_timezone_set(base64_decode($userData['timezone']));
 $alarmInTime=($userData['memo']!='')?((time()>=$userData['memo'])?-1:($userData['memo']-time())):0;
 if ($userData['vintage']!=0) {
     $videoArr=[
@@ -17,4 +17,4 @@ echo /* ¶ 0 */ timedate(time(),$userData,$userSettings)."\r\n\r\n".
 /* ¶ 2 */ hhmmss($alarmInTime)."\r\n\r\n".
 /* ¶ 3 */ timedate(time(),$userData,$userSettings,'hhmmss').' '.timedate(time(),$userData,$userSettings,'weekday')."\r\n\r\n".
 /* ¶ 4 */ json_encode($videoArr,JSON_UNESCAPED_UNICODE)."\r\n\r\n".
-/* ¶ 5 */ $userData['pangram_'.(($userSettings['pangram'][$userData['units']])?$userSettings['pangram'][$userData['units']]:$userSettings['pangram']['default'])];
+/* ¶ 5 */ $userData['pangram_'.(($userSettings['localization']['pangram'][$userData['units']])?$userSettings['localization']['pangram'][$userData['units']]:$userSettings['localization']['pangram']['default'])];
