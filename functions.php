@@ -1,4 +1,32 @@
 <?php
+function currentModuleTitle($mode, $uni) {
+    try {
+        $modeName = 'welcome_screen';
+        $modeFile = 'welcome_screen.php';
+
+        // защита от подмены имени режима через ?mode=../
+        if (preg_match('/^[a-z0-9_]+$/i', (string)$mode) && file_exists('mode.' . $mode . '.php')) {
+            $modeName = $mode;
+            $modeFile = 'mode.' . $mode . '.php';
+        }
+
+        $contents = selectedLines($modeFile, [1]);
+        if (!is_array($contents)) {
+            return snakeToSpaces($modeName); // файл не прочитался — отдаём fallback
+        }
+
+        $annotation = annotationString($contents[1] ?? '');
+        $arr        = valarr($annotation, '; ', ': ');
+
+        return isset($arr[$uni]) ? $arr[$uni] : snakeToSpaces($modeName);
+
+    } catch (\Throwable $e) {
+        error_log('[currentModuleTitle] ' . $e->getMessage()
+            . ' in ' . $e->getFile() . ' on line ' . $e->getLine());
+        return 'welcome_screen';
+    }
+}
+
 /* FILES AND DATA */
 function valstr(array $arr,$y='; ',$x=': '): string {
     $lines=''; foreach ($arr as $key=>$val) {
@@ -12,30 +40,6 @@ function valarr(string $str,$y='; ',$x=': '): array {
         $newArr[$newStr[0]]=$newStr[1];
     } return $newArr;
 }
-function currentModuleTitle($mode, $uni) {
-  try {
-      $modeName = 'welcome_screen';
-      $modeFile = 'welcome_screen.php';
-
-      // реальный режим — только если имя безопасно и файл существует
-      if (preg_match('/^[a-z0-9_]+$/i', (string)$mode) && file_exists('mode.' . $mode . '.php')) {
-          $modeName = $mode;
-          $modeFile = 'mode.' . $mode . '.php';
-      }
-
-      $contents   = selectedLines($modeFile, [1]);
-      $annotation = annotationString($contents[1] ?? '');
-      $arr        = valarr($annotation, '; ', ': ');
-
-      return isset($arr[$uni]) ? $arr[$uni] : snakeToSpaces($modeName);
-
-  } catch (\Throwable $e) {
-      error_log('[currentModuleTitle] ' . $e->getMessage()
-          . ' in ' . $e->getFile() . ' on line ' . $e->getLine());
-      return 'welcome_screen';
-  }
-}
-
 function getConstants() {
     $files=str_replace('./','',(glob('./constant_*.json')));
     $settings=[]; foreach ($files as $file) {
