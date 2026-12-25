@@ -1,32 +1,21 @@
 <?php
-function currentModuleTitle($mode, $uni) {
+function currentModuleTitle($mode,$uni) {
     try {
-        $modeName = 'welcome_screen';
-        $modeFile = 'welcome_screen.php';
-
-        // защита от подмены имени режима через ?mode=../
-        if (preg_match('/^[a-z0-9_]+$/i', (string)$mode) && file_exists('mode.' . $mode . '.php')) {
-            $modeName = $mode;
-            $modeFile = 'mode.' . $mode . '.php';
-        }
-
-        $contents = selectedLines($modeFile, [1]);
+        $modeName='welcome_screen'; $modeFile='welcome_screen.php';
+        if (preg_match('/^[a-z0-9_]+$/i',(string)$mode)&&file_exists('mode.'.$mode.'.php')) {
+            $modeName=$mode; $modeFile='mode.'.$mode.'.php';
+        } $contents=selectedLines($modeFile,[1]);
         if (!is_array($contents)) {
-            return snakeToSpaces($modeName); // файл не прочитался — отдаём fallback
-        }
-
-        $annotation = annotationString($contents[1] ?? '');
-        $arr        = valarr($annotation, '; ', ': ');
-
-        return isset($arr[$uni]) ? $arr[$uni] : snakeToSpaces($modeName);
-
+            return snakeToSpaces($modeName);
+        } $annotation=annotationString($contents[1]??'');
+        $arr=valarr($annotation,'; ',': ');
+        return isset($arr[$uni])?$arr[$uni]:snakeToSpaces($modeName);
     } catch (\Throwable $e) {
-        error_log('[currentModuleTitle] ' . $e->getMessage()
-            . ' in ' . $e->getFile() . ' on line ' . $e->getLine());
+        error_log('[currentModuleTitle] '.$e->getMessage()
+            .' in '.$e->getFile().' on line '.$e->getLine());
         return 'welcome_screen';
     }
 }
-
 /* FILES AND DATA */
 function valstr(array $arr,$y='; ',$x=': '): string {
     $lines=''; foreach ($arr as $key=>$val) {
@@ -34,10 +23,10 @@ function valstr(array $arr,$y='; ',$x=': '): string {
     } return $lines;
 }
 function valarr(string $str,$y='; ',$x=': '): array {
-    $arr=explode($y,$str);
-    $newArr=[]; foreach ($arr as $val) {
-        $newStr=explode($x,$val);
-        $newArr[$newStr[0]]=$newStr[1];
+    $newArr=[]; foreach (explode($y,$str) as $val) {
+        if ($val===''||trim($val)==='') continue;
+        $newStr=explode($x,$val,2);
+        $newArr[trim($newStr[0])]=trim($newStr[1]??'');
     } return $newArr;
 }
 function getConstants() {
