@@ -12,6 +12,12 @@ function valarr(string $str,$y='; ',$x=': '): array {
         $newArr[$newStr[0]]=$newStr[1];
     } return $newArr;
 }
+function currentModuleTitle($mode='',$uni='EU') {
+    $contents=(file_exists('mode.'.$mode.'.php'))?selectedLines('mode.'.$mode.'.php',[1]):selectedLines('welcome_screen.php',[1]);
+    $annotation=annotationString($contents[1]);
+    $arr=valarr($annotation,'; ',': ');
+    return (isset($arr[$uni]))?$arr[$uni]:snakeToSpaces((file_exists('mode.'.$mode.'.php'))?$mode:'welcome_screen');
+}
 function getConstants() {
     $files=str_replace('./','',(glob('./constant_*.json')));
     $settings=[]; foreach ($files as $file) {
