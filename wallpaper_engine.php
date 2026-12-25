@@ -1,29 +1,79 @@
-<?php include 'functions.php'; $userSettings=getConstants();
-$requestMode=(isset($_REQUEST['mode']))?$_REQUEST['mode']:'';
-$appTitle=fileopen('eurohouse.package.json')['title'];
-$cookie=whichCookie($userSettings['runtime']['reserve']['unauthorized']);
-$userData=fileopen($cookie.'_files/profile.json',json_encode($userSettings['defaults']['profile'])); date_default_timezone_set(base64_decode($userData['timezone']));
-$showFilename=dailyWallpaper($userData); $uni=$userData['units'];
-$cont=exemplar(str_replace('./','',(glob('./*.contents.json'))));
-$exem=exemplar(str_replace('./','',(glob('./*.models.json'))));
-$assignUserAvatar=prefixes($userData)[0].$userData['avatar'].'.webp';
-$systemIconAvatar=prefixes($userData)[1].$userData['avatar'].'.webp';
-$showUserHead=localizedTitle($userData,'title');
-$showUserBody=titleCommand('[codename:]',$userSettings,$userData).titleCommand('[project|title]',$userSettings,$userData);
-$themePrefix=(file_exists($userData['theme'].'.package.json'))?$userData['theme'].'.':$prefixes($userData)[3]; if (isset($cont[$showFilename])) {
-    $card=modelcard($cont[$showFilename],$cont,$exem,$userData,$userSettings);
-    $showHead=$card['title']; $showBody=$card['text']; $showURL=$card['url'];
-    $assignAvatar=prefixes($userData)[0].$card['avatar'].'.webp';
-} else {
-    $showHead=$showUserHead; $showBody=$showUserBody; $showURL=""; $assignAvatar=$assignUserAvatar;
-} echo /* ¶ 0 */ $showUserHead."\r\n\r\n".
-/* ¶ 1 */ $showUserBody."\r\n\r\n".
-/* ¶ 2 */ $showFilename."\r\n\r\n".
-/* ¶ 3 */ $assignUserAvatar."\r\n\r\n".
-/* ¶ 4 */ $systemIconAvatar."\r\n\r\n".
-/* ¶ 5 */ $assignAvatar."\r\n\r\n".
-/* ¶ 6 */ $showHead."\r\n\r\n".
-/* ¶ 7 */ $showBody."\r\n\r\n".
-/* ¶ 8 */ $showURL."\r\n\r\n".
-/* ¶ 9 */ currentModuleTitle($requestMode,$userData['units'])."\r\n\r\n".
-/* ¶ 10 */ $themePrefix;
+<?php
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+ini_set('log_errors', '1');
+ini_set('error_log', __DIR__ . '/php_errors.log');
+error_reporting(E_ALL);
+
+include 'functions.php';
+
+try {
+    $userSettings = getConstants();
+    $requestMode  = isset($_REQUEST['mode']) ? $_REQUEST['mode'] : '';
+
+    $appTitle = fileopen('eurohouse.package.json')['title'];
+    $cookie   = whichCookie($userSettings['runtime']['reserve']['unauthorized'] ?? '');
+    $userData = fileopen($cookie . '_files/profile.json', json_encode($userSettings['defaults']['profile'] ?? []));
+
+    date_default_timezone_set(base64_decode($userData['timezone'] ?? base64_encode('UTC')));
+    $showFilename = dailyWallpaper($userData);
+    $uni          = $userData['units'] ?? '';
+
+    $cont = exemplar(str_replace('./', '', glob('./*.contents.json') ?: []));
+    $exem = exemplar(str_replace('./', '', glob('./*.models.json') ?: []));
+
+    $pfx = prefixes($userData); // без лишнего $, один вызов вместо трёх
+    $assignUserAvatar = $pfx[0] . $userData['avatar'] . '.webp';
+    $systemIconAvatar = $pfx[1] . $userData['avatar'] . '.webp';
+
+    $showUserHead = localizedTitle($userData, 'title');
+    $showUserBody = titleCommand('[codename:]', $userSettings, $userData)
+                  . titleCommand('[project|title]', $userSettings, $userData);
+
+    $themeFile   = ($userData['theme'] ?? '') . '.package.json';
+    $themePrefix = file_exists($themeFile) ? ($userData['theme'] . '.') : ($pfx[3] ?? '');
+
+    if (isset($cont[$showFilename])) {
+        $card         = modelcard($cont[$showFilename], $cont, $exem, $userData, $userSettings);
+        $showHead     = $card['title'];
+        $showBody     = $card['text'];
+        $showURL      = $card['url'];
+        $assignAvatar = $pfx[0] . $card['avatar'] . '.webp';
+    } else {
+        $showHead     = $showUserHead;
+        $showBody     = $showUserBody;
+        $showURL      = '';
+        $assignAvatar = $assignUserAvatar;
+    }
+
+    echo /* ¶ 0 */ $showUserHead . "\r\n\r\n" .
+    /* ¶ 1 */ $showUserBody . "\r\n\r\n" .
+    /* ¶ 2 */ $showFilename . "\r\n\r\n" .
+    /* ¶ 3 */ $assignUserAvatar . "\r\n\r\n" .
+    /* ¶ 4 */ $systemIconAvatar . "\r\n\r\n" .
+    /* ¶ 5 */ $assignAvatar . "\r\n\r\n" .
+    /* ¶ 6 */ $showHead . "\r\n\r\n" .
+    /* ¶ 7 */ $showBody . "\r\n\r\n" .
+    /* ¶ 8 */ $showURL . "\r\n\r\n" .
+    /* ¶ 9 */ currentModuleTitle($requestMode, $uni) . "\r\n\r\n" .
+    /* ¶ 10 */ $themePrefix;
+
+} catch (\Throwable $e) {
+    $msg = sprintf(
+        "[%s] %s in %s on line %d\n%s",
+        date('Y-m-d H:i:s'),
+        $e->getMessage(),
+        $e->getFile(),
+        $e->getLine(),
+        $e->getTraceAsString()
+    );
+    error_log($msg);
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, $msg . "\n");
+        echo "ERROR: " . $e->getMessage() . "\n";
+    } else {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo "Internal error: " . $e->getMessage();
+    }
+}
