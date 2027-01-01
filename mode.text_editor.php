@@ -44,7 +44,7 @@ $deleteDocumentIcon=$themePrefix.'trash.webp';
 $uploadDocumentIcon=$themePrefix.'world.webp';
 $downloadDocumentIcon=$themePrefix.'package.webp';
 $homeDocumentIcon=$themePrefix.'home.webp';
-$iconSize=7; ?>
+$iconSize=8; ?>
 <p align='center' class='block'>
 <img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$newDocumentIcon;?>" onmouseover="soundButton();" id="newButton" onclick="soundClick(); content.value=''; countText();">
 <img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$openDocumentIcon;?>" onmouseover="soundButton();" id="openButton" onclick="soundClick(); omniRead(requestMode.value,filename.value,'false');">
