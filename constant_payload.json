@@ -1,0 +1,174 @@
+{
+    "app_store": {
+        "backward": {
+            "https:\/\/github.com\/infofintech\/system": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/system"
+            ],
+            "https:\/\/github.com\/eurohouse\/eurohouse": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/eurohouse"
+            ]
+        },
+        "forward": {
+            "https:\/\/github.com\/infofintech\/system": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/system"
+            ],
+            "https:\/\/github.com\/infofintech\/typography": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/typography"
+            ],
+            "https:\/\/github.com\/infofintech\/bootfont": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/bootfont"
+            ],
+            "https:\/\/github.com\/infofintech\/media": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/media"
+            ],
+            "https:\/\/github.com\/infofintech\/macos": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/macos"
+            ],
+            "https:\/\/github.com\/infofintech\/midi": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/midi"
+            ],
+            "https:\/\/github.com\/infofintech\/unix": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/unix"
+            ],
+            "https:\/\/github.com\/infofintech\/avatar": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/avatar"
+            ],
+            "https:\/\/github.com\/infofintech\/i18n": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/i18n"
+            ],
+            "https:\/\/github.com\/eurohouse\/eurohouse": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/eurohouse"
+            ]
+        },
+        "iconpack": {
+            "https:\/\/github.com\/infofintech\/memphis": [],
+            "https:\/\/github.com\/infofintech\/redmond": [],
+            "https:\/\/github.com\/infofintech\/vista": [],
+            "https:\/\/github.com\/infofintech\/fluent": [],
+            "https:\/\/github.com\/infofintech\/gnome": [],
+            "https:\/\/github.com\/infofintech\/tango": [],
+            "https:\/\/github.com\/infofintech\/antu": [],
+            "https:\/\/github.com\/infofintech\/cupertino": []
+        },
+        "desktop": {
+            "https:\/\/github.com\/infofintech\/metro": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/metro"
+            ],
+            "https:\/\/github.com\/infofintech\/distro": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/distro"
+            ],
+            "https:\/\/github.com\/infofintech\/osx": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/osx"
+            ],
+            "https:\/\/github.com\/infofintech\/xp": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/xp"
+            ]
+        },
+        "theme": {
+            "https:\/\/github.com\/infofintech\/gta": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/gta"
+            ],
+            "https:\/\/github.com\/infofintech\/postal2": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/postal2"
+            ],
+            "https:\/\/github.com\/infofintech\/rtcw": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/rtcw"
+            ],
+            "https:\/\/github.com\/infofintech\/spore": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/spore"
+            ]
+        },
+        "eurohouse": {
+            "https:\/\/github.com\/eurohouse\/baron": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/baron"
+            ],
+            "https:\/\/github.com\/eurohouse\/cappuccino": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/cappuccino"
+            ],
+            "https:\/\/github.com\/eurohouse\/epoque": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/epoque"
+            ],
+            "https:\/\/github.com\/eurohouse\/mascarpone": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/mascarpone"
+            ],
+            "https:\/\/github.com\/eurohouse\/nestor": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/nestor"
+            ]
+        },
+        "global": {
+            "https:\/\/github.com\/infofintech\/boutique": [],
+            "https:\/\/github.com\/infofintech\/emporio": [],
+            "https:\/\/github.com\/infofintech\/kunstkammer": [],
+            "https:\/\/github.com\/infofintech\/nemesis": [],
+            "https:\/\/github.com\/infofintech\/nightlife": [],
+            "https:\/\/github.com\/infofintech\/stellar": []
+        },
+        "museum": {
+            "https:\/\/github.com\/infofintech\/classic": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/classic"
+            ],
+            "https:\/\/github.com\/infofintech\/lounge": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/lounge"
+            ],
+            "https:\/\/github.com\/infofintech\/1980s": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/1980s"
+            ],
+            "https:\/\/github.com\/infofintech\/1990s": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/1990s"
+            ],
+            "https:\/\/github.com\/infofintech\/2000s": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/2000s"
+            ]
+        },
+        "almanac": {
+            "https:\/\/github.com\/eurohouse\/botticelli": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/botticelli"
+            ],
+            "https:\/\/github.com\/eurohouse\/orchestra": [
+                "https:\/\/gitlab.com\/openwebstd\/eurohouse\/orchestra"
+            ]
+        },
+        "annual": {
+            "https:\/\/github.com\/holylance98\/2012-2016": [
+                "https:\/\/gitlab.com\/holylance98\/2012-2016"
+            ],
+            "https:\/\/github.com\/holylance98\/2016-2020": [
+                "https:\/\/gitlab.com\/holylance98\/2016-2020"
+            ],
+            "https:\/\/github.com\/holylance98\/2020-2024": [
+                "https:\/\/gitlab.com\/holylance98\/2020-2024"
+            ],
+            "https:\/\/github.com\/holylance98\/2024-2028": [
+                "https:\/\/gitlab.com\/holylance98\/2024-2028"
+            ]
+        }
+    },
+    "play_store": {
+        "games": {
+            "https:\/\/github.com\/infofintech\/aisleriot": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/aisleriot"
+            ],
+            "https:\/\/github.com\/infofintech\/chess": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/chess"
+            ],
+            "https:\/\/github.com\/infofintech\/dice": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/dice"
+            ],
+            "https:\/\/github.com\/infofintech\/pool": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/pool"
+            ],
+            "https:\/\/github.com\/infofintech\/fight": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/fight"
+            ],
+            "https:\/\/github.com\/infofintech\/minecraft": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/minecraft"
+            ],
+            "https:\/\/github.com\/infofintech\/rollercoaster": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/rollercoaster"
+            ],
+            "https:\/\/github.com\/infofintech\/flicker": [
+                "https:\/\/gitlab.com\/openwebstd\/infofintech\/flicker"
+            ]
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "functions": [
+        "models",
+        "chat\/completions",
+        "responses",
+        "messages",
+        "embeddings",
+        "rerank",
+        "decisions",
+        "moderations"
+    ],
+    "versions": [
+        "v1",
+        "v2",
+        "v3"
+    ]
+}

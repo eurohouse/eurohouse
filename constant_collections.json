@@ -1,0 +1,18 @@
+{
+    "archive": ".zip,.7z,.rar,.bz2,.jar",
+    "binary": ".lnk,.uri,.url,.exe,.dll,.ocx,.sys,.drv",
+    "book": ".pdf,.djvu,.epub,.fb2,.azw,.mobi",
+    "briefcase": ".bfc",
+    "cabinet": ".cab",
+    "data": ".json,.xml,.yaml,.yml,.bak,.plist,.sav",
+    "disk_image": ".bin,.cue,.mdf,.mds,.iso,.dmg,.img,.ccd,.sub,.nrg",
+    "font": ".ttf,.ttc,.otf,.woff,.woff2,.fon,.pf2",
+    "image": ".bmp,.dib,.gif,.ico,.cur,.ani,.jpg,.jpeg,.psd,.svg,.webp,.png,.tif,.tiff,.jif,.jfif,.heic,.heif,.raw",
+    "markdown": ".md,.markdown",
+    "midi": ".mid,.midi,.rmi",
+    "movie": ".mov,.quote,.wmv,.avi",
+    "music": ".mp3,.aac,.ogg,.flac,.alac,.cda,.wma,.m4a,.mka",
+    "script": ".js,.css,.ts,.csv,.htm,.html,.php,.cs,.ps1,.cpp,.sh,.c,.h,.java,.py",
+    "sound": ".wav,.ac3,.snd,.au,.aif,.aiff,.oga,.wma,.m4a,.mka,.caf,.m4r",
+    "video": ".mp4,.mkv,.webm,.3gp"
+}

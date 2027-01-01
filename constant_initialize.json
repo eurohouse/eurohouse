@@ -1,0 +1,19 @@
+{
+    "GET": {
+        "mode": "",
+        "sort": "",
+        "group": "",
+        "angle": 0,
+        "input": "",
+        "output": "",
+        "args": "",
+        "lock": "true",
+        "ref": "menu",
+        "path": "\/"
+    },
+    "POST": {
+        "auth": "",
+        "login": "",
+        "password": ""
+    }
+}
