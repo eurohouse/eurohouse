@@ -37,23 +37,25 @@ function countText() {
 } $newDocumentIcon=$themePrefix.'new.webp';
 $openDocumentIcon=$themePrefix.'open.webp';
 $saveDocumentIcon=$themePrefix.'save.webp';
-$filmDocumentIcon=$themePrefix.'video.webp';
 $mkdirDocumentIcon=$themePrefix.'mkdir.webp';
 $moveDocumentIcon=$themePrefix.'move.webp';
-$dbDocumentIcon=$themePrefix.'database.webp';
 $copyDocumentIcon=$themePrefix.'copy.webp';
 $deleteDocumentIcon=$themePrefix.'trash.webp';
-$infoDocumentIcon=$themePrefix.'info.webp';
-$homeDocumentIcon=$themePrefix.'home.webp'; ?>
+$uploadDocumentIcon=$themePrefix.'world.webp';
+$downloadDocumentIcon=$themePrefix.'package.webp';
+$homeDocumentIcon=$themePrefix.'home.webp';
+$iconSize=7; ?>
 <p align='center' class='block'>
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$newDocumentIcon;?>" onmouseover="soundButton();" id="newButton" onclick="soundClick(); content.value=''; countText();">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$openDocumentIcon;?>" onmouseover="soundButton();" id="openButton" onclick="soundClick(); omniRead(requestMode.value,filename.value,'false');">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$saveDocumentIcon;?>" onmouseover="soundButton();" id="saveButton" onclick="soundClick(); set(filename.value,encodeURIComponent(content.value),profileSessionID.value); omniRead(requestMode.value,filename.value,'false');">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$mkdirDocumentIcon;?>" onmouseover="soundButton();" id="mkdirButton" onclick="soundClick(); mkdir(filename.value,profileSessionID.value); omniRead(requestMode.value,filename.value,'false');">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$moveDocumentIcon;?>" onmouseover="soundButton();" id="moveButton" onclick="soundClick(); move(filename.value,doto.value,profileSessionID.value); omniRead(requestMode.value,doto.value,'false');">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$copyDocumentIcon;?>" onmouseover="soundButton();" id="copyButton" onclick="soundClick(); copy(filename.value,doto.value,profileSessionID.value); omniRead(requestMode.value,doto.value,'false');">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$deleteDocumentIcon;?>" onmouseover="soundButton();" id="deleteButton" onclick="soundClick(); del(filename.value,profileSessionID.value); omniRead(requestMode.value,filename.value,'false');">
-<img style="width:10%;position:relative;" class="thumb" loading="lazy" src="<?=$homeDocumentIcon;?>" onmouseover="soundButton();" id="homeButton" onclick="soundClick(); omniBack(profileParent.value);">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$newDocumentIcon;?>" onmouseover="soundButton();" id="newButton" onclick="soundClick(); content.value=''; countText();">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$openDocumentIcon;?>" onmouseover="soundButton();" id="openButton" onclick="soundClick(); omniRead(requestMode.value,filename.value,'false');">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$saveDocumentIcon;?>" onmouseover="soundButton();" id="saveButton" onclick="soundClick(); set(filename.value,encodeURIComponent(content.value),profileSessionID.value); omniRead(requestMode.value,filename.value,'false');">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$mkdirDocumentIcon;?>" onmouseover="soundButton();" id="mkdirButton" onclick="soundClick(); mkdir(filename.value,profileSessionID.value); omniRead(requestMode.value,filename.value,'false');">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$moveDocumentIcon;?>" onmouseover="soundButton();" id="moveButton" onclick="soundClick(); move(filename.value,doto.value,profileSessionID.value); omniRead(requestMode.value,doto.value,'false');">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$copyDocumentIcon;?>" onmouseover="soundButton();" id="copyButton" onclick="soundClick(); copy(filename.value,doto.value,profileSessionID.value); omniRead(requestMode.value,doto.value,'false');">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$deleteDocumentIcon;?>" onmouseover="soundButton();" id="deleteButton" onclick="soundClick(); del(filename.value,profileSessionID.value); omniRead(requestMode.value,filename.value,'false');">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$uploadDocumentIcon;?>" onmouseover="soundButton();" id="uploadButton" onclick="soundClick(); uploadFile();">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$downloadDocumentIcon;?>" onmouseover="soundButton();" id="downloadButton" onclick="soundClick(); downloadFile(filename.value,filename.value);">
+<img style="width:<?=$iconSize;?>%;position:relative;" class="thumb" loading="lazy" src="<?=$homeDocumentIcon;?>" onmouseover="soundButton();" id="homeButton" onclick="soundClick(); omniBack(profileParent.value);">
 </p>
 <p align='center' class='block'>
 <input class="text" id="filename" name="<?=$request['mode'];?>" style="width:45%;" type="text" placeholder="<?=term('Name',$settings,$session);?>" value="<?=$request['input'];?>" onkeydown="if (event.keyCode==13) {

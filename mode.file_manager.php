@@ -67,23 +67,18 @@ function calculateTotalSize($files,$path) {
     $total=0; foreach ($files as $file) {
         $total+=filesize($path.'/'.$file);
     } return $total;
-}
-$result=processOutput($request['output'],$request,$settings);
+} $result=processOutput($request['output'],$request,$settings);
 $index=$result['index']; $bytes=$result['bytes'];
 if (!empty($index)) {
     natcasesort($index); array_unique($index);
     usort($index,function ($a,$b) {
-        if ($a==$b) {
-            return 0;
+        if ($a==$b) { return 0;
         } elseif (is_dir($a)&&is_dir($b)) {
             return strcmp($a,$b);
         } elseif (!is_dir($a)&&!is_dir($b)) {
             return strcmp($a,$b);
-        } elseif (is_dir($a)) {
-            return -1;
-        } else {
-            return 1;
-        }
+        } elseif (is_dir($a)) { return -1;
+        } else { return 1; }
     });
 } $searchFilesCount=(!empty($index))?count($index):0;
 $searchFilesSize=sizestr($bytes,$settings['localization']['size'],$session['units']); ?>
@@ -110,7 +105,7 @@ $searchFilesSize=sizestr($bytes,$settings['localization']['size'],$session['unit
         <th style="width:8%;">
             <?=term('Icon',$settings,$session);?>
         </th>
-        <th style="width:20%;">
+        <th style="width:10%;">
             <a href="javascript:SortTable(1,'T');">
                 <?=term('Name',$settings,$session);?>
             </a>
@@ -131,10 +126,8 @@ foreach ($index as $key=>$value) {
     $mediaFileTitle=(path_root($request['path']))?path_trim($value):$value;
     $mediaFileExtension=pathinfo($mediaFileTitle,PATHINFO_EXTENSION);
     $mediaFileBasename=basename($mediaFileTitle,'.'.$mediaFileExtension);
-    $mediaFilename=(path_root($request['path']))?'/'.path_trim($value):$request['path'].$value;
-    $mediaFileSize=(is_dir($mediaFilename)&&path_rel($mediaFilename))?dir_size($mediaFilename):filesize($mediaFilename);
-    $mediaFileSizeStr=sizestr($mediaFileSize,$settings['localization']['size'],$session['units']);
-    if (is_dir($mediaFilename)) {
+    $mediaFilename=(path_root($request['path']))?'/'.path_trim($value):$request['path'].$value; $mediaFileSize=(is_dir($mediaFilename)&&path_rel($mediaFilename))?dir_size($mediaFilename):filesize($mediaFilename);
+    $mediaFileSizeStr=sizestr($mediaFileSize,$settings['localization']['size'],$session['units']); if (is_dir($mediaFilename)) {
         $themedIcon=$themePrefix.'directory.webp'; $themedLink='javascript:soundClick();omniDir(%22'.$mediaFilename.'/%22);';
     } elseif (is_link($mediaFilename)) {
         $themedIcon=$themePrefix.'link.webp'; $themedLink='javascript:soundClick();omniDir(%22'.$mediaFilename.'/%22);';
@@ -200,16 +193,22 @@ foreach ($index as $key=>$value) {
         <td><?=$mediaFileSizeStr;?></td>
         <td>
             <p align='center' class='block'>
-                <?php if ((is_dir($mediaFilename))&&(is_link($mediaFilename))) { ?>
+                <?php if ((is_dir($mediaFilename))&&(!is_link($mediaFilename))) { ?>
                     <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
-                    <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniDir(this.name);" src="<?=$prefix[3].'directory.webp';?>">
+                    <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('text_editor',this.name,'true');" src="<?=$prefix[3].'text.webp';?>">
                 <?php } else {
                     if (in_array($mediaFileExtension,fileExt($settings['collections']['music'].','.$settings['collections']['sound']))) { ?>
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniListen(this.name);" src="<?=$prefix[3].'play.webp';?>">
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPause();" src="<?=$prefix[3].'pause.webp';?>">
+		    <?php } elseif (in_array($mediaFileExtension,fileExt($settings['collections']['movie'].','.$settings['collections']['video']))) { ?>
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('media_player',this.name,'false');" src="<?=$prefix[3].'play.webp';?>">
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
+		    <?php } elseif (in_array($mediaFileExtension,fileExt($settings['collections']['image']))) { ?>
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); setdata('background',this.name);" src="<?=$prefix[3].'image.webp';?>">
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
                     <?php } else { ?>
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
-                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); downloadFile(this.name,this.name);" src="<?=$prefix[3].'package.webp';?>">
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('text_editor',this.name,'true');" src="<?=$prefix[3].'text.webp';?>">
                     <?php }
                 } ?>
             </p>
