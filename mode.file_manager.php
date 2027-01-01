@@ -202,10 +202,10 @@ foreach ($index as $key=>$value) {
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPause();" src="<?=$prefix[3].'pause.webp';?>">
 		    <?php } elseif (in_array($mediaFileExtension,fileExt($settings['collections']['movie'].','.$settings['collections']['video']))) { ?>
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('media_player',this.name,'false');" src="<?=$prefix[3].'play.webp';?>">
-                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('text_editor',this.name,'true');" src="<?=$prefix[3].'text.webp';?>">
 		    <?php } elseif (in_array($mediaFileExtension,fileExt($settings['collections']['image']))) { ?>
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); setdata('background',this.name);" src="<?=$prefix[3].'image.webp';?>">
-                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
+                        <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('text_editor',this.name,'true');" src="<?=$prefix[3].'text.webp';?>">
                     <?php } else { ?>
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniPath(this.name,'','true');" src="<?=$prefix[3].'info.webp';?>">
                         <input type="image" name="<?=$mediaFilename;?>" onmouseover="soundButton();" class="power" onclick="soundClick(); omniRead('text_editor',this.name,'true');" src="<?=$prefix[3].'text.webp';?>">
